@@ -1,0 +1,26 @@
+Cat Woman
+	Athleticism - 10 MP
+	Wind Blade Wave - 20 MP
+	Tornado Dash - 45 MP
+
+Elf Woman
+	Steel Arrow - 10 MP
+	Ice Arrow - 20 MP
+	Light Arrow - 45 MP
+
+Demon Woman
+	Claw Attack - 10 MP
+	Fire Bolt - 20 MP
+	Fire Ball - 45 MP
+
+Human Princess
+	Iron Arrow - 10 MP
+	Heal 1 - 20 MP
+	Heal 2 - 45 MP
+
+
+	
+Blue Slime Woman
+Pink Slime Woman
+Purple Slime Woman
+Orange Slime Woman

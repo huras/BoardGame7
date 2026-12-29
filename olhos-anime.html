@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#0b0a12" />
+    <meta
+      name="description"
+      content="Laboratório de olhos anime — piscada procedural de alta fidelidade"
+    />
+    <title>Olhos Anime · Piscada</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/tokens.css" />
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/olhos-anime.css" />
+  </head>
+  <body class="pagina-olhos-anime">
+    <main class="olhos-anime">
+      <header class="olhos-anime__cabecalho">
+        <h1 class="olhos-anime__titulo">Olhos Anime</h1>
+        <p class="olhos-anime__sub">
+          Piscada procedural · olhar vivo · canvas 2D
+        </p>
+      </header>
+
+      <div class="olhos-anime__layout">
+        <section class="olhos-anime__cena" aria-label="Cena dos olhos">
+          <canvas
+            data-canvas-olhos
+            aria-label="Par de olhos anime piscando"
+          ></canvas>
+          <div class="olhos-anime__vinheta" aria-hidden="true"></div>
+        </section>
+
+        <aside class="olhos-anime__painel" aria-label="Controles">
+          <fieldset class="olhos-anime__grupo">
+            <legend>Piscada</legend>
+            <label class="olhos-anime__campo">
+              <span>Intervalo médio</span>
+              <input
+                type="range"
+                min="1.2"
+                max="6"
+                step="0.1"
+                value="3.2"
+                data-intervalo
+              />
+              <output data-intervalo-valor>3.2s</output>
+            </label>
+            <label class="olhos-anime__campo">
+              <span>Velocidade</span>
+              <input
+                type="range"
+                min="0.55"
+                max="1.6"
+                step="0.05"
+                value="1"
+                data-velocidade
+              />
+              <output data-velocidade-valor>1.00×</output>
+            </label>
+            <div class="olhos-anime__acoes">
+              <button type="button" class="olhos-anime__botao" data-piscar>
+                Piscar agora
+              </button>
+              <button type="button" class="olhos-anime__botao" data-duplo>
+                Piscada dupla
+              </button>
+            </div>
+          </fieldset>
+
+          <fieldset class="olhos-anime__grupo">
+            <legend>Olhar</legend>
+            <label class="olhos-anime__check">
+              <input type="checkbox" data-seguir-ponteiro checked />
+              <span>Seguir ponteiro</span>
+            </label>
+            <label class="olhos-anime__check">
+              <input type="checkbox" data-saccades checked />
+              <span>Micro-saccades</span>
+            </label>
+            <label class="olhos-anime__campo">
+              <span>Abertura</span>
+              <input
+                type="range"
+                min="0.55"
+                max="1"
+                step="0.01"
+                value="0.92"
+                data-abertura
+              />
+              <output data-abertura-valor>92%</output>
+            </label>
+          </fieldset>
+
+          <fieldset class="olhos-anime__grupo">
+            <legend>Estilo</legend>
+            <label class="olhos-anime__campo">
+              <span>Cor da íris</span>
+              <select data-tema>
+                <option value="manga" selected>Manga (ref)</option>
+                <option value="ametista">Ametista</option>
+                <option value="esmeralda">Esmeralda</option>
+                <option value="ambar">Âmbar</option>
+                <option value="safira">Safira</option>
+                <option value="rubi">Rubi</option>
+              </select>
+            </label>
+            <label class="olhos-anime__check">
+              <input type="checkbox" data-cilios checked />
+              <span>Cílios</span>
+            </label>
+            <label class="olhos-anime__check">
+              <input type="checkbox" data-brilhos checked />
+              <span>Brilhos specular</span>
+            </label>
+          </fieldset>
+
+          <p class="olhos-anime__dica" data-fps aria-live="polite">—</p>
+        </aside>
+      </div>
+    </main>
+
+    <script type="module" src="js/olhos-anime.js"></script>
+  </body>
+</html>

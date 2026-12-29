@@ -1,0 +1,24 @@
+{
+  "name": "boardgame7",
+  "private": true,
+  "description": "Twilight Savannah Plains board game",
+  "scripts": {
+    "fla:svg": "node scripts/fla-para-svg.mjs --fla",
+    "fla:svg:local": "node scripts/fla-para-svg.mjs",
+    "dev": "vite --port 8029",
+    "capturar-mapas": "node --no-warnings scripts/capturar-mapas.mjs",
+    "trim-art": "python scripts/trim-art-pngs.py",
+    "trim-art:dry": "python scripts/trim-art-pngs.py --dry-run",
+    "trim-frontals": "python scripts/trim-art-pngs.py",
+    "trim-frontals:dry": "python scripts/trim-art-pngs.py --dry-run",
+    "pastas-cartas": "python scripts/gerar-pastas-cartas.py",
+    "gerar-placeholders": "python scripts/gerar-placeholders-arte.py"
+  },
+  "devDependencies": {
+    "vite": "^8.2.2"
+  },
+  "dependencies": {
+    "@dimforge/rapier3d-compat": "^0.21.0",
+    "three": "^0.187.0"
+  }
+}

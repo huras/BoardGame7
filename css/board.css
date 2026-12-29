@@ -1,0 +1,523 @@
+.app {
+  position: relative;
+  display: grid;
+  grid-template-rows: 1fr auto auto;
+  width: 100%;
+  height: 100dvh;
+  height: 100svh;
+  background:
+    radial-gradient(ellipse 80% 50% at 50% 18%, color-mix(in srgb, var(--cor-lua-brilho) 18%, transparent), transparent 70%),
+    var(--cor-ceu);
+  overflow: hidden;
+}
+
+.viewport {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+  touch-action: none;
+  cursor: grab;
+  contain: strict;
+}
+
+.viewport.esta-arrastando {
+  cursor: grabbing;
+}
+
+.viewport.esta-carregando::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  background:
+    linear-gradient(
+      110deg,
+      color-mix(in srgb, var(--cor-noite) 70%, transparent) 20%,
+      color-mix(in srgb, var(--cor-destaque) 12%, transparent) 45%,
+      color-mix(in srgb, var(--cor-noite) 70%, transparent) 70%
+    );
+  background-size: 200% 100%;
+  animation: brilho-carga 1.4s var(--easing) infinite;
+  pointer-events: none;
+}
+
+@keyframes brilho-carga {
+  from {
+    background-position: 120% 0;
+  }
+  to {
+    background-position: -40% 0;
+  }
+}
+
+.cena {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  transform-origin: center center;
+  --zoom: 1;
+  contain: layout paint;
+}
+
+.tabuleiro-mundo {
+  --saida-zona-tamanho: 2.75rem;
+  --saida-zona-afastamento: 0.35rem;
+  --saida-zona-reserva: calc(var(--saida-zona-tamanho) + var(--saida-zona-afastamento));
+  /* Preenche a .cena pra o width % do .tabuleiro resolver (senão colapsa) */
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: var(--saida-zona-reserva);
+  box-sizing: border-box;
+}
+
+/* Reserva espaço das setas pra não cortar a saída sul/norte no viewport */
+.tabuleiro-mundo .tabuleiro {
+  width: min(
+    100%,
+    calc(
+      (100dvh - var(--hud-altura) - 1.5rem - 2 * var(--saida-zona-reserva)) *
+        var(--tabuleiro-razao)
+    )
+  );
+  max-width: 100%;
+  max-height: 100%;
+}
+
+.saida-zona {
+  position: absolute;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  width: var(--saida-zona-tamanho);
+  height: var(--saida-zona-tamanho);
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, var(--cor-destaque) 35%, transparent);
+  border-radius: 999px;
+  background:
+    radial-gradient(
+      circle at 50% 40%,
+      color-mix(in srgb, var(--cor-lua-brilho) 18%, transparent),
+      transparent 70%
+    ),
+    color-mix(in srgb, var(--cor-noite) 72%, transparent);
+  color: color-mix(in srgb, var(--cor-destaque) 70%, white);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--cor-sombra) 40%, transparent),
+    0 0.35rem 1rem color-mix(in srgb, var(--cor-sombra) 45%, transparent);
+  opacity: 0.55;
+  cursor: default;
+  pointer-events: none;
+  transition:
+    opacity 180ms ease,
+    transform 180ms ease,
+    color 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.saida-zona[hidden] {
+  display: none !important;
+}
+
+.saida-zona.esta-disponivel {
+  opacity: 0.7;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.saida-zona.esta-ativa {
+  opacity: 1;
+  color: color-mix(in srgb, var(--cor-destaque) 40%, white);
+  border-color: color-mix(in srgb, var(--cor-destaque) 70%, transparent);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--cor-destaque) 28%, transparent),
+    0 0.4rem 1.25rem color-mix(in srgb, var(--cor-lua-brilho) 28%, transparent);
+}
+
+.saida-zona.esta-ativa:hover,
+.saida-zona.esta-ativa:focus-visible {
+  transform: scale(1.08);
+  outline: none;
+}
+
+.saida-zona.esta-ativa:focus-visible {
+  box-shadow:
+    0 0 0 2px color-mix(in srgb, var(--cor-destaque) 80%, white),
+    0 0.4rem 1.25rem color-mix(in srgb, var(--cor-lua-brilho) 35%, transparent);
+}
+
+.saida-zona__seta {
+  display: block;
+  width: 0.7rem;
+  height: 0.7rem;
+  border-right: 2.5px solid currentColor;
+  border-bottom: 2.5px solid currentColor;
+}
+
+.saida-zona--N {
+  top: var(--saida-zona-afastamento);
+  left: 50%;
+  translate: -50% 0;
+}
+
+.saida-zona--N .saida-zona__seta {
+  rotate: -135deg;
+  translate: 0 0.12rem;
+}
+
+.saida-zona--S {
+  bottom: var(--saida-zona-afastamento);
+  left: 50%;
+  translate: -50% 0;
+}
+
+.saida-zona--S .saida-zona__seta {
+  rotate: 45deg;
+  translate: 0 -0.12rem;
+}
+
+.saida-zona--E {
+  right: var(--saida-zona-afastamento);
+  top: 50%;
+  translate: 0 -50%;
+}
+
+.saida-zona--E .saida-zona__seta {
+  rotate: -45deg;
+  translate: -0.12rem 0;
+}
+
+.saida-zona--W {
+  left: var(--saida-zona-afastamento);
+  top: 50%;
+  translate: 0 -50%;
+}
+
+.saida-zona--W .saida-zona__seta {
+  rotate: 135deg;
+  translate: 0.12rem 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .saida-zona,
+  .saida-zona.esta-ativa:hover,
+  .saida-zona.esta-ativa:focus-visible {
+    transition: none;
+    transform: none;
+  }
+}
+
+.tabuleiro {
+  position: relative;
+  width: min(100%, calc((100dvh - var(--hud-altura) - 1.5rem) * var(--tabuleiro-razao)));
+  max-width: 100%;
+  aspect-ratio: var(--tabuleiro-largura) / var(--tabuleiro-altura);
+  border-radius: var(--raio-sm);
+  overflow: hidden;
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--cor-destaque) 22%, transparent),
+    0 1rem 3rem color-mix(in srgb, var(--cor-sombra) 65%, transparent),
+    0 0 4rem color-mix(in srgb, var(--cor-lua-brilho) 12%, transparent);
+  isolation: isolate;
+  contain: layout paint style;
+}
+
+.tabuleiro__fundo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  user-select: none;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.tabuleiro__vinheta {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 70% 60% at 50% 35%, transparent 35%, color-mix(in srgb, var(--cor-sombra) 35%, transparent) 100%),
+    linear-gradient(to top, color-mix(in srgb, var(--cor-sombra) 45%, transparent), transparent 28%);
+}
+
+.tabuleiro__grade {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.grade {
+  display: grid;
+  grid-template-columns: repeat(var(--grade-colunas), 1fr);
+  grid-template-rows: repeat(var(--grade-linhas), 1fr);
+  width: 100%;
+  height: 100%;
+  gap: var(--espaco-gap);
+  pointer-events: none;
+}
+
+.espaco {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  pointer-events: auto;
+  background: color-mix(in srgb, var(--cor-noite) 8%, transparent);
+  border: none;
+  border-radius: 0;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cor-destaque) 22%, transparent);
+  transition:
+    background var(--duracao-media) var(--easing),
+    box-shadow var(--duracao-media) var(--easing);
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Cantos fora da cruz — abismo / fora da trilha */
+.espaco.espaco--vazio {
+  pointer-events: none;
+  background: transparent;
+  box-shadow: none;
+  cursor: default;
+}
+
+.espaco.espaco--vazio::after {
+  display: none;
+}
+
+.espaco.espaco--vazio:hover,
+.espaco.espaco--vazio:focus-visible {
+  background: transparent;
+  box-shadow: none;
+}
+
+.espaco::after {
+  content: "";
+  position: absolute;
+  inset: 22%;
+  border-radius: 50%;
+  background: transparent;
+  pointer-events: none;
+  transition: background var(--duracao-media) var(--easing);
+}
+
+.espaco:hover,
+.espaco:focus-visible {
+  background: color-mix(in srgb, var(--cor-destaque) 28%, transparent);
+  box-shadow:
+    inset 0 0 0 1.5px color-mix(in srgb, var(--cor-destaque-forte) 80%, transparent),
+    0 0 1rem color-mix(in srgb, var(--cor-lua-brilho) 30%, transparent);
+  z-index: 1;
+}
+
+.espaco:focus-visible {
+  outline: none;
+}
+
+.espaco.esta-selecionado {
+  background: color-mix(in srgb, var(--cor-destaque) 42%, transparent);
+  box-shadow:
+    inset 0 0 0 2px var(--cor-destaque-forte),
+    0 0 1.25rem color-mix(in srgb, var(--cor-lua-brilho) 50%, transparent);
+  z-index: 2;
+}
+
+.espaco.esta-selecionado::after {
+  background: color-mix(in srgb, var(--cor-lua) 55%, transparent);
+  box-shadow: 0 0 0.75rem color-mix(in srgb, var(--cor-lua) 50%, transparent);
+}
+
+.espaco.esta-ocupado::after,
+.espaco.esta-ocupado.esta-selecionado::after,
+.espaco.esta-ocupado-inimigo::after,
+.espaco.esta-ocupado-inimigo.esta-selecionado::after {
+  display: none;
+}
+
+/* Pilha de cartas do tile: até 4 miniaturas dividindo o mesmo espaço */
+.espaco__cartas {
+  position: absolute;
+  inset: 12%;
+  z-index: 0;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 4%;
+  pointer-events: none;
+}
+
+.espaco__cartas[data-total="2"] {
+  grid-template-columns: 1fr 1fr;
+}
+
+.espaco__cartas[data-total="3"],
+.espaco__cartas[data-total="4"] {
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+}
+
+/* Com 3 cartas a última ocupa a linha inteira de baixo */
+.espaco__cartas[data-total="3"] .espaco__carta[data-indice="2"] {
+  grid-column: 1 / -1;
+}
+
+/* Miniatura de uma carta dentro da pilha */
+.espaco__carta {
+  --espaco-carta-cor: var(--carta-vermelho);
+  --espaco-carta-fundo: var(--carta-vermelho-fundo);
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 0.16rem;
+  background: var(--espaco-carta-fundo);
+  border: 1px solid color-mix(in srgb, var(--espaco-carta-cor) 80%, transparent);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--espaco-carta-cor) 25%, transparent),
+    0 0.15rem 0.45rem color-mix(in srgb, var(--cor-sombra) 60%, transparent);
+  pointer-events: none;
+}
+
+.espaco__carta[data-cor="verde"] {
+  --espaco-carta-cor: var(--carta-verde);
+  --espaco-carta-fundo: var(--carta-verde-fundo);
+}
+
+.espaco__carta[data-cor="azul"] {
+  --espaco-carta-cor: var(--carta-azul);
+  --espaco-carta-fundo: var(--carta-azul-fundo);
+}
+
+.espaco__carta[data-cor="amarelo"] {
+  --espaco-carta-cor: var(--carta-amarelo);
+  --espaco-carta-fundo: var(--carta-amarelo-fundo);
+}
+
+.espaco__carta[data-cor="vermelho"] {
+  --espaco-carta-cor: var(--carta-vermelho);
+  --espaco-carta-fundo: var(--carta-vermelho-fundo);
+}
+
+.espaco__carta[data-cor="branco"] {
+  --espaco-carta-cor: var(--carta-branco);
+  --espaco-carta-fundo: var(--carta-branco-fundo);
+}
+
+.espaco__carta-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 30%;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.espaco__carta-img[hidden] {
+  display: none;
+}
+
+/* Sigla só aparece quando a arte não carrega */
+.espaco__carta-sigla {
+  font-family: var(--fonte-corpo);
+  font-size: 0.42rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: color-mix(in srgb, var(--espaco-carta-cor) 90%, white);
+  text-shadow: 0 1px 2px var(--cor-sombra);
+}
+
+.espaco__carta-img:not([hidden]) ~ .espaco__carta-sigla {
+  display: none;
+}
+
+/* Peça ocupando o tile: encolhe a pilha pro canto pra não competir */
+.espaco.esta-ocupado .espaco__cartas,
+.espaco.esta-ocupado-inimigo .espaco__cartas {
+  inset: auto 6% 6% auto;
+  width: 34%;
+  height: 45%;
+  opacity: 0.85;
+}
+
+.espaco.tem-carta::after {
+  display: none;
+}
+
+.espaco.tem-carta {
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--cor-sucesso) 40%, transparent);
+}
+
+.espaco.tem-carta:hover .espaco__carta,
+.espaco.tem-carta:focus-visible .espaco__carta {
+  border-color: color-mix(in srgb, var(--espaco-carta-cor) 100%, transparent);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--espaco-carta-cor) 45%, transparent),
+    0 0.25rem 0.7rem color-mix(in srgb, var(--cor-sombra) 70%, transparent);
+}
+
+.espaco[data-terreno] {
+  background: color-mix(in srgb, var(--cor-noite) 8%, transparent);
+}
+
+.espaco__rotulo {
+  position: absolute;
+  top: 0.1rem;
+  left: 0.1rem;
+  z-index: 1;
+  display: inline-block;
+  padding: 0.05rem 0.15rem;
+  border-radius: 0.15rem;
+  font-family: var(--fonte-corpo);
+  font-size: 0.4rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+  color: transparent;
+  background: transparent;
+  text-shadow: none;
+  pointer-events: none;
+  user-select: none;
+  white-space: nowrap;
+  transform: scale(calc(1 / var(--zoom, 1)));
+  transform-origin: top left;
+  transition:
+    color var(--duracao-media) var(--easing),
+    background var(--duracao-media) var(--easing);
+}
+
+.espaco:hover .espaco__rotulo,
+.espaco:focus-visible .espaco__rotulo,
+.espaco.esta-selecionado .espaco__rotulo {
+  color: var(--cor-texto);
+  background: color-mix(in srgb, var(--cor-noite) 72%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--cor-destaque) 35%, transparent);
+}
+
+@media (min-width: 768px) {
+  .tabuleiro {
+    width: min(96vw, calc((100dvh - 2rem) * var(--tabuleiro-razao)), 1120px);
+    border-radius: var(--raio);
+  }
+}
+
+@media (min-width: 1100px) {
+  .tabuleiro {
+    width: min(92vw, calc((100dvh - 2.5rem) * var(--tabuleiro-razao)), 1280px);
+  }
+}

@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-saga="isekai-fantasy">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#0a1628" />
+    <meta
+      name="description"
+      content="BoardGame7 — sagas Isekai Fantasy, African Calm Isekai e outras"
+    />
+    <title>BoardGame7</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="preload" as="image" href="assets/cards/land/crystal-threshold/board.jpg" />
+    <link rel="preload" as="image" href="assets/sagas/isekai-fantasy/capa.jpg" />
+    <link rel="preload" as="image" href="assets/sagas/african-calm-isekai/capa.jpg" />
+    <link rel="preload" as="image" href="assets/cards/land/twilight-savannah-plains/board.jpg" />
+    <link rel="stylesheet" href="css/tokens.css" />
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/board.css" />
+    <link rel="stylesheet" href="css/peca.css" />
+    <link rel="stylesheet" href="css/cartas.css" />
+    <link rel="stylesheet" href="css/batalha.css" />
+    <link rel="stylesheet" href="css/batalha-turnos.css" />
+    <link rel="stylesheet" href="css/dialogo.css" />
+    <link rel="stylesheet" href="css/dado-teste.css" />
+    <link rel="stylesheet" href="css/log-dialogo.css" />
+    <link rel="stylesheet" href="css/toasts.css" />
+    <link rel="stylesheet" href="css/acampamento.css" />
+    <link rel="stylesheet" href="css/viagem.css" />
+    <link rel="stylesheet" href="css/saves.css" />
+    <link rel="stylesheet" href="css/sagas.css" />
+    <link rel="stylesheet" href="css/hud.css" />
+    <link rel="stylesheet" href="css/area.css" />
+    <link rel="stylesheet" href="css/tycoon-guilda.css" />
+  </head>
+  <body>
+    <div class="app" id="app">
+      <header class="topo">
+        <div class="marca">
+          <h1 class="marca__titulo">Limiar de Cristal</h1>
+          <p class="marca__subtitulo">Isekai Fantasy · entre a morte e o próximo mundo</p>
+        </div>
+        <div class="topo__direita">
+        <div class="controles" role="toolbar" aria-label="Game menu">
+          <button type="button" class="controle" id="btn-menu" aria-label="Menu do jogo (Esc)" title="Menu · Esc ou F10" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M5 7h14M5 12h14M5 17h14" />
+            </svg>
+          </button>
+          <button type="button" class="controle" id="btn-log" aria-label="Histórico de diálogo" title="Histórico" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M6 5h12v14H6z" fill="none" stroke="currentColor" stroke-width="1.8" />
+              <path d="M9 9h6M9 13h6M9 17h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+            </svg>
+          </button>
+        </div>
+        <div class="controles" role="toolbar" aria-label="Board camera">
+          <button type="button" class="controle" id="btn-zoom-out" aria-label="Zoom out">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="11" cy="11" r="7" />
+              <path d="M8 11h6M21 21l-4.3-4.3" />
+            </svg>
+          </button>
+          <button type="button" class="controle" id="btn-zoom-in" aria-label="Zoom in">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="11" cy="11" r="7" />
+              <path d="M11 8v6M8 11h6M21 21l-4.3-4.3" />
+            </svg>
+          </button>
+          <button type="button" class="controle" id="btn-reset" aria-label="Reset view">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 12a9 9 0 1 0 3-6.7" />
+              <path d="M3 4v5h5" />
+            </svg>
+          </button>
+        </div>
+        <div class="controles controles--musica" role="group" aria-label="Music volume">
+          <button
+            type="button"
+            class="controle"
+            id="btn-musica-mudo"
+            aria-label="Mute music"
+            aria-pressed="false"
+          >
+            <svg class="icone-musica icone-musica--ligado" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 10v4h3l4 3V7L7 10H4z" />
+              <path d="M15.5 8.5a5 5 0 0 1 0 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+              <path d="M17.8 6a8 8 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+            </svg>
+            <svg class="icone-musica icone-musica--mudo" viewBox="0 0 24 24" aria-hidden="true" hidden>
+              <path d="M4 10v4h3l4 3V7L7 10H4z" />
+              <path d="M16 9l5 5M21 9l-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+            </svg>
+          </button>
+          <button type="button" class="controle" id="btn-musica-menos" aria-label="Lower music volume">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M6 12h12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            </svg>
+          </button>
+          <span class="musica-nivel" id="musica-nivel" aria-live="polite">42%</span>
+          <button type="button" class="controle" id="btn-musica-mais" aria-label="Raise music volume">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 6v12M6 12h12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            </svg>
+          </button>
+        </div>
+        </div>
+      </header>
+
+      <main
+        class="viewport esta-carregando"
+        id="viewport"
+        aria-label="Game board viewport"
+      >
+        <div class="cena" id="cena">
+          <div class="tabuleiro-mundo" data-tabuleiro-mundo>
+            <button
+              type="button"
+              class="saida-zona saida-zona--N"
+              data-saida-zona="N"
+              hidden
+              aria-label="Viajar para o norte"
+            >
+              <span class="saida-zona__seta" aria-hidden="true"></span>
+            </button>
+            <button
+              type="button"
+              class="saida-zona saida-zona--S"
+              data-saida-zona="S"
+              hidden
+              aria-label="Viajar para o sul"
+            >
+              <span class="saida-zona__seta" aria-hidden="true"></span>
+            </button>
+            <button
+              type="button"
+              class="saida-zona saida-zona--E"
+              data-saida-zona="E"
+              hidden
+              aria-label="Viajar para o leste"
+            >
+              <span class="saida-zona__seta" aria-hidden="true"></span>
+            </button>
+            <button
+              type="button"
+              class="saida-zona saida-zona--W"
+              data-saida-zona="W"
+              hidden
+              aria-label="Viajar para o oeste"
+            >
+              <span class="saida-zona__seta" aria-hidden="true"></span>
+            </button>
+            <section class="tabuleiro" id="tabuleiro" aria-label="Tabuleiro Limiar de Cristal">
+              <img
+                class="tabuleiro__fundo"
+                id="fundo"
+                src="assets/cards/land/crystal-threshold/board.jpg"
+                alt=""
+                width="1248"
+                height="1248"
+                decoding="async"
+                fetchpriority="high"
+                draggable="false"
+              />
+              <div class="tabuleiro__vinheta" aria-hidden="true"></div>
+              <div class="tabuleiro__grade">
+                <div
+                  class="grade"
+                  id="grade"
+                  role="grid"
+                  aria-label="Playable spaces"
+                ></div>
+              </div>
+            </section>
+          </div>
+        </div>
+      </main>
+
+      <p class="dica" id="dica" role="status">
+        Prólogo · Você morreu. Clichê. Agora escolhe o poder.
+      </p>
+
+      <section class="mao" id="mao" aria-label="Sua mão">
+        <div class="mao__cabecalho">
+          <h2 class="mao__titulo">Mão</h2>
+          <div class="mao__acoes">
+            <button type="button" class="mao__botao" id="btn-revisar-baralho">
+              Cartas
+            </button>
+            <span class="mao__contagem" id="mao-contagem">0</span>
+          </div>
+        </div>
+        <ul class="mao__lista" id="mao-lista"></ul>
+      </section>
+
+      <aside class="hud" id="hud" aria-live="polite">
+        <div class="hud__interno">
+          <div class="turno" aria-label="Status do dia">
+            <div class="turno__item">
+              <span class="turno__rotulo">Dia</span>
+              <span class="turno__valor" id="turno-numero">1</span>
+            </div>
+            <div class="turno__item turno__item--dado">
+              <span class="turno__rotulo">Dado</span>
+              <span class="turno__dado" id="dado-valor">2</span>
+            </div>
+            <div class="turno__item">
+              <span class="turno__rotulo">Restam</span>
+              <span class="turno__valor" id="movimento-restante">2</span>
+            </div>
+            <div class="turno__item turno__item--fase">
+              <span class="turno__rotulo">Fase</span>
+              <span class="turno__valor turno__valor--fase" id="fase-turno">Dia</span>
+            </div>
+          </div>
+
+          <div class="jogador-stats" aria-label="Seus atributos">
+            <div class="jogador-stats__item">
+              <span class="jogador-stats__rotulo">PV</span>
+              <span class="jogador-stats__valor" id="jogador-hp">10/10</span>
+            </div>
+            <div class="jogador-stats__item">
+              <span class="jogador-stats__rotulo">FOR</span>
+              <span class="jogador-stats__valor" id="jogador-str">1</span>
+            </div>
+            <div class="jogador-stats__item">
+              <span class="jogador-stats__rotulo">Nív</span>
+              <span class="jogador-stats__valor" id="jogador-nivel">1</span>
+            </div>
+            <div class="jogador-stats__item jogador-stats__item--xp">
+              <span class="jogador-stats__rotulo">XP</span>
+              <div class="jogador-stats__xp">
+                <div class="jogador-stats__xp-trilho" aria-hidden="true">
+                  <div class="jogador-stats__xp-fill" id="jogador-xp-fill"></div>
+                </div>
+                <span class="jogador-stats__valor" id="jogador-xp">0/30</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="equipe" id="equipe" hidden aria-label="Equipe">
+            <p class="equipe__rotulo">Equipe</p>
+            <ul class="equipe__lista" id="equipe-lista"></ul>
+          </div>
+
+          <p class="hud__rotulo" id="hud-rotulo">Território</p>
+          <h2 class="hud__titulo" id="hud-titulo">Selecione um espaço</h2>
+          <p class="hud__descricao" id="hud-descricao">
+            A cada turno você rola até onde pode andar. Gaste nos espaços destacados.
+          </p>
+          <div class="hud__meta" id="hud-meta" hidden></div>
+          <div class="hud__acoes">
+            <button type="button" class="hud__acao" id="btn-mover" hidden disabled>
+              Mover para cá
+            </button>
+            <button type="button" class="hud__acao hud__acao--secundaria" id="btn-acampar">
+              Acampar
+            </button>
+            <button type="button" class="hud__acao hud__acao--secundaria" id="btn-fim-turno">
+              Encerrar turno
+            </button>
+            <button type="button" class="hud__acao hud__acao--explorar" id="btn-explorar" hidden>
+              Explorar área
+            </button>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <div id="area-overlay" hidden aria-hidden="true" role="dialog" aria-label="Área explorável">
+      <canvas id="area-canvas"></canvas>
+      <div id="area-joystick" aria-hidden="true">
+        <div id="area-joystick-knob"></div>
+      </div>
+      <button
+        type="button"
+        id="area-ataque"
+        class="area-ataque"
+        hidden
+        aria-label="Attack"
+      >
+        Atacar
+      </button>
+    </div>
+
+    <div
+      class="escolha-batalha"
+      id="escolha-batalha"
+      hidden
+      aria-hidden="true"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="escolha-batalha-titulo"
+    >
+      <div class="escolha-batalha__painel">
+        <p class="escolha-batalha__rotulo" id="escolha-batalha-titulo" data-escolha-batalha-titulo>
+          How do you fight?
+        </p>
+        <article class="carta carta--escolha" data-escolha-batalha-carta data-cor="vermelho">
+          <div data-escolha-batalha-arte></div>
+          <span class="carta__tipo" data-escolha-batalha-tipo>Red</span>
+          <h3 class="carta__nome" data-escolha-batalha-carta-nome>Creature</h3>
+          <p class="carta__stats" data-escolha-batalha-stats>STR 1 · HP 1</p>
+          <p class="carta__descricao" data-escolha-batalha-descricao></p>
+        </article>
+        <p class="escolha-batalha__nome" data-escolha-batalha-nome>
+          A wild creature blocks your path!
+        </p>
+        <div class="escolha-batalha__acoes">
+          <button type="button" class="escolha-batalha__acao" data-escolha-batalha-turno>
+            Turn battle
+          </button>
+          <button
+            type="button"
+            class="escolha-batalha__acao escolha-batalha__acao--secundaria"
+            data-escolha-batalha-area
+          >
+            Fight on map
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div
+      class="dado-teste"
+      id="dado-teste"
+      hidden
+      aria-hidden="true"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="dado-teste-rotulo"
+    >
+      <div class="dado-teste__painel">
+        <p class="dado-teste__cd" data-dado-cd>CD 10</p>
+        <p class="dado-teste__rotulo" id="dado-teste-rotulo" data-dado-rotulo>
+          Teste
+        </p>
+        <button
+          type="button"
+          class="dado-teste__face"
+          data-dado-face
+          aria-label="Rolar o dado"
+        >
+          20
+        </button>
+        <div class="dado-teste__conta">
+          <span class="dado-teste__modificador" data-dado-modificador>+0</span>
+          <span class="dado-teste__igual" aria-hidden="true">=</span>
+          <span class="dado-teste__total" data-dado-total>–</span>
+        </div>
+        <p class="dado-teste__resultado" data-dado-resultado role="status"></p>
+        <button type="button" class="dado-teste__acao" data-dado-rolar>
+          Rolar d20
+        </button>
+        <button
+          type="button"
+          class="dado-teste__acao dado-teste__acao--secundaria"
+          data-dado-continuar
+          hidden
+        >
+          Continuar
+        </button>
+      </div>
+    </div>
+
+    <div
+      class="revisao-baralho"
+      id="revisao-baralho"
+      hidden
+      aria-hidden="true"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="revisao-baralho-titulo"
+      tabindex="-1"
+    >
+      <div class="revisao-baralho__painel">
+        <div class="revisao-baralho__topo">
+          <h2 class="revisao-baralho__titulo" id="revisao-baralho-titulo" data-revisao-titulo>
+            Cartas
+          </h2>
+          <button type="button" class="revisao-baralho__fechar" data-revisao-fechar>
+            Close
+          </button>
+        </div>
+        <div class="revisao-baralho__grade" data-revisao-grade></div>
+      </div>
+    </div>
+
+    <div
+      class="revelacao"
+      id="revelacao"
+      hidden
+      aria-hidden="true"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="revelacao-titulo"
+    >
+      <div class="revelacao__painel">
+        <p class="revelacao__rotulo" id="revelacao-titulo">Card drawn</p>
+        <article class="carta carta--revelada" data-carta-revelada data-cor="amarelo">
+          <div data-carta-arte></div>
+          <span class="carta__tipo" data-carta-tipo>Yellow</span>
+          <h3 class="carta__nome" data-carta-nome>Gazelles</h3>
+          <p class="carta__stats" data-carta-stats>STR 1 · HP 2</p>
+          <p class="carta__descricao" data-carta-descricao>
+            Swift herd animals of the open plain.
+          </p>
+        </article>
+        <button type="button" class="revelacao__fechar" data-carta-fechar>
+          Keep card
+        </button>
+      </div>
+    </div>
+
+    <div
+      class="batalha-turnos-overlay"
+      id="batalha-turnos"
+      data-batalha-turnos
+      hidden
+      aria-hidden="true"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Batalha em turnos"
+    ></div>
+
+    <div
+      class="batalha"
+      id="batalha"
+      hidden
+      aria-hidden="true"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="batalha-rotulo"
+    >
+      <div class="batalha__painel">
+        <p class="batalha__rotulo" id="batalha-rotulo" data-batalha-rotulo>Battle</p>
+
+        <div class="batalha__confrontantes">
+          <div class="batalha__lado">
+            <p class="batalha__lado-nome" data-batalha-nome-atacante>You</p>
+            <p class="batalha__lado-hp" data-batalha-hp-jogador>10/10</p>
+          </div>
+          <span class="batalha__vs">VS</span>
+          <div class="batalha__lado">
+            <p class="batalha__lado-nome" data-batalha-nome-defensor>Enemy</p>
+            <p class="batalha__lado-hp" data-batalha-hp-criatura>2/2</p>
+          </div>
+        </div>
+
+        <article class="carta batalha__carta" data-batalha-carta data-cor="amarelo">
+          <div class="batalha__arte-wrap" data-batalha-arte-wrap>
+            <img
+              class="batalha__arte"
+              data-batalha-arte
+              alt=""
+              decoding="async"
+              draggable="false"
+              hidden
+            />
+            <div class="batalha__arte-fallback" data-batalha-arte-fallback>No art</div>
+          </div>
+          <span class="carta__tipo">Encounter</span>
+          <h3 class="carta__nome" data-batalha-nome>Gazelles</h3>
+          <p class="carta__stats" data-batalha-stats>STR 1 · HP 2</p>
+        </article>
+
+        <div class="batalha__log" data-batalha-log aria-live="polite"></div>
+        <p class="batalha__resultado-texto" data-batalha-resultado-texto hidden></p>
+
+        <div class="batalha__acoes">
+          <button type="button" class="batalha__acao" data-batalha-atacar>Attack</button>
+          <button type="button" class="batalha__acao batalha__acao--auto" data-batalha-auto>
+            Auto
+          </button>
+          <button type="button" class="batalha__acao batalha__acao--secundaria" data-batalha-resultado hidden>
+            Continue
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div
+      class="dialogo"
+      id="dialogo"
+      hidden
+      aria-hidden="true"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="dialogo-nome"
+      tabindex="-1"
+    >
+      <div class="dialogo__cenario" data-dialogo-cenario aria-hidden="true">
+        <img
+          class="dialogo__cenario-img"
+          data-dialogo-cenario-img
+          alt=""
+          decoding="async"
+          draggable="false"
+        />
+      </div>
+      <div class="dialogo__vinheta" aria-hidden="true"></div>
+      <div
+        class="dialogo__cg"
+        data-dialogo-cg
+        hidden
+        aria-hidden="true"
+      >
+        <div class="dialogo__cg-placeholder" data-dialogo-cg-placeholder></div>
+        <img
+          class="dialogo__cg-img"
+          data-dialogo-cg-img
+          alt=""
+          decoding="async"
+          draggable="false"
+          hidden
+        />
+        <video
+          class="dialogo__cg-video"
+          data-dialogo-cg-video
+          playsinline
+          loop
+          hidden
+        ></video>
+      </div>
+      <aside class="dialogo__meta" data-dialogo-meta aria-label="Contexto da cena">
+        <p class="dialogo__meta-local" data-dialogo-local></p>
+        <p class="dialogo__meta-dia" data-dialogo-dia></p>
+      </aside>
+      <button
+        type="button"
+        class="dialogo__mostrar"
+        data-dialogo-mostrar
+        hidden
+      >
+        Mostrar texto
+      </button>
+      <div class="dialogo__palco">
+        <div class="dialogo__elencos" data-dialogo-elencos aria-hidden="true"></div>
+      </div>
+      <div
+        class="dialogo__escolhas"
+        data-dialogo-escolhas
+        hidden
+        role="group"
+        aria-label="Escolhas"
+      ></div>
+      <span
+        class="dialogo__balao-seta"
+        data-dialogo-balao-seta
+        hidden
+        aria-hidden="true"
+      ></span>
+      <div class="dialogo__barra-inferior" data-dialogo-caixa>
+        <div class="dialogo__barra-corpo">
+          <div class="dialogo__conteudo">
+            <p class="dialogo__nome" id="dialogo-nome" data-dialogo-nome></p>
+            <p class="dialogo__texto" data-dialogo-texto aria-live="polite"></p>
+          </div>
+          <div class="dialogo__controles-u" data-dialogo-controles>
+            <div class="dialogo__u-topo">
+              <button type="button" class="dialogo__u-btn dialogo__log" data-dialogo-log title="Histórico (H)">
+                Log
+              </button>
+              <button type="button" class="dialogo__u-btn dialogo__ocultar" data-dialogo-ocultar title="Esconder texto (V)">
+                Hide
+              </button>
+            </div>
+            <button
+              type="button"
+              class="dialogo__u-btn dialogo__audio"
+              data-dialogo-audio
+              aria-label="Desligar áudio"
+              aria-pressed="false"
+              title="Desligar áudio"
+            >
+              <svg
+                class="dialogo__icone-audio dialogo__icone-audio--ligado"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <path d="M4 10v4h3l4 3V7L7 10H4z" />
+                <path
+                  d="M15.5 8.5a5 5 0 0 1 0 7"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                />
+                <path
+                  d="M17.8 6a8 8 0 0 1 0 12"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                />
+              </svg>
+              <svg
+                class="dialogo__icone-audio dialogo__icone-audio--mudo"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+                hidden
+              >
+                <path d="M4 10v4h3l4 3V7L7 10H4z" />
+                <path
+                  d="M16 9l5 5M21 9l-5 5"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                />
+              </svg>
+            </button>
+            <button
+              type="button"
+              class="dialogo__u-btn dialogo__u-btn--sys"
+              data-dialogo-menu
+              title="Salvar / carregar (Esc)"
+            >
+              SYS
+            </button>
+            <button type="button" class="dialogo__u-btn dialogo__pular" data-dialogo-pular title="Pular cena">
+              Skip
+            </button>
+            <button type="button" class="dialogo__u-btn dialogo__u-btn--next dialogo__avancar" data-dialogo-avancar title="Próximo">
+              Próximo
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div
+      class="acampamento"
+      id="acampamento"
+      hidden
+      aria-hidden="true"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="acampamento-titulo"
+    >
+      <div class="acampamento__caixa">
+        <h2 class="acampamento__titulo" id="acampamento-titulo" data-acampamento-titulo>
+          Camp
+        </h2>
+        <p class="acampamento__texto" data-acampamento-texto>
+          Cook one food card from your hand to restore full HP.
+        </p>
+        <div class="acampamento__lista" data-acampamento-lista></div>
+        <div class="acampamento__acoes">
+          <button type="button" class="acampamento__acao" data-acampamento-cancelar>
+            Cancel
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div
+      class="tycoon-guilda"
+      id="tycoon-guilda"
+      hidden
+      aria-hidden="true"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="tycoon-guilda-titulo"
+    >
+      <header class="tycoon-guilda__top">
+        <div class="tycoon-guilda__brand">
+          <h2 class="tycoon-guilda__titulo" id="tycoon-guilda-titulo">
+            Guilda do Lote Negro
+          </h2>
+          <p class="tycoon-guilda__sub" data-tycoon-arco>
+            Vale Cinza · erga a sede ou afunde tentando
+          </p>
+        </div>
+        <div class="tycoon-guilda__meta" data-tycoon-meta>
+          <div class="tycoon-guilda__chip" data-tycoon-chip="dia">
+            <span class="tycoon-guilda__chip-label">Dia</span>
+            <span class="tycoon-guilda__chip-valor" data-tycoon-res="dia">1</span>
+          </div>
+          <div class="tycoon-guilda__energia" data-tycoon-energia aria-label="Energia">
+            <span class="tycoon-guilda__energia-label">Energia</span>
+            <span class="tycoon-guilda__pips" data-tycoon-pips></span>
+          </div>
+          <div class="tycoon-guilda__chip" data-tycoon-chip="madeira">
+            <span class="tycoon-guilda__chip-label">Madeira</span>
+            <span class="tycoon-guilda__chip-valor" data-tycoon-res="madeira">0</span>
+          </div>
+          <div class="tycoon-guilda__chip" data-tycoon-chip="pedra">
+            <span class="tycoon-guilda__chip-label">Pedra</span>
+            <span class="tycoon-guilda__chip-valor" data-tycoon-res="pedra">0</span>
+          </div>
+          <div class="tycoon-guilda__chip" data-tycoon-chip="ferro">
+            <span class="tycoon-guilda__chip-label">Ferro</span>
+            <span class="tycoon-guilda__chip-valor" data-tycoon-res="ferro">0</span>
+          </div>
+          <div class="tycoon-guilda__chip" data-tycoon-chip="ouro">
+            <span class="tycoon-guilda__chip-label">Ouro</span>
+            <span class="tycoon-guilda__chip-valor" data-tycoon-res="ouro">0</span>
+          </div>
+          <div class="tycoon-guilda__chip" data-tycoon-chip="fama">
+            <span class="tycoon-guilda__chip-label">Fama</span>
+            <span class="tycoon-guilda__chip-valor" data-tycoon-res="notoriedade">0</span>
+          </div>
+          <div class="tycoon-guilda__chip" data-tycoon-chip="sede">
+            <span class="tycoon-guilda__chip-label">Sede</span>
+            <span class="tycoon-guilda__chip-valor" data-tycoon-res="sede-resumo">0%</span>
+          </div>
+        </div>
+      </header>
+
+      <div class="tycoon-guilda__main">
+        <section class="tycoon-guilda__mapa-wrap" aria-label="Mapa de Vale Cinza">
+          <div class="tycoon-guilda__mapa" data-tycoon-mapa>
+            <div class="tycoon-guilda__mapa-terreno" aria-hidden="true"></div>
+            <div class="tycoon-guilda__mapa-locais" data-tycoon-mapa-locais></div>
+          </div>
+          <p class="tycoon-guilda__mapa-dica">
+            Clique um local no mapa. Ações aparecem à direita.
+          </p>
+        </section>
+
+        <aside class="tycoon-guilda__inspetor" data-tycoon-inspetor aria-label="Inspetor do local">
+          <h3 class="tycoon-guilda__painel-titulo" data-tycoon-inspetor-titulo>
+            Lote / Sede
+          </h3>
+          <p class="tycoon-guilda__painel-sub" data-tycoon-inspetor-hint></p>
+          <div class="tycoon-guilda__inspetor-corpo" data-tycoon-inspetor-corpo>
+            <div class="tycoon-guilda__etapas" data-tycoon-etapas hidden></div>
+            <div class="tycoon-guilda__cards" data-tycoon-inspetor-acoes></div>
+            <p class="tycoon-guilda__vazio" data-tycoon-inspetor-vazio hidden></p>
+          </div>
+          <div class="tycoon-guilda__log tycoon-guilda__log--compacto" data-tycoon-log></div>
+        </aside>
+      </div>
+
+      <footer class="tycoon-guilda__bottom">
+        <p class="tycoon-guilda__feedback" data-tycoon-feedback></p>
+        <button
+          type="button"
+          class="tycoon-guilda__fim-dia"
+          data-tycoon-acao="encerrar-dia"
+        >
+          Encerrar dia
+        </button>
+      </footer>
+    </div>
+
+    <div
+      class="confirmacao-viagem"
+      id="confirmacao-viagem"
+      hidden
+      aria-hidden="true"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="confirmacao-viagem-titulo"
+    >
+      <div class="confirmacao-viagem__caixa">
+        <h2
+          class="confirmacao-viagem__titulo"
+          id="confirmacao-viagem-titulo"
+          data-viagem-titulo
+        >
+          Viajar?
+        </h2>
+        <p class="confirmacao-viagem__texto" data-viagem-texto>
+          Seguir para a zona vizinha?
+        </p>
+        <div class="confirmacao-viagem__acoes">
+          <button
+            type="button"
+            class="confirmacao-viagem__acao confirmacao-viagem__acao--sim"
+            data-viagem-confirmar
+          >
+            Viajar
+          </button>
+          <button
+            type="button"
+            class="confirmacao-viagem__acao"
+            data-viagem-cancelar
+          >
+            Ficar
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div
+      class="saves"
+      id="saves"
+      hidden
+      aria-hidden="true"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="saves-titulo"
+      tabindex="-1"
+    >
+      <div class="saves__painel">
+        <h2 class="saves__titulo" id="saves-titulo" data-saves-titulo>
+          BoardGame7
+        </h2>
+        <p class="saves__subtitulo" data-saves-subtitulo>
+          Escolha como começar
+        </p>
+
+        <div class="saves__coluna" data-saves-vista="inicio">
+          <button type="button" class="saves__acao saves__acao--primaria" data-saves-novo>
+            Novo jogo
+          </button>
+          <button type="button" class="saves__acao" data-saves-carregar-inicio>
+            Carregar jogo
+          </button>
+          <a class="saves__acao saves__acao--codex" href="./index.html">
+            Demos e protótipos
+          </a>
+        </div>
+
+        <div class="saves__coluna" data-saves-vista="saga" hidden>
+          <div class="saves__sagas" data-saves-sagas></div>
+          <button type="button" class="saves__acao" data-saves-saga-voltar>
+            Voltar
+          </button>
+        </div>
+
+        <div class="saves__coluna" data-saves-vista="menu" hidden>
+          <button type="button" class="saves__acao saves__acao--primaria" data-saves-continuar>
+            Continuar
+          </button>
+          <button type="button" class="saves__acao" data-saves-abrir-salvar>
+            Salvar jogo
+          </button>
+          <button type="button" class="saves__acao" data-saves-abrir-carregar>
+            Carregar jogo
+          </button>
+        </div>
+
+        <div class="saves__coluna" data-saves-vista="arquivos" hidden>
+          <label class="saves__campo">
+            <span class="saves__rotulo">Nome do save</span>
+            <input
+              class="saves__nome"
+              type="text"
+              maxlength="80"
+              autocomplete="off"
+              data-saves-nome
+            />
+          </label>
+          <p class="saves__vazio" data-saves-vazio hidden>Nenhum jogo salvo.</p>
+          <div class="saves__lista" data-saves-lista role="listbox" aria-label="Jogos salvos"></div>
+          <div class="saves__confirmacao" data-saves-confirmacao hidden>
+            <p class="saves__confirmacao-texto" data-saves-confirmacao-texto></p>
+            <div class="saves__confirmacao-acoes">
+              <button type="button" class="saves__botao saves__botao--perigo" data-saves-confirmar-sim>
+                Confirmar
+              </button>
+              <button type="button" class="saves__botao" data-saves-confirmar-nao>
+                Cancelar
+              </button>
+            </div>
+          </div>
+          <div class="saves__acoes">
+            <button type="button" class="saves__botao saves__botao--primaria" data-saves-principal>
+              Salvar
+            </button>
+            <button type="button" class="saves__botao saves__botao--perigo" data-saves-apagar>
+              Apagar
+            </button>
+            <button type="button" class="saves__botao" data-saves-cancelar>
+              Cancelar
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="toasts" id="toasts" aria-live="polite" aria-relevant="additions"></div>
+    <div class="carta-grupo-host" id="carta-grupo-host" aria-hidden="true"></div>
+
+    <svg class="filtros-svg visually-hidden" aria-hidden="true" focusable="false">
+      <filter
+        id="chroma-branco"
+        color-interpolation-filters="sRGB"
+        x="-5%"
+        y="-5%"
+        width="110%"
+        height="110%"
+      >
+        <feColorMatrix type="luminanceToAlpha" result="luma" />
+        <feComponentTransfer in="luma" result="mascara">
+          <feFuncA
+            type="table"
+            tableValues="1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 0.75 0.2 0"
+          />
+        </feComponentTransfer>
+        <feComposite in="SourceGraphic" in2="mascara" operator="in" />
+      </filter>
+    </svg>
+
+    <div
+      class="log-dialogo"
+      id="log-dialogo"
+      hidden
+      aria-hidden="true"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="log-dialogo-titulo"
+    >
+      <div class="log-dialogo__painel">
+        <div class="log-dialogo__cabecalho">
+          <h2 class="log-dialogo__titulo" id="log-dialogo-titulo">Histórico</h2>
+          <button type="button" class="log-dialogo__fechar" data-log-fechar>
+            Fechar
+          </button>
+        </div>
+        <div class="log-dialogo__lista" data-log-lista></div>
+        <p class="log-dialogo__vazio" data-log-vazio>
+          Nenhuma fala ainda.
+        </p>
+        <p class="log-dialogo__rodape">
+          Salvo com o jogo · novo jogo recomeça o histórico
+        </p>
+      </div>
+    </div>
+
+    <script type="module" src="js/main.js"></script>
+  </body>
+</html>

@@ -1,0 +1,1297 @@
+.pagina-batalha-turnos {
+  overflow: hidden;
+  background:
+    radial-gradient(120% 80% at 80% 0%, color-mix(in srgb, var(--cor-lua-brilho) 18%, transparent), transparent 60%),
+    linear-gradient(180deg, var(--cor-ceu), var(--cor-noite));
+}
+
+.arena {
+  position: relative;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+/* Cenário */
+
+.arena__cenario {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.arena__fundo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 40%;
+}
+
+.arena[data-sem-fundo="true"] .arena__fundo {
+  display: none;
+}
+
+.arena__bruma {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(120% 70% at 50% 100%, color-mix(in srgb, var(--cor-sombra) 82%, transparent), transparent 70%),
+    linear-gradient(180deg, color-mix(in srgb, var(--cor-noite) 45%, transparent), transparent 35%);
+}
+
+/* Palco do duelo — ocupa a tela toda, lutadoras ancoradas no rodapé */
+
+.arena__palco {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, auto) minmax(0, 1fr);
+  align-items: end;
+  justify-items: center;
+  padding-bottom: var(--safe-bottom);
+  --investida: clamp(8rem, 52vw, 48rem);
+  pointer-events: none;
+}
+
+.arena-equipe {
+  position: relative;
+  display: block;
+  align-self: end;
+  width: 100%;
+  height: 82dvh;
+  min-width: 0;
+  z-index: 1;
+}
+
+.arena-equipe--jogador {
+  grid-column: 1;
+  justify-self: start;
+}
+
+.arena-equipe--inimigo {
+  grid-column: 3;
+  justify-self: end;
+}
+
+.arena-equipe .lutador {
+  --lutador-arte-escala: 1;
+  --lutador-arte-x: 0px;
+  --lutador-arte-y: 0px;
+  --lutador-arte-espelho: 1;
+  position: absolute;
+  bottom: 0;
+  min-width: 0;
+  margin: 0;
+}
+
+.arena-equipe .lutador__arte {
+  width: 100%;
+}
+
+.arena-equipe--jogador .lutador:nth-child(1) {
+  left: var(--lutador-slot-x, 46%);
+  bottom: var(--lutador-slot-y, 16dvh);
+  z-index: 1;
+}
+
+.arena-equipe--jogador .lutador:nth-child(2) {
+  left: var(--lutador-slot-x, 34%);
+  bottom: var(--lutador-slot-y, 12dvh);
+  z-index: 2;
+}
+
+.arena-equipe--jogador .lutador:nth-child(3) {
+  left: var(--lutador-slot-x, 22%);
+  bottom: var(--lutador-slot-y, 8dvh);
+  z-index: 3;
+}
+
+.arena-equipe--jogador .lutador:nth-child(4) {
+  left: var(--lutador-slot-x, 11%);
+  bottom: var(--lutador-slot-y, 4dvh);
+  z-index: 4;
+}
+
+.arena-equipe--jogador .lutador:nth-child(5) {
+  left: var(--lutador-slot-x, 0%);
+  bottom: var(--lutador-slot-y, 0dvh);
+  z-index: 5;
+}
+
+.arena-equipe--inimigo .lutador:nth-child(1) {
+  right: var(--lutador-slot-x, 46%);
+  bottom: var(--lutador-slot-y, 16dvh);
+  z-index: 1;
+}
+
+.arena-equipe--inimigo .lutador:nth-child(2) {
+  right: var(--lutador-slot-x, 34%);
+  bottom: var(--lutador-slot-y, 12dvh);
+  z-index: 2;
+}
+
+.arena-equipe--inimigo .lutador:nth-child(3) {
+  right: var(--lutador-slot-x, 22%);
+  bottom: var(--lutador-slot-y, 8dvh);
+  z-index: 3;
+}
+
+.arena-equipe--inimigo .lutador:nth-child(4) {
+  right: var(--lutador-slot-x, 11%);
+  bottom: var(--lutador-slot-y, 4dvh);
+  z-index: 4;
+}
+
+.arena-equipe--inimigo .lutador:nth-child(5) {
+  right: var(--lutador-slot-x, 0%);
+  bottom: var(--lutador-slot-y, 0dvh);
+  z-index: 5;
+}
+
+/* HUD sobreposta */
+
+.arena-hud {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 0.5rem;
+  padding:
+    calc(0.6rem + var(--safe-top))
+    calc(0.6rem + var(--safe-right))
+    calc(0.6rem + var(--safe-bottom))
+    calc(0.6rem + var(--safe-left));
+  pointer-events: none;
+}
+
+.arena-hud__topo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: start;
+  gap: 0.5rem;
+}
+
+.fichas-equipe {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  min-width: 0;
+  align-items: start;
+}
+
+.fichas-equipe--inimigo {
+  justify-content: flex-end;
+}
+
+.fichas-equipe .ficha {
+  width: min(100%, 10.5rem);
+  flex: 0 1 10.5rem;
+}
+
+.arena-hud__centro {
+  display: grid;
+  justify-items: center;
+  gap: 0.3rem;
+  pointer-events: auto;
+}
+
+.arena-hud .ficha,
+.arena-hud .painel {
+  pointer-events: auto;
+}
+
+.arena-hud .painel {
+  grid-row: 3;
+}
+
+/* Faixa com o nome do golpe em uso */
+
+.faixa-golpe {
+  position: absolute;
+  top: 22%;
+  left: 0;
+  right: 0;
+  display: grid;
+  justify-items: center;
+  gap: 0.1rem;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.faixa-golpe.esta-ativa {
+  animation: faixa-golpe-entra 1200ms var(--easing) forwards;
+}
+
+.faixa-golpe[data-lado="jogador"] {
+  --entrada: -6rem;
+}
+
+.faixa-golpe[data-lado="inimigo"] {
+  --entrada: 6rem;
+}
+
+.faixa-golpe__autor {
+  font-size: clamp(0.7rem, 1.4vw, 0.9rem);
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--armadura-cor, var(--cor-texto)) 60%, #fff);
+  text-shadow: 0 0.1em 0.4em var(--cor-sombra);
+}
+
+.faixa-golpe__nome {
+  padding: 0.15rem 1.25rem 0.3rem;
+  font-family: var(--fonte-display);
+  font-size: clamp(1.8rem, 5vw, 4rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  color: #fff;
+  border-top: 2px solid color-mix(in srgb, var(--armadura-cor, var(--cor-destaque)) 75%, transparent);
+  border-bottom: 2px solid color-mix(in srgb, var(--armadura-cor, var(--cor-destaque)) 75%, transparent);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--cor-sombra) 70%, transparent) 15%,
+    color-mix(in srgb, var(--cor-sombra) 78%, transparent) 85%,
+    transparent
+  );
+  text-shadow:
+    0 0 0.5em color-mix(in srgb, var(--armadura-cor, var(--cor-destaque)) 70%, transparent),
+    0 0.06em 0.1em #000;
+}
+
+@keyframes faixa-golpe-entra {
+  0% {
+    opacity: 0;
+    translate: var(--entrada) 0;
+    scale: 1.25;
+  }
+  18% {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+  }
+  72% {
+    opacity: 1;
+    translate: 0 0;
+  }
+  100% {
+    opacity: 0;
+    translate: 0 -1.5rem;
+  }
+}
+
+/* Ficha de HP */
+
+.ficha {
+  width: min(100%, 14rem);
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.4rem 0.6rem;
+  border-radius: var(--raio-sm);
+  background: color-mix(in srgb, var(--cor-noite) 72%, transparent);
+  border: 1px solid var(--borda-forte);
+  box-shadow: var(--sombra-hud);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.ficha__topo {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.ficha[data-armadura] {
+  border-color: color-mix(in srgb, var(--armadura-cor) 55%, transparent);
+  box-shadow:
+    var(--sombra-hud),
+    inset 0 0 0 1px color-mix(in srgb, var(--armadura-cor) 18%, transparent);
+}
+
+.ficha.esta-alvo-hover {
+  border-color: var(--cor-perigo);
+  background: color-mix(in srgb, var(--cor-perigo) 18%, var(--cor-noite));
+  box-shadow:
+    var(--sombra-hud),
+    0 0 1.1rem color-mix(in srgb, var(--cor-perigo) 65%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, var(--cor-perigo) 55%, transparent);
+}
+
+.ficha.esta-decidindo {
+  border-color: #fff;
+  box-shadow:
+    var(--sombra-hud),
+    0 0 1rem color-mix(in srgb, #fff 70%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, #fff 65%, transparent);
+}
+
+.ficha.esta-agindo {
+  border-color: #ffe36e;
+  background: color-mix(in srgb, #d8a900 24%, var(--cor-noite));
+  box-shadow:
+    var(--sombra-hud),
+    0 0 1.2rem color-mix(in srgb, #ffe36e 75%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, #ffe36e 65%, transparent);
+}
+
+.ficha--inimigo {
+  justify-self: end;
+}
+
+.ficha__nome {
+  margin: 0;
+  font-family: var(--fonte-display);
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: color-mix(in srgb, var(--armadura-cor, var(--cor-texto)) 45%, var(--cor-texto));
+}
+
+.ficha__nivel {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--cor-texto-suave);
+}
+
+.ficha__barra {
+  position: relative;
+  height: 0.6rem;
+  border-radius: 999px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--cor-sombra) 70%, transparent);
+  border: 1px solid var(--borda);
+}
+
+.ficha__barra-preenchimento {
+  display: block;
+  height: 100%;
+  width: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--cor-sucesso), color-mix(in srgb, var(--cor-sucesso) 60%, #fff));
+  transition: width var(--duracao-lenta) var(--easing), background var(--duracao-media) var(--easing);
+}
+
+.ficha__barra-preenchimento[data-faixa="atencao"] {
+  background: linear-gradient(90deg, #e8c878, #f4e0a8);
+}
+
+.ficha__barra-preenchimento[data-faixa="critica"] {
+  background: linear-gradient(90deg, var(--cor-perigo), color-mix(in srgb, var(--cor-perigo) 60%, #fff));
+}
+
+.ficha__barra--mp {
+  height: 0.42rem;
+}
+
+.ficha__barra-preenchimento--mp {
+  background: linear-gradient(90deg, #3d7fd6, #8ec5ff);
+}
+
+.ficha__barra-preenchimento--mp[data-faixa="atencao"] {
+  background: linear-gradient(90deg, #5a8fd4, #a8c8f0);
+}
+
+.ficha__barra-preenchimento--mp[data-faixa="critica"] {
+  background: linear-gradient(90deg, #2a4f8a, #6a9ad4);
+}
+
+.ficha__atb {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.ficha__atb-rotulo {
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--armadura-cor, var(--cor-texto-suave));
+}
+
+.ficha__atb-barra {
+  display: block;
+  height: 0.32rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--cor-sombra) 72%, transparent);
+  border: 1px solid color-mix(in srgb, var(--armadura-cor, var(--cor-destaque)) 38%, transparent);
+}
+
+.ficha__atb-preenchimento {
+  display: block;
+  width: 0%;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--armadura-cor, var(--cor-destaque)) 55%, transparent),
+    var(--armadura-cor, var(--cor-destaque))
+  );
+  transition: width 100ms linear;
+}
+
+.ficha[data-atb-pronto="true"] .ficha__atb-preenchimento {
+  background: linear-gradient(90deg, var(--cor-destaque-forte), #fff);
+  box-shadow: 0 0 0.65rem var(--cor-destaque-forte);
+}
+
+.ficha[data-atb-pronto="true"] .ficha__atb-rotulo {
+  color: var(--cor-destaque-forte);
+  animation: atb-pisca 720ms ease-in-out infinite alternate;
+}
+
+@keyframes atb-pisca {
+  to {
+    text-shadow: 0 0 0.7rem var(--cor-destaque-forte);
+  }
+}
+
+.ficha__hp {
+  margin: 0;
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--cor-texto-suave);
+  text-align: right;
+}
+
+.ficha__vitais {
+  margin: 0;
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.7rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--cor-texto-suave);
+}
+
+.ficha__atributos {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.55rem;
+  color: var(--cor-texto);
+  font-size: 0.72rem;
+  line-height: 1;
+}
+
+.ficha__atributo {
+  cursor: help;
+  filter: saturate(0.85);
+}
+
+.ficha__atributo b {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--cor-texto-suave);
+}
+
+/* Lutadores */
+
+.lutador {
+  position: relative;
+  margin: 0;
+  display: grid;
+  justify-items: center;
+  align-content: end;
+}
+
+.lutador::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 0.35rem;
+  translate: -50% 0;
+  width: min(115%, 24rem);
+  aspect-ratio: 3.2 / 1;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at center,
+    color-mix(in srgb, var(--cor-sombra) 78%, var(--armadura-cor, var(--cor-destaque))),
+    transparent 70%
+  );
+}
+
+[data-armadura="azul"] {
+  --armadura-cor: #5aa8e8;
+}
+
+[data-armadura="vermelha"] {
+  --armadura-cor: #e8705a;
+}
+
+[data-armadura="verde"] {
+  --armadura-cor: #6ec88a;
+}
+
+[data-armadura="ocre"] {
+  --armadura-cor: #c4893a;
+}
+
+[data-armadura="violeta"] {
+  --armadura-cor: #a56bd4;
+}
+
+.lutador__arte {
+  position: relative;
+  width: auto;
+  max-width: min(14vw, 9.5rem);
+  height: 58dvh;
+  object-fit: contain;
+  object-position: center bottom;
+  transform-origin: center bottom;
+  transform: translate(var(--lutador-arte-x), var(--lutador-arte-y))
+    scale(
+      calc(var(--lutador-arte-escala) * var(--lutador-arte-espelho)),
+      var(--lutador-arte-escala)
+    );
+  filter: drop-shadow(0 0.75rem 1rem color-mix(in srgb, var(--cor-sombra) 75%, transparent));
+  transition:
+    transform var(--duracao-media) var(--easing),
+    translate var(--duracao-media) var(--easing),
+    filter var(--duracao-media) var(--easing),
+    opacity var(--duracao-lenta) var(--easing);
+}
+
+/* As artes são desenhadas viradas para a direita: só o lado direito é espelhado */
+
+.lutador--jogador .lutador__arte {
+  height: 64dvh;
+}
+
+.lutador--inimigo {
+  --lutador-arte-espelho: -1;
+}
+
+.lutador.esta-alvo-hover .lutador__corpo {
+  filter:
+    brightness(1.22)
+    drop-shadow(0 0 1rem color-mix(in srgb, var(--cor-perigo) 90%, transparent));
+}
+
+.lutador.esta-selecionavel {
+  pointer-events: auto;
+  cursor: default;
+}
+
+.lutador.esta-selecionavel[data-sobre-pixel="true"] {
+  cursor: pointer;
+}
+
+.lutador.esta-selecionavel:focus-visible {
+  outline: 2px solid var(--cor-perigo);
+  outline-offset: 0.35rem;
+}
+
+.lutador.esta-decidindo .lutador__corpo {
+  filter:
+    brightness(1.25)
+    drop-shadow(0 0 1.1rem color-mix(in srgb, #fff 90%, transparent));
+  animation: escolhendo-acao 900ms ease-in-out infinite;
+}
+
+@keyframes escolhendo-acao {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -0.65rem;
+  }
+}
+
+.lutador.esta-agindo .lutador__corpo {
+  filter:
+    brightness(1.2)
+    drop-shadow(0 0 1.2rem color-mix(in srgb, #ffe36e 90%, transparent));
+}
+
+/* Silhueta usada enquanto a arte final não existe */
+
+.lutador__vazio {
+  display: none;
+  place-items: end center;
+  width: min(30vw, 16rem);
+  height: 80dvh;
+  padding-bottom: 0.75rem;
+  border-radius: 45% 45% 0.75rem 0.75rem;
+  font-family: var(--fonte-display);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--cor-texto);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--armadura-cor) 60%, transparent),
+    color-mix(in srgb, var(--armadura-cor) 18%, transparent)
+  );
+  border: 1px solid color-mix(in srgb, var(--armadura-cor) 70%, transparent);
+}
+
+.lutador[data-sem-arte="true"] .lutador__arte {
+  display: none;
+}
+
+.lutador[data-sem-arte="true"] .lutador__vazio {
+  display: grid;
+}
+
+/* Investida: o atacante atravessa a arena, bate e volta */
+
+.lutador--jogador.esta-atacando .lutador__corpo {
+  animation: investida-direita 900ms var(--easing);
+}
+
+.lutador--inimigo.esta-atacando .lutador__corpo {
+  animation: investida-esquerda 900ms var(--easing);
+}
+
+.lutador--jogador.esta-arremessando .lutador__corpo {
+  animation: arremesso-direita 520ms var(--easing);
+}
+
+.lutador--inimigo.esta-arremessando .lutador__corpo {
+  animation: arremesso-esquerda 520ms var(--easing);
+}
+
+.lutador--jogador.esta-esquivando .lutador__corpo {
+  animation: esquiva-esquerda 420ms var(--easing);
+}
+
+.lutador--inimigo.esta-esquivando .lutador__corpo {
+  animation: esquiva-direita 420ms var(--easing);
+}
+
+.lutador--jogador.esta-atingido .lutador__corpo {
+  animation: recuo-esquerda 420ms var(--easing);
+}
+
+.lutador--inimigo.esta-atingido .lutador__corpo {
+  animation: recuo-direita 420ms var(--easing);
+}
+
+.lutador.esta-derrotado .lutador__corpo {
+  animation: derrota-queda 980ms var(--easing) forwards;
+  pointer-events: none;
+}
+
+.lutador--inimigo.esta-derrotado .lutador__corpo {
+  animation-name: derrota-queda-inimigo;
+}
+
+@keyframes derrota-queda {
+  0% {
+    opacity: 1;
+    translate: 0 0;
+    rotate: 0deg;
+  }
+  35% {
+    opacity: 0.85;
+    translate: -0.4rem 0.8rem;
+    rotate: -8deg;
+  }
+  100% {
+    opacity: 0;
+    translate: 0.6rem 8rem;
+    rotate: -22deg;
+  }
+}
+
+@keyframes derrota-queda-inimigo {
+  0% {
+    opacity: 1;
+    translate: 0 0;
+    rotate: 0deg;
+  }
+  35% {
+    opacity: 0.85;
+    translate: 0.4rem 0.8rem;
+    rotate: 8deg;
+  }
+  100% {
+    opacity: 0;
+    translate: -0.6rem 8rem;
+    rotate: 22deg;
+  }
+}
+
+.ficha.esta-derrotado {
+  animation: ficha-derrota-sobe 900ms var(--easing) forwards;
+  pointer-events: none;
+}
+
+@keyframes ficha-derrota-sobe {
+  0% {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+  }
+  30% {
+    opacity: 1;
+    translate: 0 -0.6rem;
+    scale: 1.04;
+  }
+  100% {
+    opacity: 0;
+    translate: 0 -4.5rem;
+    scale: 0.88;
+  }
+}
+
+.ficha__xp {
+  margin: 0;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--armadura-cor, var(--cor-destaque)) 55%, #fff);
+  text-align: right;
+}
+
+.dano--xp {
+  color: #ffe07a;
+  font-size: clamp(1.4rem, 3.5vw, 2.6rem);
+  text-shadow:
+    0 0 0.25em color-mix(in srgb, #ffe07a 55%, transparent),
+    0.06em 0.06em 0 #000;
+}
+
+@keyframes investida-direita {
+  0% {
+    translate: 0 0;
+  }
+  12% {
+    translate: -1.5rem 0;
+  }
+  42%,
+  58% {
+    translate: var(--investida) -0.5rem;
+  }
+  100% {
+    translate: 0 0;
+  }
+}
+
+@keyframes investida-esquerda {
+  0% {
+    translate: 0 0;
+  }
+  12% {
+    translate: 1.5rem 0;
+  }
+  42%,
+  58% {
+    translate: calc(var(--investida) * -1) -0.5rem;
+  }
+  100% {
+    translate: 0 0;
+  }
+}
+
+@keyframes arremesso-direita {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  35% {
+    translate: -1.75rem 0;
+  }
+  55% {
+    translate: 1rem -0.25rem;
+  }
+}
+
+@keyframes arremesso-esquerda {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  35% {
+    translate: 1.75rem 0;
+  }
+  55% {
+    translate: -1rem -0.25rem;
+  }
+}
+
+@keyframes esquiva-esquerda {
+  50% {
+    translate: -1.75rem 0;
+    opacity: 0.55;
+  }
+}
+
+@keyframes esquiva-direita {
+  50% {
+    translate: 1.75rem 0;
+    opacity: 0.55;
+  }
+}
+
+@keyframes recuo-esquerda {
+  0%,
+  100% {
+    translate: 0 0;
+    filter: drop-shadow(0 0.75rem 1rem color-mix(in srgb, var(--cor-sombra) 75%, transparent));
+  }
+  25% {
+    translate: -1.5rem -0.25rem;
+    filter: brightness(2.4) saturate(0.2);
+  }
+  55% {
+    translate: -0.5rem 0;
+    filter: brightness(1.6) saturate(0.6);
+  }
+}
+
+@keyframes recuo-direita {
+  0%,
+  100% {
+    translate: 0 0;
+    filter: drop-shadow(0 0.75rem 1rem color-mix(in srgb, var(--cor-sombra) 75%, transparent));
+  }
+  25% {
+    translate: 1.5rem -0.25rem;
+    filter: brightness(2.4) saturate(0.2);
+  }
+  55% {
+    translate: 0.5rem 0;
+    filter: brightness(1.6) saturate(0.6);
+  }
+}
+
+/* Projéteis */
+
+.projetil {
+  position: absolute;
+  bottom: 42%;
+  z-index: 2;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.projetil[data-origem="jogador"] {
+  left: 16vw;
+  --voo: 60vw;
+}
+
+.projetil[data-origem="inimigo"] {
+  right: 16vw;
+  --voo: -60vw;
+}
+
+.projetil[data-forma="lanca"] {
+  width: clamp(4rem, 9vw, 7rem);
+  height: 0.35rem;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    #d8c8a0 30%,
+    #f4ecd8 70%,
+    #fff
+  );
+  box-shadow: 0 0 0.75rem color-mix(in srgb, #f4ecd8 55%, transparent);
+}
+
+.projetil[data-origem="inimigo"][data-forma="lanca"] {
+  scale: -1 1;
+}
+
+.projetil[data-forma="machado"] {
+  width: clamp(1.6rem, 3.5vw, 2.6rem);
+  aspect-ratio: 1;
+  border-radius: 0.25rem 60% 0.25rem 60%;
+  background: linear-gradient(135deg, #f0f6fc, #8fa8bc);
+  box-shadow: 0 0 0.9rem color-mix(in srgb, var(--cor-lua) 55%, transparent);
+}
+
+.projetil.esta-voando {
+  animation: voo-projetil 620ms linear;
+}
+
+.projetil[data-forma="machado"].esta-voando {
+  animation:
+    voo-projetil 620ms linear,
+    giro-projetil 620ms linear;
+}
+
+@keyframes voo-projetil {
+  0% {
+    translate: 0 0;
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    translate: var(--voo) -0.5rem;
+    opacity: 0;
+  }
+}
+
+@keyframes giro-projetil {
+  to {
+    rotate: 900deg;
+  }
+}
+
+/* Números de dano — arco e queda, estilo Ragnarok */
+
+.danos {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.dano {
+  position: absolute;
+  left: var(--dano-x);
+  bottom: 48%;
+  display: flex;
+  gap: 0.05em;
+  font-family: var(--fonte-display);
+  font-size: clamp(2.5rem, 6vw, 5rem);
+  font-weight: 700;
+  line-height: 1;
+  color: #fff;
+  text-shadow:
+    0 0 0.15em var(--cor-sombra),
+    0.06em 0.06em 0 #000,
+    -0.03em -0.03em 0 #000;
+  animation: dano-deriva 1100ms linear forwards;
+}
+
+.dano[data-alvo="jogador"] {
+  --deriva: -4rem;
+}
+
+.dano[data-alvo="inimigo"] {
+  --deriva: 4rem;
+}
+
+.dano[data-intensidade="critica"] {
+  font-size: clamp(3.25rem, 8vw, 7rem);
+  color: #ffe07a;
+  text-shadow:
+    0 0 0.25em color-mix(in srgb, var(--cor-perigo) 70%, transparent),
+    0.06em 0.06em 0 #000,
+    -0.03em -0.03em 0 #000;
+}
+
+.dano__digito {
+  display: inline-block;
+  animation: dano-arco 1100ms cubic-bezier(0.4, 0, 0.9, 1) var(--atraso, 0ms) forwards;
+}
+
+@keyframes dano-deriva {
+  from {
+    translate: var(--desvio, 0px) 0;
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  to {
+    translate: calc(var(--desvio, 0px) + var(--deriva)) 0;
+    opacity: 0;
+  }
+}
+
+@keyframes dano-arco {
+  0% {
+    translate: 0 0;
+    scale: 0.6;
+  }
+  18% {
+    scale: 1.15;
+  }
+  30% {
+    translate: 0 -5rem;
+    scale: 1;
+  }
+  100% {
+    translate: 0 60vh;
+    scale: 0.9;
+  }
+}
+
+/* Faísca de impacto no ponto do encontro */
+
+.arena__impacto {
+  position: absolute;
+  left: var(--impacto-x);
+  bottom: 38%;
+  z-index: 2;
+  width: clamp(3.5rem, 9vw, 6rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    circle,
+    #fff 0%,
+    var(--cor-destaque-forte) 35%,
+    color-mix(in srgb, var(--cor-destaque) 45%, transparent) 60%,
+    transparent 72%
+  );
+}
+
+.arena__impacto[data-intensidade="critica"] {
+  background: radial-gradient(
+    circle,
+    #fff 0%,
+    #ffe6a8 32%,
+    color-mix(in srgb, var(--cor-perigo) 55%, transparent) 62%,
+    transparent 74%
+  );
+}
+
+.arena__impacto.esta-ativo {
+  animation: impacto-estala 380ms var(--easing);
+}
+
+@keyframes impacto-estala {
+  0% {
+    opacity: 0;
+    scale: 0.4;
+  }
+  30% {
+    opacity: 1;
+    scale: 1.15;
+  }
+  100% {
+    opacity: 0;
+    scale: 1.6;
+  }
+}
+
+/* Painel de comandos */
+
+.painel {
+  position: relative;
+  justify-self: center;
+  width: min(100%, 40rem);
+  display: grid;
+  gap: 0.4rem;
+  padding: 0.5rem;
+  border-radius: var(--raio);
+  background: color-mix(in srgb, var(--cor-noite) 72%, transparent);
+  border: 1px solid var(--borda-forte);
+  box-shadow: var(--sombra-hud);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+/* Seleção de guerreiras — pílulas compactas no topo */
+
+.selecao__lista {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.25rem;
+  max-width: 22rem;
+}
+
+.selecao__item {
+  padding: 0.25rem 0.6rem;
+  font-family: var(--fonte-display);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--armadura-cor) 14%, color-mix(in srgb, var(--cor-noite) 72%, transparent));
+  border: 1px solid color-mix(in srgb, var(--armadura-cor) 40%, transparent);
+  transition: background var(--duracao-rapida) var(--easing), border-color var(--duracao-rapida) var(--easing);
+}
+
+.selecao__item:hover {
+  background: color-mix(in srgb, var(--armadura-cor) 30%, var(--cor-noite));
+}
+
+.selecao__item[aria-pressed="true"] {
+  color: var(--cor-noite);
+  background: color-mix(in srgb, var(--armadura-cor) 85%, #fff);
+  border-color: color-mix(in srgb, var(--armadura-cor) 90%, #fff);
+}
+
+.painel__mensagem {
+  margin: 0;
+  min-height: 2.2rem;
+  padding: 0.4rem 0.6rem;
+  border-radius: var(--raio-sm);
+  background: color-mix(in srgb, var(--cor-noite) 55%, transparent);
+  border: 1px solid var(--borda);
+  font-size: 0.82rem;
+  line-height: 1.3;
+}
+
+.alvos {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.35rem;
+}
+
+.alvo {
+  min-height: 2rem;
+  padding: 0.3rem 0.45rem;
+  border-radius: var(--raio-sm);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--cor-texto);
+  background: color-mix(in srgb, var(--armadura-cor, var(--cor-perigo)) 25%, var(--cor-noite));
+  border: 1px solid color-mix(in srgb, var(--armadura-cor, var(--cor-perigo)) 65%, transparent);
+}
+
+.alvo:hover {
+  background: color-mix(in srgb, var(--armadura-cor, var(--cor-perigo)) 45%, var(--cor-noite));
+}
+
+.painel__golpes {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.35rem;
+}
+
+.golpe {
+  display: grid;
+  gap: 0.1rem;
+  min-height: 44px;
+  padding: 0.4rem 0.5rem;
+  text-align: left;
+  border-radius: var(--raio-sm);
+  color: var(--cor-noite);
+  background: linear-gradient(180deg, var(--cor-destaque-forte), var(--cor-destaque));
+  border: 1px solid color-mix(in srgb, var(--cor-lua) 45%, transparent);
+  transition: transform var(--duracao-rapida) var(--easing), filter var(--duracao-rapida) var(--easing);
+}
+
+.golpe[data-tipo="Lâmina"] {
+  background: linear-gradient(180deg, #d8e8f4, #9ab8cc);
+}
+
+.golpe[data-tipo="Perfuração"] {
+  background: linear-gradient(180deg, #f0dcb0, #d4b478);
+}
+
+.golpe:hover:not(:disabled) {
+  transform: translateY(-1px);
+  filter: brightness(1.08);
+}
+
+.golpe:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.golpe__nome {
+  font-weight: 700;
+  font-size: 0.8rem;
+  letter-spacing: 0.02em;
+}
+
+.golpe__meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.4rem;
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.75;
+}
+
+.golpe__usos {
+  font-variant-numeric: tabular-nums;
+}
+
+.golpe__poder {
+  color: color-mix(in srgb, var(--cor-noite) 70%, #fff);
+  font-variant-numeric: tabular-nums;
+}
+
+.golpe__mp {
+  color: color-mix(in srgb, #1e4a8b 55%, var(--cor-noite));
+  font-variant-numeric: tabular-nums;
+}
+
+.painel__turno {
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--cor-texto-suave);
+}
+
+.painel__reiniciar {
+  padding: 0.25rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--cor-texto);
+  background: var(--superficie);
+  border: 1px solid var(--borda-forte);
+}
+
+.arena[data-resultado="jogador"] .painel__mensagem {
+  border-color: color-mix(in srgb, var(--cor-sucesso) 60%, transparent);
+  color: var(--cor-sucesso);
+}
+
+.arena[data-resultado="inimigo"] .painel__mensagem {
+  border-color: color-mix(in srgb, var(--cor-perigo) 60%, transparent);
+  color: var(--cor-perigo);
+}
+
+@media (max-width: 40rem) {
+  .painel__golpes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ficha {
+    width: min(100%, 10.5rem);
+    padding: 0.3rem 0.45rem;
+  }
+
+  .ficha__nome {
+    font-size: 0.75rem;
+  }
+
+  .ficha__hp,
+  .ficha__vitais {
+    font-size: 0.66rem;
+  }
+}
+
+/* Overlay embutido no BoardGame7 */
+.batalha-turnos-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: var(--cor-noite, #061018);
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.batalha-turnos-overlay[hidden] {
+  display: none !important;
+}
+
+.batalha-turnos-overlay .arena {
+  height: 100%;
+  width: 100%;
+}

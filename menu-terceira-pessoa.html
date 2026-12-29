@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#1a0c08" />
+    <meta name="description" content="Menu principal da terceira pessoa com cenário 3D" />
+    <title>Menu · Terceira Pessoa</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/tokens.css" />
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/terceira-pessoa-menu.css" />
+  </head>
+  <body class="pagina-menu-tp">
+    <main class="menu-tp" data-menu-pagina>
+      <canvas class="menu-tp__canvas" data-menu-canvas aria-hidden="true"></canvas>
+      <h1 class="visually-hidden">Menu principal</h1>
+
+      <nav class="menu-tp__painel esta-oculto" data-menu-painel aria-label="Menu principal">
+        <p class="menu-tp__titulo" data-menu-titulo hidden></p>
+        <div class="menu-tp__corpo">
+          <span class="menu-tp__destaque" data-menu-destaque aria-hidden="true"></span>
+          <ul class="menu-tp__lista" data-menu-lista role="menu"></ul>
+        </div>
+      </nav>
+
+      <p class="menu-tp__dica" data-menu-dica>
+        <kbd>↑</kbd><kbd>↓</kbd> escolher · <kbd>Enter</kbd> confirmar · <kbd>Esc</kbd> voltar
+      </p>
+
+      <label class="menu-tp__seletor" data-menu-seletor-caixa>
+        <span>Cenário</span>
+        <select class="menu-tp__seletor-campo" data-menu-seletor></select>
+      </label>
+
+      <div class="menu-tp__veu" data-menu-veu>
+        <div class="menu-tp__carga" role="status" aria-live="polite">
+          <span class="menu-tp__carga-texto" data-menu-carga-texto>Carregando…</span>
+          <span class="menu-tp__carga-trilho"><span class="menu-tp__carga-barra" data-menu-carga-barra></span></span>
+        </div>
+      </div>
+    </main>
+    <noscript><p>Ative o JavaScript para jogar.</p></noscript>
+    <script type="module" src="js/terceira-pessoa/menus/main.js"></script>
+  </body>
+</html>

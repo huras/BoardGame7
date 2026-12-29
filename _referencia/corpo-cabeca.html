@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>Corpos de referência + cabeça do manequim</title>
+  </head>
+  <body>
+    <div>
+      <select data-corpo></select>
+      <select data-cabelo></select>
+      <select data-vista>
+        <option value="frente">Frente</option>
+        <option value="tres">3/4</option>
+        <option value="perfil">Perfil</option>
+        <option value="costas">Costas</option>
+        <option value="rosto">Rosto</option>
+        <option value="busto">Busto</option>
+        <option value="busto-perfil">Busto (perfil)</option>
+        <option value="pes">Pés</option>
+      </select>
+      <label><input type="checkbox" data-suave /> Cabeça suave</label>
+      <select data-cauda>
+        <option value="fisica">Cauda com física</option>
+        <option value="removida">Sem cauda</option>
+      </select>
+      <label><input type="checkbox" data-orelhas checked /> Orelhas de coelho</label>
+      <span data-pecas></span>
+      <select data-animacao><option value="">Pose T (parada)</option></select>
+      <select data-seios><option value="">Seios: sem física</option></select>
+      <select data-gluteos><option value="">Glúteos: sem física</option></select>
+      <button type="button" data-chacoalhar>Chacoalhar</button>
+    </div>
+    <canvas data-tela></canvas>
+    <pre data-info></pre>
+    <script type="module" src="./corpo-cabeca.js"></script>
+  </body>
+</html>

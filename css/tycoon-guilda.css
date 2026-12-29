@@ -1,0 +1,594 @@
+:root {
+  --tycoon-bg: #0a090b;
+  --tycoon-panel: #141110;
+  --tycoon-panel-2: #1c1714;
+  --tycoon-line: rgba(196, 158, 110, 0.28);
+  --tycoon-line-strong: rgba(220, 180, 120, 0.55);
+  --tycoon-brass: #d4b07a;
+  --tycoon-brass-dim: #9a7d52;
+  --tycoon-text: #f0e4d2;
+  --tycoon-muted: #9a8b78;
+  --tycoon-danger: #c45a48;
+  --tycoon-ok: #7aaf72;
+  --tycoon-blood: #6e2e28;
+  --tycoon-font-display: "Segoe UI", "Helvetica Neue", Georgia, serif;
+}
+
+.tycoon-guilda {
+  --shell-pad: clamp(0.75rem, 2vw, 1.35rem);
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 0.65rem;
+  padding: var(--shell-pad);
+  background:
+    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(110, 46, 40, 0.35), transparent 55%),
+    radial-gradient(ellipse 60% 40% at 100% 100%, rgba(60, 45, 30, 0.25), transparent 50%),
+    var(--tycoon-bg);
+  color: var(--tycoon-text);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(6px);
+  transition:
+    opacity 0.28s ease,
+    transform 0.28s ease;
+}
+
+.tycoon-guilda.esta-visivel {
+  opacity: 1;
+  pointer-events: auto;
+  transform: none;
+}
+
+.tycoon-guilda[hidden] {
+  display: none !important;
+}
+
+.tycoon-guilda__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.25rem;
+  padding: 0.55rem 0.85rem;
+  border: 1px solid var(--tycoon-line);
+  background: linear-gradient(180deg, var(--tycoon-panel-2), var(--tycoon-panel));
+}
+
+.tycoon-guilda__brand {
+  min-width: 10rem;
+}
+
+.tycoon-guilda__titulo {
+  margin: 0;
+  font-family: var(--tycoon-font-display);
+  font-size: clamp(1rem, 2vw, 1.35rem);
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.tycoon-guilda__sub {
+  margin: 0.1rem 0 0;
+  color: var(--tycoon-muted);
+  font-size: 0.8rem;
+}
+
+.tycoon-guilda__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+.tycoon-guilda__chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.3rem;
+  min-width: 4.2rem;
+  padding: 0.3rem 0.5rem;
+  border: 1px solid var(--tycoon-line);
+  background: rgba(0, 0, 0, 0.35);
+  font-variant-numeric: tabular-nums;
+}
+
+.tycoon-guilda__chip-label {
+  color: var(--tycoon-brass-dim);
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.tycoon-guilda__chip-valor {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.tycoon-guilda__chip.esta-flash .tycoon-guilda__chip-valor {
+  animation: tycoon-flash-valor 0.55s ease;
+}
+
+@keyframes tycoon-flash-valor {
+  0% {
+    color: #fff6e0;
+    text-shadow: 0 0 12px rgba(212, 176, 122, 0.8);
+  }
+  100% {
+    color: var(--tycoon-text);
+    text-shadow: none;
+  }
+}
+
+.tycoon-guilda__energia {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.3rem 0.5rem;
+  border: 1px solid var(--tycoon-line);
+  background: rgba(0, 0, 0, 0.35);
+}
+
+.tycoon-guilda__energia-label {
+  color: var(--tycoon-brass-dim);
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.tycoon-guilda__pips {
+  display: inline-flex;
+  gap: 0.2rem;
+}
+
+.tycoon-guilda__pip {
+  width: 0.65rem;
+  height: 0.65rem;
+  border: 1px solid var(--tycoon-brass-dim);
+  background: transparent;
+}
+
+.tycoon-guilda__pip.esta-cheia {
+  background: var(--tycoon-brass);
+  border-color: var(--tycoon-brass);
+}
+
+.tycoon-guilda__main {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(260px, 0.9fr);
+  gap: 0.65rem;
+  min-height: 0;
+}
+
+@media (max-width: 900px) {
+  .tycoon-guilda__main {
+    grid-template-columns: 1fr;
+    overflow: auto;
+  }
+}
+
+.tycoon-guilda__mapa-wrap {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  gap: 0.4rem;
+}
+
+.tycoon-guilda__mapa {
+  position: relative;
+  flex: 1;
+  min-height: 280px;
+  border: 1px solid var(--tycoon-line);
+  overflow: hidden;
+  background: #12100e;
+}
+
+.tycoon-guilda__mapa-terreno {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 45% 35% at 20% 25%, rgba(40, 70, 40, 0.55), transparent 70%),
+    radial-gradient(ellipse 40% 40% at 80% 20%, rgba(70, 65, 55, 0.5), transparent 65%),
+    radial-gradient(ellipse 50% 40% at 50% 55%, rgba(90, 55, 40, 0.35), transparent 70%),
+    radial-gradient(ellipse 40% 30% at 45% 82%, rgba(55, 50, 40, 0.45), transparent 70%),
+    linear-gradient(165deg, #1a2218 0%, #151210 45%, #1c1612 100%);
+}
+
+.tycoon-guilda__mapa-terreno::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 27px,
+      rgba(255, 255, 255, 0.015) 28px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      transparent,
+      transparent 27px,
+      rgba(255, 255, 255, 0.015) 28px
+    );
+  pointer-events: none;
+}
+
+.tycoon-guilda__mapa-locais {
+  position: absolute;
+  inset: 0;
+}
+
+.tycoon-guilda__local {
+  appearance: none;
+  position: absolute;
+  transform: translate(-50%, -50%);
+  min-width: 6.5rem;
+  padding: 0.55rem 0.65rem 0.5rem;
+  border: 1px solid var(--tycoon-line);
+  background: rgba(18, 14, 12, 0.88);
+  color: var(--tycoon-text);
+  font: inherit;
+  cursor: pointer;
+  text-align: left;
+  transition:
+    border-color 0.18s ease,
+    box-shadow 0.18s ease,
+    transform 0.18s ease,
+    background 0.18s ease;
+}
+
+.tycoon-guilda__local:hover:not(:disabled),
+.tycoon-guilda__local:focus-visible:not(:disabled) {
+  border-color: var(--tycoon-line-strong);
+  outline: none;
+  z-index: 2;
+}
+
+.tycoon-guilda__local.esta-selecionado {
+  border-color: var(--tycoon-brass);
+  box-shadow:
+    0 0 0 2px rgba(212, 176, 122, 0.25),
+    0 8px 24px rgba(0, 0, 0, 0.45);
+  background: rgba(40, 28, 22, 0.95);
+  z-index: 3;
+  transform: translate(-50%, -50%) scale(1.04);
+}
+
+.tycoon-guilda__local.esta-bloqueado {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.tycoon-guilda__local-nome {
+  display: block;
+  font-weight: 650;
+  font-size: 0.88rem;
+  letter-spacing: 0.02em;
+}
+
+.tycoon-guilda__local-badge {
+  display: inline-block;
+  margin-top: 0.2rem;
+  padding: 0.08rem 0.35rem;
+  border: 1px solid var(--tycoon-line);
+  font-size: 0.68rem;
+  color: var(--tycoon-brass);
+  font-variant-numeric: tabular-nums;
+}
+
+.tycoon-guilda__local-badge.esta-alerta {
+  color: #f0c070;
+  border-color: rgba(240, 192, 112, 0.45);
+}
+
+.tycoon-guilda__mapa-dica {
+  margin: 0;
+  color: var(--tycoon-muted);
+  font-size: 0.78rem;
+}
+
+.tycoon-guilda__inspetor {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 0.85rem 0.9rem;
+  border: 1px solid var(--tycoon-line);
+  background: linear-gradient(165deg, #1a1512 0%, #100e0d 100%);
+  overflow: auto;
+}
+
+.tycoon-guilda__painel-titulo {
+  margin: 0 0 0.2rem;
+  font-family: var(--tycoon-font-display);
+  font-size: 1.05rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--tycoon-brass);
+}
+
+.tycoon-guilda__painel-sub {
+  margin: 0 0 0.75rem;
+  color: var(--tycoon-muted);
+  font-size: 0.82rem;
+}
+
+.tycoon-guilda__inspetor-corpo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  flex: 1;
+  min-height: 0;
+}
+
+.tycoon-guilda__etapas {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.tycoon-guilda__etapa {
+  padding: 0.55rem 0.6rem;
+  border: 1px solid var(--tycoon-line);
+  background: rgba(0, 0, 0, 0.28);
+  opacity: 0.55;
+}
+
+.tycoon-guilda__etapa[data-status="atual"] {
+  opacity: 1;
+  border-color: var(--tycoon-line-strong);
+  background: linear-gradient(
+    90deg,
+    rgba(110, 46, 40, 0.22),
+    rgba(0, 0, 0, 0.35)
+  );
+}
+
+.tycoon-guilda__etapa[data-status="concluida"] {
+  opacity: 0.85;
+  border-color: rgba(122, 175, 114, 0.35);
+}
+
+.tycoon-guilda__etapa-topo {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  align-items: baseline;
+  margin-bottom: 0.2rem;
+}
+
+.tycoon-guilda__etapa-nome {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 650;
+}
+
+.tycoon-guilda__etapa-status {
+  margin: 0;
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--tycoon-muted);
+}
+
+.tycoon-guilda__etapa[data-status="atual"] .tycoon-guilda__etapa-status {
+  color: var(--tycoon-brass);
+}
+
+.tycoon-guilda__etapa[data-status="concluida"] .tycoon-guilda__etapa-status {
+  color: var(--tycoon-ok);
+}
+
+.tycoon-guilda__etapa-desc {
+  margin: 0 0 0.35rem;
+  font-size: 0.76rem;
+  color: var(--tycoon-muted);
+}
+
+.tycoon-guilda__barra {
+  position: relative;
+  height: 0.5rem;
+  margin-bottom: 0.35rem;
+  border: 1px solid var(--tycoon-line);
+  background: rgba(0, 0, 0, 0.45);
+  overflow: hidden;
+}
+
+.tycoon-guilda__barra-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--tycoon-blood), var(--tycoon-brass));
+  transition: width 0.35s ease;
+}
+
+.tycoon-guilda__etapa-pct {
+  position: absolute;
+  right: 0.3rem;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 0.62rem;
+  font-variant-numeric: tabular-nums;
+  color: #fff;
+  text-shadow: 0 1px 2px #000;
+  pointer-events: none;
+}
+
+.tycoon-guilda__etapa-custos {
+  display: grid;
+  gap: 0.15rem;
+  font-size: 0.74rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.tycoon-guilda__custo-linha {
+  color: var(--tycoon-text);
+}
+
+.tycoon-guilda__custo-linha.esta-falta {
+  color: var(--tycoon-danger);
+}
+
+.tycoon-guilda__custo-linha span {
+  color: var(--tycoon-muted);
+}
+
+.tycoon-guilda__cards {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.4rem;
+}
+
+.tycoon-guilda__card {
+  appearance: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  align-items: flex-start;
+  text-align: left;
+  padding: 0.6rem 0.65rem;
+  border: 1px solid var(--tycoon-line);
+  background: var(--tycoon-panel-2);
+  color: var(--tycoon-text);
+  font: inherit;
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease,
+    transform 0.15s ease;
+}
+
+.tycoon-guilda__card:hover:not(:disabled),
+.tycoon-guilda__card:focus-visible:not(:disabled) {
+  border-color: var(--tycoon-line-strong);
+  background: #2a221c;
+  outline: none;
+  transform: translateY(-1px);
+}
+
+.tycoon-guilda__card:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.tycoon-guilda__card-titulo {
+  font-weight: 650;
+  font-size: 0.88rem;
+}
+
+.tycoon-guilda__card-meta {
+  font-size: 0.74rem;
+  color: var(--tycoon-muted);
+  line-height: 1.35;
+}
+
+.tycoon-guilda__card-meta.esta-falta {
+  color: var(--tycoon-danger);
+}
+
+.tycoon-guilda__vazio {
+  margin: 0;
+  color: var(--tycoon-muted);
+  font-size: 0.86rem;
+}
+
+.tycoon-guilda__log {
+  margin-top: auto;
+  padding-top: 0.65rem;
+  border-top: 1px solid rgba(180, 150, 110, 0.2);
+}
+
+.tycoon-guilda__log--compacto {
+  max-height: 5.5rem;
+  overflow: auto;
+}
+
+.tycoon-guilda__log p {
+  margin: 0.12rem 0;
+  color: var(--tycoon-muted);
+  font-size: 0.76rem;
+}
+
+.tycoon-guilda__bottom {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.65rem;
+  align-items: stretch;
+}
+
+.tycoon-guilda__feedback {
+  margin: 0;
+  min-height: 2.4em;
+  padding: 0.65rem 0.85rem;
+  border: 1px solid var(--tycoon-line);
+  background: rgba(0, 0, 0, 0.4);
+  color: #e8d7b8;
+  font-size: 0.9rem;
+}
+
+.tycoon-guilda__feedback.esta-pulse {
+  animation: tycoon-feedback-pulse 0.4s ease;
+}
+
+@keyframes tycoon-feedback-pulse {
+  0% {
+    border-color: var(--tycoon-brass);
+    background: rgba(110, 46, 40, 0.25);
+  }
+  100% {
+    border-color: var(--tycoon-line);
+    background: rgba(0, 0, 0, 0.4);
+  }
+}
+
+.tycoon-guilda__fim-dia {
+  appearance: none;
+  min-width: 9.5rem;
+  padding: 0.65rem 1rem;
+  border: 1px solid var(--tycoon-brass);
+  background: linear-gradient(180deg, #3a2a20, #241a14);
+  color: var(--tycoon-text);
+  font: inherit;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+
+.tycoon-guilda__fim-dia:hover,
+.tycoon-guilda__fim-dia:focus-visible {
+  background: linear-gradient(180deg, #4a3428, #2e2118);
+  outline: none;
+}
+
+html.saga--tycoon .viewport,
+html.saga--tycoon .dica,
+html.saga--tycoon .mao,
+html.saga--tycoon .hud {
+  display: none;
+}
+
+html.saga--tycoon .topo,
+html.saga--tycoon.saga--scene-only .topo {
+  display: flex;
+  position: fixed;
+  top: 0;
+  right: 0;
+  left: auto;
+  z-index: 60;
+  width: auto;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 0.55rem;
+}
+
+html.saga--tycoon .topo .marca,
+html.saga--tycoon .topo .controles:not(:has(#btn-menu)) {
+  display: none;
+}
+
+html.saga--tycoon body {
+  background: var(--tycoon-bg);
+}

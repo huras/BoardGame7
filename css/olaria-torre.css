@@ -1,0 +1,487 @@
+.pagina-olaria-torre {
+  overflow: hidden;
+  height: 100dvh;
+  margin: 0;
+  background: #1a140e;
+  color: #f5ebe0;
+  font-family: var(--fonte-corpo);
+}
+
+.olaria {
+  --ol-ouro: #f0d9a0;
+  --ol-borda: color-mix(in srgb, #e8c878 28%, transparent);
+  --ol-fundo: color-mix(in srgb, #140f0b 70%, transparent);
+  --ol-botao: color-mix(in srgb, #2c2118 88%, transparent);
+  --ol-tijolo: #b5562e;
+  position: relative;
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+.olaria__canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
+/* Barra de recursos */
+
+.olaria__barra {
+  position: absolute;
+  top: calc(0.6rem + var(--safe-top));
+  left: calc(0.8rem + var(--safe-left));
+  right: calc(0.8rem + var(--safe-right));
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 1.2rem;
+  padding: 0.5rem 0.9rem;
+  border-radius: var(--raio);
+  border: 1px solid var(--ol-borda);
+  background: var(--ol-fundo);
+  backdrop-filter: blur(6px);
+  pointer-events: none;
+}
+
+.olaria__titulo {
+  margin: 0;
+  font-family: var(--fonte-display);
+  font-size: clamp(1rem, 2.2vw, 1.35rem);
+  letter-spacing: 0.06em;
+  color: var(--ol-ouro);
+}
+
+.olaria__recursos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.4rem;
+  margin: 0;
+}
+
+.olaria__recurso {
+  display: flex;
+  flex-direction: column;
+  min-width: 4.5rem;
+}
+
+.olaria__recurso dt {
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: color-mix(in srgb, #f5ebe0 60%, transparent);
+}
+
+.olaria__recurso dd {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.olaria__recurso--moedas dd {
+  color: var(--ol-ouro);
+  font-size: 1.25rem;
+}
+
+.olaria__recurso--andar dd {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.olaria__recurso--andar small {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: color-mix(in srgb, #f5ebe0 70%, transparent);
+}
+
+.olaria__progresso {
+  display: block;
+  width: clamp(6rem, 18vw, 12rem);
+  height: 0.55rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, #000 45%, transparent);
+  overflow: hidden;
+}
+
+.olaria__progresso-barra {
+  display: block;
+  height: 100%;
+  width: 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #8a3c1e, var(--ol-tijolo), #e09060);
+  transition: width var(--duracao-media) linear;
+}
+
+/* Painel de etapas */
+
+.olaria__painel {
+  position: absolute;
+  top: calc(5rem + var(--safe-top));
+  right: calc(0.8rem + var(--safe-right));
+  bottom: calc(0.8rem + var(--safe-bottom));
+  display: flex;
+  flex-direction: column;
+  width: min(22rem, calc(100% - 1.6rem));
+  border-radius: var(--raio);
+  border: 1px solid var(--ol-borda);
+  background: var(--ol-fundo);
+  backdrop-filter: blur(6px);
+  overflow: hidden;
+}
+
+.olaria__painel-alternar {
+  padding: 0.55rem 0.9rem;
+  border: 0;
+  border-bottom: 1px solid var(--ol-borda);
+  background: transparent;
+  color: var(--ol-ouro);
+  font-family: var(--fonte-display);
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-align: left;
+  cursor: pointer;
+}
+
+.olaria__painel-alternar::after {
+  content: "▾";
+  float: right;
+}
+
+.olaria__painel.is-recolhido {
+  bottom: auto;
+}
+
+.olaria__painel.is-recolhido .olaria__painel-alternar::after {
+  content: "▸";
+}
+
+.olaria__painel.is-recolhido .olaria__etapas,
+.olaria__painel.is-recolhido .olaria__rodape {
+  display: none;
+}
+
+.olaria__etapas {
+  flex: 1;
+  margin: 0;
+  padding: 0.5rem;
+  list-style: none;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.olaria__rodape {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.5rem 0.7rem;
+  border-top: 1px solid var(--ol-borda);
+}
+
+.olaria__link {
+  padding: 0.25rem 0.6rem;
+  border-radius: 999px;
+  border: 1px solid var(--ol-borda);
+  background: var(--ol-botao);
+  color: var(--ol-ouro);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.olaria__link--perigo {
+  color: #e8a090;
+}
+
+/* Cartão de etapa */
+
+.olaria-etapa {
+  padding: 0.55rem 0.65rem;
+  border-radius: var(--raio-sm);
+  border: 1px solid transparent;
+  background: color-mix(in srgb, #2a1f16 70%, transparent);
+  transition: border-color var(--duracao-rapida) var(--easing), background var(--duracao-rapida);
+}
+
+.olaria-etapa.is-selecionada {
+  border-color: color-mix(in srgb, #e8c878 60%, transparent);
+  background: color-mix(in srgb, #3a2a1c 80%, transparent);
+}
+
+.olaria-etapa.is-gargalo .olaria-etapa__selo {
+  display: inline-block;
+}
+
+.olaria-etapa__topo {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.olaria-etapa__nome {
+  font-family: var(--fonte-display);
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--ol-ouro);
+}
+
+.olaria-etapa__selo {
+  display: none;
+  padding: 0.05rem 0.45rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, #c0503a 70%, transparent);
+  color: #fff3ec;
+  font-size: 0.66rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.olaria-etapa__maquina,
+.olaria-etapa__info {
+  margin: 0.15rem 0 0;
+  font-size: 0.78rem;
+  color: color-mix(in srgb, #f5ebe0 75%, transparent);
+}
+
+.olaria-etapa__info {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.olaria-etapa__acoes {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr 1fr;
+  gap: 0.35rem;
+  margin-top: 0.45rem;
+}
+
+.olaria__botao {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.05rem;
+  min-height: 2.5rem;
+  padding: 0.3rem 0.35rem;
+  border-radius: 8px;
+  border: 1px solid color-mix(in srgb, #e8c878 32%, transparent);
+  background: var(--ol-botao);
+  color: #f5ebe0;
+  font: inherit;
+  font-size: 0.74rem;
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: center;
+  cursor: pointer;
+  transition: background var(--duracao-rapida), transform var(--duracao-rapida);
+}
+
+.olaria__botao small {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--ol-ouro);
+}
+
+.olaria__botao:hover:not(:disabled) {
+  background: color-mix(in srgb, #b8862e 45%, #2c2118);
+}
+
+.olaria__botao:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.olaria__botao:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.olaria__botao:focus-visible,
+.olaria__link:focus-visible,
+.olaria__painel-alternar:focus-visible {
+  outline: none;
+  box-shadow: var(--foco-anel);
+}
+
+.olaria__botao--principal {
+  background: linear-gradient(180deg, #c4643a, #8a3c1e);
+  border-color: #e09060;
+}
+
+.olaria__botao--principal:hover:not(:disabled) {
+  background: linear-gradient(180deg, #d4744a, #9a4c2e);
+}
+
+/* Rótulos das estações na cena */
+
+.olaria__rotulos {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.olaria__rotulo {
+  position: absolute;
+  left: 0;
+  top: 0;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  border: 1px solid var(--ol-borda);
+  background: color-mix(in srgb, #140f0b 72%, transparent);
+  color: var(--ol-ouro);
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
+  will-change: transform;
+}
+
+.olaria__rotulo.is-selecionado {
+  border-color: #e09060;
+  background: color-mix(in srgb, #5a2a16 85%, transparent);
+}
+
+/* Números flutuantes e avisos */
+
+.olaria__flutuantes {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.olaria__flutuante {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  font-weight: 800;
+  font-size: 1.1rem;
+  color: var(--ol-ouro);
+  text-shadow: 0 2px 4px #000a;
+  animation: olaria-subir 900ms var(--easing) forwards;
+}
+
+@keyframes olaria-subir {
+  from {
+    opacity: 1;
+    translate: 0 0;
+  }
+  to {
+    opacity: 0;
+    translate: 0 -3rem;
+  }
+}
+
+.olaria__toasts {
+  position: absolute;
+  left: 50%;
+  bottom: calc(1.2rem + var(--safe-bottom));
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  pointer-events: none;
+}
+
+.olaria__toast {
+  padding: 0.55rem 1.1rem;
+  border-radius: 999px;
+  border: 1px solid #e09060;
+  background: color-mix(in srgb, #3a2014 92%, transparent);
+  color: var(--ol-ouro);
+  font-family: var(--fonte-display);
+  font-weight: 700;
+  box-shadow: var(--sombra-hud);
+  animation: olaria-toast 3.2s var(--easing) forwards;
+}
+
+@keyframes olaria-toast {
+  0% {
+    opacity: 0;
+    translate: 0 1rem;
+  }
+  10%,
+  80% {
+    opacity: 1;
+    translate: 0 0;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.olaria__modal {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, #000 55%, transparent);
+}
+
+.olaria__modal[hidden] {
+  display: none;
+}
+
+.olaria__modal-caixa {
+  width: min(24rem, calc(100% - 2rem));
+  padding: 1.2rem 1.3rem;
+  border-radius: var(--raio);
+  border: 1px solid #e09060;
+  background: #211710;
+  text-align: center;
+  box-shadow: var(--sombra-hud);
+}
+
+.olaria__modal-titulo {
+  margin: 0 0 0.6rem;
+  font-family: var(--fonte-display);
+  color: var(--ol-ouro);
+  font-size: 1.15rem;
+}
+
+.olaria__modal-texto {
+  margin: 0 0 1rem;
+  line-height: 1.5;
+  white-space: pre-line;
+}
+
+.olaria__modal-caixa .olaria__botao {
+  width: 100%;
+  font-size: 0.95rem;
+}
+
+.olaria__sem-script {
+  padding: 2rem;
+  text-align: center;
+}
+
+@media (max-width: 720px) {
+  .olaria__painel {
+    top: auto;
+    left: calc(0.5rem + var(--safe-left));
+    right: calc(0.5rem + var(--safe-right));
+    bottom: calc(0.5rem + var(--safe-bottom));
+    width: auto;
+    max-height: 48dvh;
+  }
+
+  .olaria__painel.is-recolhido {
+    bottom: calc(0.5rem + var(--safe-bottom));
+  }
+
+  .olaria__toasts {
+    bottom: auto;
+    top: calc(6.5rem + var(--safe-top));
+  }
+}

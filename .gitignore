@@ -1,0 +1,43 @@
+# Dependências (regeneradas com npm install)
+node_modules/
+
+# Build do Vite
+dist/
+
+# Variáveis de ambiente locais
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+npm-debug.log*
+
+# SO / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Python (scripts auxiliares)
+__pycache__/
+*.py[cod]
+*.pyo
+.Python
+.venv/
+venv/
+
+# --- Laboratório / Flash → SVG ---
+# XFL descompactado (espelho local do .fla; regenera com npm run fla:svg)
+assets/laboratorio-seios/_fla-extract/
+tmp-fla/
+**/_fla-extract/
+# Locks / lixo do Animate
+*.fla.lock
+~*.fla
+.$*.fla
+
+# Graphify (grafo local; regenera com graphify extract)
+graphify-out/
+
+# Livro de referência local
+assets/fire-emblem/cat-womans/witch-academy/j-k-rowling-1-harry-potter-e-a-pedra-filosofal.pdf

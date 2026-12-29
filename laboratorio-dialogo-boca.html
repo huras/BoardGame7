@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#120c06" />
+    <meta
+      name="description"
+      content="Laboratório de âncoras da boca — clique no retrato para calibrar o balão de fala"
+    />
+    <title>Laboratório · Âncoras da Boca</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/tokens.css" />
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/dialogo.css" />
+    <link rel="stylesheet" href="css/laboratorio-dialogo-boca.css" />
+  </head>
+  <body class="pagina-laboratorio-boca">
+    <main class="laboratorio-boca">
+      <header class="laboratorio-boca__cabecalho">
+        <div>
+          <h1 class="laboratorio-boca__titulo">Diálogo · Âncoras da boca</h1>
+          <p class="laboratorio-boca__sub">
+            Clique na boca do retrato para calibrar. Copie o JSON para
+            <code>js/dialogo/ancoras-boca.js</code>.
+          </p>
+        </div>
+        <p class="laboratorio-boca__meta" data-meta aria-live="polite">—</p>
+      </header>
+
+      <div class="laboratorio-boca__layout">
+        <section
+          class="laboratorio-boca__cena"
+          aria-label="Preview do retrato"
+        >
+          <div class="laboratorio-boca__palco" data-palco>
+            <figure class="laboratorio-boca__figura">
+              <img
+                class="laboratorio-boca__retrato dialogo__retrato"
+                data-retrato
+                alt=""
+                draggable="false"
+              />
+              <span
+                class="laboratorio-boca__marcador"
+                data-marcador
+                aria-hidden="true"
+              ></span>
+            </figure>
+            <div
+              class="dialogo__balao laboratorio-boca__balao"
+              data-preview-balao
+              data-seta="baixo"
+            >
+              <p class="dialogo__balao-nome" data-preview-nome>Naya</p>
+              <p class="dialogo__balao-texto" data-preview-texto>
+                Texto de exemplo do balão apontando para a boca.
+              </p>
+              <span
+                class="dialogo__balao-seta"
+                aria-hidden="true"
+              ></span>
+            </div>
+          </div>
+        </section>
+
+        <aside
+          class="laboratorio-boca__painel"
+          data-painel
+          aria-label="Controles de âncora"
+        >
+          <label class="laboratorio-boca__campo">
+            <span>Personagem</span>
+            <select data-select-personagem></select>
+          </label>
+          <label class="laboratorio-boca__campo">
+            <span>Pose</span>
+            <select data-select-pose></select>
+          </label>
+
+          <label class="laboratorio-boca__campo">
+            <span>X <em data-valor-x>0.50</em></span>
+            <input
+              type="range"
+              data-slider="x"
+              min="0"
+              max="1"
+              step="0.005"
+              value="0.5"
+            />
+          </label>
+          <label class="laboratorio-boca__campo">
+            <span>Y <em data-valor-y>0.22</em></span>
+            <input
+              type="range"
+              data-slider="y"
+              min="0"
+              max="1"
+              step="0.005"
+              value="0.22"
+            />
+          </label>
+
+          <div class="laboratorio-boca__acoes">
+            <button type="button" data-acao="reset-pose">
+              Reset pose
+            </button>
+            <button type="button" data-acao="reset-personagem">
+              Reset personagem
+            </button>
+            <button type="button" class="esta-destaque" data-acao="copiar">
+              Copiar JSON
+            </button>
+          </div>
+
+          <p class="laboratorio-boca__dica">
+            Valores 0–1 sobre o conteúdo da imagem (após letterbox de
+            <code>object-fit: contain</code>). Clique no retrato ou use os
+            sliders.
+          </p>
+        </aside>
+      </div>
+    </main>
+    <script type="module" src="js/dialogo/laboratorio-dialogo-boca.js"></script>
+  </body>
+</html>

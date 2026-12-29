@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#061018" />
+    <meta
+      name="description"
+      content="Mapa 3D de biomas gerado proceduralmente, com linhas ímpares deslocadas para a direita como em um mapa hexagonal"
+    />
+    <title>Mapa de Biomas</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/tokens.css" />
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/vitrine-tabuleiro.css" />
+    <link rel="stylesheet" href="css/tabuleiro-hud.css" />
+    <link rel="stylesheet" href="css/tabuleiro-biomas.css" />
+    <link rel="modulepreload" href="js/tabuleiro-biomas/main.js" />
+  </head>
+  <body class="pagina-vitrine pagina-biomas pagina-mapa-hud">
+    <main class="vitrine biomas-shell">
+      <header class="mapa-hud" role="banner">
+        <div class="mapa-hud__trilho">
+          <button
+            type="button"
+            class="mapa-hud__menu"
+            data-menu-toggle
+            aria-expanded="false"
+            aria-controls="mapa-menu"
+            title="Menu"
+          >
+            <span class="mapa-hud__menu-icon" aria-hidden="true">
+              <span></span><span></span><span></span>
+            </span>
+            <span class="visually-hidden">Abrir menu</span>
+          </button>
+
+          <div class="mapa-hud__marca">
+            <p class="mapa-hud__eyebrow">Twilight Savannah</p>
+            <h1 class="mapa-hud__titulo">Mapa de Biomas</h1>
+          </div>
+
+          <label class="mapa-hud__mapas">
+            <span class="mapa-hud__mapas-rotulo">Mapa</span>
+            <select class="mapa-hud__seletor-mapa" data-mapa-teste></select>
+          </label>
+
+          <div class="mapa-hud__status" aria-live="polite">
+            <p class="mapa-hud__info" data-info>
+              Passe o mouse para ver o bioma · Setas movem a câmera
+            </p>
+            <p class="mapa-hud__semente">
+              Semente <strong data-semente>—</strong>
+            </p>
+          </div>
+        </div>
+      </header>
+
+      <section class="vitrine__palco biomas-palco" aria-label="Mapa">
+        <canvas
+          class="vitrine__canvas"
+          data-canvas
+          tabindex="0"
+          role="application"
+          aria-roledescription="mapa 3D"
+          aria-label="Mapa de biomas. Use as setas para mover a câmera. Clique para selecionar uma casa."
+          aria-busy="true"
+        ></canvas>
+        <p class="vitrine__carregando" data-carregando>Gerando o mapa…</p>
+      </section>
+
+      <div
+        class="mapa-menu-fundo"
+        data-menu-fundo
+        hidden
+        aria-hidden="true"
+      ></div>
+
+      <aside
+        id="mapa-menu"
+        class="mapa-menu"
+        data-menu
+        hidden
+        aria-hidden="true"
+        aria-label="Menu do mapa"
+      >
+        <div class="mapa-menu__cabeca">
+          <h2 class="mapa-menu__titulo">Comando</h2>
+          <button
+            type="button"
+            class="mapa-menu__fechar"
+            data-menu-fechar
+            title="Fechar menu"
+          >
+            ✕
+            <span class="visually-hidden">Fechar</span>
+          </button>
+        </div>
+
+        <div class="mapa-menu__corpo">
+          <section class="mapa-menu__bloco">
+            <h3 class="mapa-menu__rotulo">Trocar mapa</h3>
+            <nav class="mapa-menu__nav" data-mapa-nav aria-label="Mapas"></nav>
+          </section>
+
+          <section class="mapa-menu__bloco">
+            <h3 class="mapa-menu__rotulo">Mapa</h3>
+            <div class="biomas__controles">
+              <label class="biomas__campo">
+                Tamanho
+                <select class="biomas__seletor" data-tamanho disabled></select>
+              </label>
+              <button
+                type="button"
+                class="vitrine__botao biomas__botao"
+                data-acao="gerar"
+                disabled
+              >
+                Gerar novo mapa
+              </button>
+            </div>
+            <p class="mapa-menu__semente">
+              Semente atual: <strong data-semente-menu>—</strong>
+            </p>
+          </section>
+
+          <section class="mapa-menu__bloco">
+            <h3 class="mapa-menu__rotulo">Biomas neste mapa</h3>
+            <ul
+              class="biomas__legenda"
+              data-legenda
+              aria-label="Biomas do mapa"
+            ></ul>
+          </section>
+
+          <section class="mapa-menu__bloco">
+            <h3 class="mapa-menu__rotulo">Controles</h3>
+            <p class="mapa-menu__dica">
+              Arraste para girar · Botão direito (ou dois dedos) move · Roda
+              aproxima · Setas pan · Clique seleciona · Esc limpa a seleção ou
+              fecha o menu
+            </p>
+          </section>
+        </div>
+      </aside>
+
+      <p class="vitrine__anuncio" data-anuncio role="status" aria-live="polite"></p>
+    </main>
+
+    <noscript>
+      <p class="vitrine__sem-script">
+        Esta página precisa de JavaScript para exibir o mapa.
+      </p>
+    </noscript>
+
+    <script type="module" src="js/tabuleiro-biomas/main.js"></script>
+  </body>
+</html>

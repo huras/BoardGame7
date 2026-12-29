@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#1a140e" />
+    <meta
+      name="description"
+      content="Torre-masmorra de altura infinita sobre a savana, em Three.js"
+    />
+    <title>Torre Sem Fim · Savana</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/tokens.css" />
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/torre-infinita.css" />
+  </head>
+  <body class="pagina-torre-infinita">
+    <main class="torre-inf">
+      <canvas
+        class="torre-inf__canvas"
+        data-canvas-torre
+        aria-label="Torre-masmorra infinita sobre a savana"
+      ></canvas>
+
+      <header class="torre-inf__cabecalho">
+        <h1 class="torre-inf__titulo">Torre Sem Fim</h1>
+        <p class="torre-inf__sub">
+          Arraste para orbitar · scroll para zoom · W/S ou ▲▼ para subir e
+          descer · Shift acelera
+        </p>
+        <nav class="torre-inf__navegacao" aria-label="Outras torres">
+          <a class="torre-inf__trocar" href="torre-babel.html">Torre de Babel →</a>
+          <a class="torre-inf__trocar" href="torre-templo.html">Templo de Barro →</a>
+        </nav>
+      </header>
+
+      <aside class="torre-inf__painel" aria-label="Controles de altura">
+        <p class="torre-inf__andar">
+          <span data-andar>Térreo</span>
+          <small data-altura>0 m</small>
+        </p>
+        <div class="torre-inf__botoes">
+          <button type="button" class="torre-inf__botao" data-acao="descer" aria-label="Descer">▼</button>
+          <button type="button" class="torre-inf__botao" data-acao="subir" aria-label="Subir">▲</button>
+          <button type="button" class="torre-inf__botao torre-inf__botao--largo" data-acao="auto" aria-pressed="false">Auto-subida</button>
+          <button type="button" class="torre-inf__botao torre-inf__botao--largo" data-acao="terreo">Térreo</button>
+        </div>
+      </aside>
+
+      <p class="torre-inf__status" data-status role="status">Carregando…</p>
+    </main>
+
+    <noscript>
+      <p class="torre-inf__sem-script">Ative o JavaScript para ver a torre.</p>
+    </noscript>
+    <script type="module" src="js/torre-infinita/main.js"></script>
+  </body>
+</html>

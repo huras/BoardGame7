@@ -1,0 +1,78 @@
+/* Prisão de segurança máxima: objetivo da fuga e avisos. */
+
+.prisao-objetivo,
+.prisao-aviso {
+  --prisao-gelo: #8fd8ff;
+  --prisao-fundo: rgb(8 14 22 / 84%);
+
+  box-sizing: border-box;
+  position: absolute;
+  left: 50%;
+  translate: -50% 0;
+  font-family: var(--fonte-corpo, "Nunito Sans", sans-serif);
+  color: #eef6ff;
+  background: var(--prisao-fundo);
+  box-shadow:
+    inset 0 0 0 1px rgb(143 216 255 / 35%),
+    0 4px 14px rgb(0 0 0 / 45%);
+  border-radius: 0.45rem;
+  text-align: center;
+  pointer-events: none;
+  user-select: none;
+}
+
+.prisao-objetivo {
+  top: calc(3.4rem + var(--safe-top, 0px));
+  width: min(30rem, 60vw);
+  padding: 0.45rem 1rem 0.55rem;
+}
+
+.prisao-objetivo__passo {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--prisao-gelo);
+}
+
+.prisao-objetivo__texto {
+  margin-top: 0.15rem;
+  font-size: 0.98rem;
+  font-weight: 600;
+}
+
+.prisao-objetivo--livre {
+  box-shadow:
+    inset 0 0 0 1px #6aff9a,
+    0 0 16px rgb(106 255 154 / 40%);
+}
+
+.prisao-objetivo--livre .prisao-objetivo__passo {
+  color: #6aff9a;
+}
+
+.prisao-aviso {
+  top: 20%;
+  max-width: min(34rem, 90vw);
+  padding: 0.5rem 1.2rem;
+  font-weight: 600;
+  color: var(--prisao-gelo);
+  animation: prisao-entra 0.3s ease-out both;
+}
+
+.prisao-aviso[hidden] {
+  display: none;
+}
+
+@keyframes prisao-entra {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (max-width: 720px) {
+  .prisao-objetivo {
+    top: calc(3.4rem + var(--safe-top, 0px));
+    width: calc(100vw - 2rem);
+  }
+}

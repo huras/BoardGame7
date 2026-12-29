@@ -1,0 +1,139 @@
+.saves__sagas {
+  display: grid;
+  gap: 0.75rem;
+}
+
+@media (min-width: 640px) {
+  .saves__sagas {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (min-width: 960px) {
+  .saves__sagas {
+    grid-template-columns: 1fr 1fr 1fr;
+  }
+}
+
+.saves__saga {
+  display: grid;
+  grid-template-rows: 8.5rem auto;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  text-align: left;
+  border-radius: var(--raio);
+  border: 1px solid var(--borda);
+  background: color-mix(in srgb, var(--cor-noite) 70%, transparent);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  transition:
+    transform var(--duracao-media) var(--easing),
+    border-color var(--duracao-media) var(--easing),
+    box-shadow var(--duracao-media) var(--easing);
+}
+
+.saves__saga:hover,
+.saves__saga:focus-visible {
+  outline: none;
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--cor-destaque) 70%, var(--borda));
+  box-shadow:
+    var(--foco-anel),
+    0 0.85rem 1.8rem color-mix(in srgb, var(--cor-sombra) 55%, transparent);
+}
+
+.saves__saga-capa {
+  display: block;
+  min-height: 8.5rem;
+  background-color: var(--cor-noite);
+  background-size: cover;
+  background-position: center;
+}
+
+.saves__saga-corpo {
+  display: grid;
+  gap: 0.22rem;
+  padding: 0.7rem 0.75rem 0.8rem;
+}
+
+.saves__saga-selo {
+  justify-self: start;
+  margin-bottom: 0.1rem;
+  padding: 0.12rem 0.4rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--cor-destaque) 45%, transparent);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--cor-destaque-forte);
+}
+
+.saves__saga-nome {
+  font-family: var(--fonte-display);
+  font-size: 0.98rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--cor-destaque-forte);
+}
+
+.saves__saga-sub {
+  font-size: 0.72rem;
+  color: var(--cor-texto-suave);
+}
+
+.saves__saga-sinopse {
+  margin-top: 0.2rem;
+  font-size: 0.78rem;
+  line-height: 1.35;
+  color: var(--cor-texto);
+}
+
+html[data-saga="isekai-fantasy"] {
+  --cor-ceu: #120818;
+  --cor-noite: #0a0612;
+  --cor-lua: #f0d8ff;
+  --cor-lua-brilho: #c9a6f0;
+  --cor-rio: #d4b45a;
+  --cor-floresta: #1a1230;
+  --cor-destaque: #c9a227;
+  --cor-destaque-forte: #f3e2a0;
+  --cor-sombra: #05030a;
+  --cor-texto: #f6eefc;
+  --cor-texto-suave: #b8a8c8;
+}
+
+html[data-saga="african-calm-isekai"] {
+  --cor-ceu: #1a120c;
+  --cor-noite: #120c08;
+  --cor-lua: #f0d8b8;
+  --cor-lua-brilho: #e0b070;
+  --cor-rio: #c4a06a;
+  --cor-floresta: #1c2818;
+  --cor-destaque: #c4843c;
+  --cor-destaque-forte: #f0d0a0;
+  --cor-sombra: #080604;
+  --cor-texto: #f6ead8;
+  --cor-texto-suave: #c4b098;
+}
+
+html.saga--scene-only .topo,
+html.saga--scene-only .viewport,
+html.saga--scene-only .dica,
+html.saga--scene-only .mao,
+html.saga--scene-only .hud {
+  display: none;
+}
+
+html.saga--scene-only body {
+  background:
+    radial-gradient(circle at 50% 10%, #2d4a58 0, transparent 42%),
+    #101923;
+}
+
+html.saga--scene-only .app {
+  min-height: 100dvh;
+}

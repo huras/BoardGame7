@@ -1,0 +1,249 @@
+/* ============================================================
+   Area Exploration Layer — Canvas overlay + HUD
+   ============================================================ */
+
+/* ── Canvas overlay wrapper ─────────────────────────────────── */
+#area-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  align-items: stretch;
+  justify-content: stretch;
+  background: #1a1a12;
+  pointer-events: auto;
+}
+
+#area-overlay[hidden] {
+  display: none;
+}
+
+#area-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+
+/* ── Explore button inside HUD ──────────────────────────────── */
+.hud__acao--explorar {
+  background: color-mix(in srgb, var(--cor-destaque) 30%, transparent);
+  border: 1.5px solid var(--cor-destaque-forte);
+  color: var(--cor-destaque-forte);
+}
+
+.hud__acao--explorar:hover,
+.hud__acao--explorar:focus-visible {
+  background: color-mix(in srgb, var(--cor-destaque) 55%, transparent);
+}
+
+/* Hide Explore button when area is active */
+.esta-em-area .hud__acao--explorar {
+  display: none;
+}
+
+/* ── Transition: board viewport zoom ────────────────────────── */
+.viewport {
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+
+/* ── Mobile touch joystick (Phase 5, pre-scaffolded) ───────── */
+#area-joystick {
+  display: none;
+  position: absolute;
+  bottom: 5rem;
+  left: 3rem;
+  width: 7rem;
+  height: 7rem;
+  border-radius: 50%;
+  border: 2px solid rgba(255,255,255,0.3);
+  background: rgba(0,0,0,0.28);
+  touch-action: none;
+  z-index: 10;
+}
+
+#area-joystick-knob {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 2.8rem;
+  height: 2.8rem;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.55);
+  pointer-events: none;
+}
+
+@media (pointer: coarse) {
+  #area-joystick {
+    display: block;
+  }
+
+  .area-ataque:not([hidden]) {
+    display: grid;
+  }
+}
+
+.area-ataque {
+  display: none;
+  position: absolute;
+  bottom: 5.5rem;
+  right: 2.5rem;
+  z-index: 10;
+  width: 4.5rem;
+  height: 4.5rem;
+  place-items: center;
+  margin: 0;
+  padding: 0;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 220, 120, 0.55);
+  background: rgba(40, 25, 10, 0.72);
+  color: #f0e0a0;
+  font: inherit;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  touch-action: manipulation;
+  cursor: pointer;
+}
+
+.area-ataque:active {
+  background: rgba(120, 80, 30, 0.85);
+}
+
+.esta-em-area-combate .area-ataque:not([hidden]) {
+  display: grid;
+}
+
+/* Battle mode choice */
+.escolha-batalha {
+  position: fixed;
+  inset: 0;
+  z-index: 46;
+  display: grid;
+  place-items: center;
+  padding:
+    calc(1rem + var(--safe-top))
+    calc(1rem + var(--safe-right))
+    calc(1rem + var(--safe-bottom))
+    calc(1rem + var(--safe-left));
+  background: color-mix(in srgb, var(--cor-sombra) 78%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--duracao-media) var(--easing);
+}
+
+.escolha-batalha.esta-visivel {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.escolha-batalha[hidden] {
+  display: none !important;
+  pointer-events: none !important;
+}
+
+.escolha-batalha__painel {
+  width: min(100%, 24rem);
+  display: grid;
+  gap: 0.85rem;
+  padding: 1.1rem;
+  border-radius: var(--raio);
+  background: var(--superficie-forte);
+  border: 1px solid var(--borda-forte);
+  box-shadow: var(--sombra-hud);
+  max-height: min(92vh, 44rem);
+  overflow: auto;
+}
+
+.escolha-batalha__rotulo {
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--cor-texto-suave);
+  text-align: center;
+}
+
+.escolha-batalha__nome {
+  margin: 0;
+  font-family: var(--fonte-display);
+  font-size: 1.05rem;
+  font-weight: 700;
+  text-align: center;
+  color: var(--cor-texto);
+}
+
+.escolha-batalha .carta--escolha {
+  width: 100%;
+  padding: 0.75rem;
+  gap: 0.4rem;
+  opacity: 0;
+  transform: translateY(0.6rem) scale(0.96);
+  transition:
+    opacity var(--duracao-media) var(--easing),
+    transform var(--duracao-media) var(--easing);
+}
+
+.escolha-batalha .carta--escolha.esta-visivel {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.escolha-batalha .carta--escolha .carta__nome {
+  font-size: 1.2rem;
+}
+
+.escolha-batalha .carta__arte-wrap--escolha {
+  min-height: clamp(10rem, 28vh, 16rem);
+  border-width: 2px;
+}
+
+.escolha-batalha .carta__arte-wrap--escolha .carta__arte-img {
+  height: clamp(10rem, 28vh, 16rem);
+  object-fit: contain;
+}
+
+.escolha-batalha .carta__arte-wrap--escolha .carta__arte-fallback {
+  min-height: clamp(10rem, 28vh, 16rem);
+  font-size: 0.85rem;
+}
+
+.escolha-batalha__acoes {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.escolha-batalha__acao {
+  margin: 0;
+  min-height: 2.75rem;
+  padding: 0.65rem 1rem;
+  border-radius: var(--raio-sm);
+  border: 1px solid color-mix(in srgb, #c4a06a 55%, transparent);
+  background: color-mix(in srgb, #2a1c10 70%, transparent);
+  color: #e8d0a8;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.escolha-batalha__acao:hover,
+.escolha-batalha__acao:focus-visible {
+  outline: none;
+  background: color-mix(in srgb, #c4a06a 28%, transparent);
+  box-shadow: var(--foco-anel);
+}
+
+.escolha-batalha__acao--secundaria {
+  border-color: color-mix(in srgb, var(--cor-destaque) 50%, transparent);
+  color: var(--cor-destaque-forte);
+}

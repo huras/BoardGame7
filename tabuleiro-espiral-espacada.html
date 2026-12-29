@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#03050c" />
+    <meta
+      name="description"
+      content="Espiral espaçada flutuando no espaço, com portais para planos ortogonais (caverna/vila)"
+    />
+    <title>Espiral espaçada</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/tokens.css" />
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/vitrine-tabuleiro.css" />
+    <link rel="stylesheet" href="css/tabuleiro-hud.css" />
+    <link rel="stylesheet" href="css/tabuleiro-aneis.css" />
+    <link rel="stylesheet" href="css/tabuleiro-espiral-espacada.css" />
+    <link rel="stylesheet" href="css/cena-vn.css" />
+    <link rel="modulepreload" href="js/tabuleiro-espiral-espacada/main.js" />
+  </head>
+  <body class="pagina-vitrine pagina-mapa-hud pagina-espiral-espaco">
+    <main class="vitrine">
+      <header class="mapa-hud" role="banner">
+        <div class="mapa-hud__trilho">
+          <button
+            type="button"
+            class="mapa-hud__menu"
+            data-menu-toggle
+            aria-expanded="false"
+            aria-controls="mapa-menu"
+            title="Menu"
+          >
+            <span class="mapa-hud__menu-icon" aria-hidden="true">
+              <span></span><span></span><span></span>
+            </span>
+            <span class="visually-hidden">Abrir menu</span>
+          </button>
+
+          <div class="mapa-hud__marca">
+            <p class="mapa-hud__eyebrow">Twilight Savannah</p>
+            <h1 class="mapa-hud__titulo">Espiral espaçada</h1>
+          </div>
+
+          <div class="mapa-hud__coluna-mapa">
+            <label class="mapa-hud__mapas">
+              <span class="mapa-hud__mapas-rotulo">Mapa</span>
+              <select class="mapa-hud__seletor-mapa" data-mapa-teste></select>
+            </label>
+
+            <div class="espiral__tamanho" aria-label="Tamanho da espiral">
+              <button
+                type="button"
+                class="espiral__botao-passo"
+                data-acao="diminuir"
+                disabled
+                title="Remover 1 casa"
+              >
+                −
+              </button>
+              <p class="espiral__contador" data-contador aria-live="polite">25 casas</p>
+              <button
+                type="button"
+                class="espiral__botao-passo"
+                data-acao="aumentar"
+                disabled
+                title="Acrescentar 1 casa"
+              >
+                +
+              </button>
+            </div>
+          </div>
+
+          <div class="mapa-hud__status" aria-live="polite">
+            <div class="mapa-hud__heroi" data-heroi>
+              <span class="mapa-hud__heroi-nivel">
+                Lv.<strong data-heroi-nivel>1</strong>
+              </span>
+              <div
+                class="hp-barra"
+                role="meter"
+                aria-label="HP"
+                aria-valuemin="0"
+                data-heroi-hp-meter
+              >
+                <span class="hp-barra__rotulo">HP</span>
+                <div class="hp-barra__trilho">
+                  <div class="hp-barra__preenchimento" data-heroi-hp-barra></div>
+                </div>
+                <span class="hp-barra__nums">
+                  <strong data-heroi-hp>10</strong>/<span data-heroi-hp-max>10</span>
+                </span>
+              </div>
+              <div class="str-bolinhas-bloco" data-heroi-str-bloco>
+                <span class="str-bolinhas-bloco__rotulo">STR</span>
+                <span class="str-bolinhas" data-heroi-str-bolinhas aria-label="STR 3"></span>
+              </div>
+              <div
+                class="exp-barra"
+                role="meter"
+                aria-label="EXP"
+                aria-valuemin="0"
+                data-heroi-exp-meter
+              >
+                <span class="exp-barra__rotulo">EXP</span>
+                <div class="exp-barra__trilho exp-barra__trilho--discreto" data-heroi-exp-trilho></div>
+                <span class="exp-barra__nums">
+                  <strong data-heroi-exp>0</strong>/<span data-heroi-exp-prox>7</span>
+                </span>
+              </div>
+              <div class="mapa-hud__sobrevivencia" data-heroi-sobrevivencia>
+                <span class="mapa-hud__comida">
+                  <img
+                    class="icone-comida"
+                    src="assets/fire-emblem/cat-womans/savannah/food-icon.png"
+                    alt="Comida"
+                    title="Comida"
+                  />
+                  <strong data-heroi-comida>0</strong>
+                </span>
+                <span>
+                  Turno <strong data-heroi-turno>0</strong>
+                </span>
+              </div>
+            </div>
+            <p class="mapa-hud__info" data-info>
+              Peças no vácuo · portais lilás para planos YZ
+            </p>
+            <p class="mapa-hud__semente">
+              Zoom <strong data-zoom>100%</strong>
+              · Semente <strong data-semente>—</strong>
+            </p>
+          </div>
+        </div>
+      </header>
+
+      <section class="vitrine__palco" aria-label="Tabuleiro">
+        <canvas
+          class="vitrine__canvas"
+          data-canvas
+          tabindex="0"
+          role="application"
+          aria-roledescription="tabuleiro 3D"
+          aria-label="Espiral espaçada com portais para cavernas e vilas em planos ortogonais."
+          aria-busy="true"
+        ></canvas>
+        <p class="vitrine__carregando" data-carregando>Carregando espiral…</p>
+      </section>
+
+      <div class="acao-dado" role="group" aria-label="Turno">
+        <button
+          type="button"
+          class="pre-encontro__botao pre-encontro__botao--dado"
+          data-acao="rolar"
+          aria-keyshortcuts="R"
+          hidden
+        >
+          Rolar 1d3
+        </button>
+        <button
+          type="button"
+          class="pre-encontro__botao pre-encontro__botao--caca"
+          data-acao="cacar-tile"
+          aria-keyshortcuts="H"
+          title="Caçar a presa deste tile em vez de rolar (lança de caça)"
+          hidden
+        >
+          Hunt
+        </button>
+      </div>
+
+      <footer class="vitrine__rodape espiral__rodape">
+        <div class="espiral__rodape-lado espiral__rodape-lado--esquerda" data-slot-skills></div>
+
+        <div class="aneis__jogo">
+          <p class="aneis__dado" data-dado aria-live="polite">—</p>
+          <p class="espiral__plano" data-plano>Sobresolo</p>
+          <p class="aneis__status" data-status>
+            Role o dado para mover o peão.
+          </p>
+        </div>
+
+        <div class="espiral__rodape-lado espiral__rodape-lado--direita" data-slot-items></div>
+      </footer>
+
+      <div
+        class="mapa-menu-fundo"
+        data-menu-fundo
+        hidden
+        aria-hidden="true"
+      ></div>
+
+      <aside
+        id="mapa-menu"
+        class="mapa-menu"
+        data-menu
+        hidden
+        aria-hidden="true"
+        aria-label="Menu do tabuleiro"
+      >
+        <div class="mapa-menu__cabeca">
+          <h2 class="mapa-menu__titulo">Comando</h2>
+          <button
+            type="button"
+            class="mapa-menu__fechar"
+            data-menu-fechar
+            title="Fechar menu"
+          >
+            ✕
+            <span class="visually-hidden">Fechar</span>
+          </button>
+        </div>
+
+        <div class="mapa-menu__corpo">
+          <section class="mapa-menu__bloco">
+            <h3 class="mapa-menu__rotulo">Trocar mapa</h3>
+            <nav class="mapa-menu__nav" data-mapa-nav aria-label="Mapas"></nav>
+          </section>
+
+          <section class="mapa-menu__bloco">
+            <h3 class="mapa-menu__rotulo">Save / Load</h3>
+            <div data-slots-save></div>
+          </section>
+
+          <section class="mapa-menu__bloco">
+            <h3 class="mapa-menu__rotulo">Controles</h3>
+            <p class="mapa-menu__dica">
+              Role 1d3 → destinos dourados. Névoa só some onde o peão para.
+              Savannah: baralho no tile · derrota deixa a carta lá (reencontro
+              ao parar de novo). Com a lança de caça, H caça a presa do tile em
+              vez de rolar. Fim do turno: Camp (1 comida = 2 HP) ou End
+              turn; depois as peças-carta rolam 1d3 e andam (na névoa somem).
+              Chanfro = entrada · R rola · WASD · Esc
+            </p>
+          </section>
+        </div>
+      </aside>
+
+      <p class="vitrine__anuncio" data-anuncio role="status" aria-live="polite"></p>
+    </main>
+
+    <noscript>
+      <p class="vitrine__sem-script">
+        Esta página precisa de JavaScript para exibir o tabuleiro.
+      </p>
+    </noscript>
+
+    <script type="module" src="js/tabuleiro-espiral-espacada/main.js"></script>
+  </body>
+</html>

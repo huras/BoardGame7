@@ -1,0 +1,92 @@
+.confirmacao-viagem {
+  position: fixed;
+  inset: 0;
+  z-index: 48;
+  display: grid;
+  place-items: center;
+  padding:
+    calc(1rem + var(--safe-top))
+    calc(1rem + var(--safe-right))
+    calc(1rem + var(--safe-bottom))
+    calc(1rem + var(--safe-left));
+  background: color-mix(in srgb, var(--cor-sombra) 78%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--duracao-media) var(--easing);
+}
+
+.confirmacao-viagem.esta-visivel {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.confirmacao-viagem[hidden] {
+  display: none !important;
+  pointer-events: none !important;
+}
+
+.confirmacao-viagem__caixa {
+  width: min(100%, 20rem);
+  display: grid;
+  gap: 0.85rem;
+  padding: 1.1rem;
+  border-radius: var(--raio);
+  background: var(--superficie-forte);
+  border: 1px solid var(--borda-forte);
+  box-shadow: var(--sombra-hud);
+}
+
+.confirmacao-viagem__titulo {
+  margin: 0;
+  font-family: var(--fonte-display);
+  font-size: 1.25rem;
+  font-weight: 700;
+  text-align: center;
+  color: var(--cor-texto);
+}
+
+.confirmacao-viagem__texto {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.4;
+  text-align: center;
+  color: var(--cor-texto-suave);
+}
+
+.confirmacao-viagem__acoes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+
+.confirmacao-viagem__acao {
+  margin: 0;
+  min-height: 2.5rem;
+  padding: 0.55rem 1rem;
+  border-radius: var(--raio-sm);
+  border: 1px solid color-mix(in srgb, var(--cor-texto-suave) 40%, transparent);
+  background: transparent;
+  color: var(--cor-texto-suave);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.confirmacao-viagem__acao--sim {
+  border-color: color-mix(in srgb, var(--cor-destaque) 55%, transparent);
+  background: color-mix(in srgb, var(--cor-destaque) 18%, transparent);
+  color: var(--cor-texto);
+}
+
+.confirmacao-viagem__acao:hover,
+.confirmacao-viagem__acao:focus-visible {
+  outline: none;
+  color: var(--cor-texto);
+  box-shadow: var(--foco-anel);
+}

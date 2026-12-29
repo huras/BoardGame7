@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#120c06" />
+    <meta
+      name="description"
+      content="Cena de teste do diálogo — um personagem, a mesma caixa de mensagem do jogo"
+    />
+    <title>Diálogo · teste</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/tokens.css" />
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/dialogo.css" />
+    <link rel="stylesheet" href="css/log-dialogo.css" />
+  </head>
+  <body>
+    <div
+      class="dialogo"
+      id="dialogo"
+      hidden
+      aria-hidden="true"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="dialogo-nome"
+      tabindex="-1"
+    >
+      <div class="dialogo__cenario" data-dialogo-cenario aria-hidden="true">
+        <img
+          class="dialogo__cenario-img"
+          data-dialogo-cenario-img
+          alt=""
+          decoding="async"
+          draggable="false"
+        />
+      </div>
+      <div class="dialogo__vinheta" aria-hidden="true"></div>
+      <div class="dialogo__cg" data-dialogo-cg hidden aria-hidden="true">
+        <div class="dialogo__cg-placeholder" data-dialogo-cg-placeholder></div>
+        <img
+          class="dialogo__cg-img"
+          data-dialogo-cg-img
+          alt=""
+          decoding="async"
+          draggable="false"
+          hidden
+        />
+        <video
+          class="dialogo__cg-video"
+          data-dialogo-cg-video
+          playsinline
+          loop
+          hidden
+        ></video>
+      </div>
+      <aside class="dialogo__meta" data-dialogo-meta aria-label="Contexto da cena">
+        <p class="dialogo__meta-local" data-dialogo-local></p>
+        <p class="dialogo__meta-dia" data-dialogo-dia></p>
+      </aside>
+      <button type="button" class="dialogo__mostrar" data-dialogo-mostrar hidden>
+        Mostrar texto
+      </button>
+      <div class="dialogo__palco">
+        <div class="dialogo__elencos" data-dialogo-elencos aria-hidden="true"></div>
+      </div>
+      <div
+        class="dialogo__escolhas"
+        data-dialogo-escolhas
+        hidden
+        role="group"
+        aria-label="Escolhas"
+      ></div>
+      <div class="dialogo__barra-inferior" data-dialogo-caixa>
+        <div class="dialogo__barra-corpo">
+          <div class="dialogo__conteudo">
+            <p class="dialogo__nome" id="dialogo-nome" data-dialogo-nome></p>
+            <p class="dialogo__texto" data-dialogo-texto aria-live="polite"></p>
+          </div>
+          <div class="dialogo__controles-u" data-dialogo-controles>
+            <div class="dialogo__u-topo">
+              <button
+                type="button"
+                class="dialogo__u-btn dialogo__log"
+                data-dialogo-log
+                title="Histórico"
+              >
+                Log
+              </button>
+              <button
+                type="button"
+                class="dialogo__u-btn dialogo__ocultar"
+                data-dialogo-ocultar
+                title="Esconder texto (V)"
+              >
+                Hide
+              </button>
+            </div>
+            <button
+              type="button"
+              class="dialogo__u-btn dialogo__audio"
+              data-dialogo-audio
+              aria-label="Desligar áudio"
+              aria-pressed="false"
+              title="Desligar áudio"
+            >
+              <svg
+                class="dialogo__icone-audio dialogo__icone-audio--ligado"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <path d="M4 10v4h3l4 3V7L7 10H4z" />
+                <path
+                  d="M15.5 8.5a5 5 0 0 1 0 7"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                />
+                <path
+                  d="M17.8 6a8 8 0 0 1 0 12"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                />
+              </svg>
+            </button>
+            <button
+              type="button"
+              class="dialogo__u-btn dialogo__u-btn--sys"
+              data-dialogo-menu
+              title="Menu"
+            >
+              SYS
+            </button>
+            <button
+              type="button"
+              class="dialogo__u-btn dialogo__pular"
+              data-dialogo-pular
+              title="Pular cena"
+            >
+              Skip
+            </button>
+            <button
+              type="button"
+              class="dialogo__u-btn dialogo__u-btn--next dialogo__avancar"
+              data-dialogo-avancar
+              title="Próximo"
+            >
+              Próximo
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <svg class="filtros-svg visually-hidden" aria-hidden="true" focusable="false">
+      <filter
+        id="chroma-branco"
+        color-interpolation-filters="sRGB"
+        x="-5%"
+        y="-5%"
+        width="110%"
+        height="110%"
+      >
+        <feColorMatrix type="luminanceToAlpha" result="luma" />
+        <feComponentTransfer in="luma" result="mascara">
+          <feFuncA
+            type="table"
+            tableValues="1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 0.75 0.2 0"
+          />
+        </feComponentTransfer>
+        <feComposite in="SourceGraphic" in2="mascara" operator="in" />
+      </filter>
+    </svg>
+
+    <div
+      class="log-dialogo"
+      id="log-dialogo"
+      hidden
+      aria-hidden="true"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="log-dialogo-titulo"
+    >
+      <div class="log-dialogo__painel">
+        <div class="log-dialogo__cabecalho">
+          <h2 class="log-dialogo__titulo" id="log-dialogo-titulo">Histórico</h2>
+          <button type="button" class="log-dialogo__fechar" data-log-fechar>
+            Fechar
+          </button>
+        </div>
+        <div class="log-dialogo__lista" data-log-lista></div>
+        <p class="log-dialogo__vazio" data-log-vazio>Nenhuma fala ainda.</p>
+      </div>
+    </div>
+
+    <script type="module" src="js/dialogo-teste.js"></script>
+  </body>
+</html>

@@ -1,0 +1,59 @@
+:root {
+  /* Atmosphere — Silver River Highlands */
+  --cor-ceu: #0a1628;
+  --cor-noite: #061018;
+  --cor-lua: #c8e8ff;
+  --cor-lua-brilho: #7ec8f0;
+  --cor-rio: #9ad4f0;
+  --cor-floresta: #0d2a28;
+  --cor-destaque: #5eb8e8;
+  --cor-destaque-forte: #a8e0ff;
+  --cor-sombra: #02080f;
+  --cor-texto: #e8f4fc;
+  --cor-texto-suave: #9bb8cc;
+  --cor-perigo: #e87878;
+  --cor-sucesso: #78c8a0;
+
+  /* Surfaces */
+  --superficie: color-mix(in srgb, var(--cor-noite) 82%, transparent);
+  --superficie-forte: color-mix(in srgb, var(--cor-noite) 92%, transparent);
+  --borda: color-mix(in srgb, var(--cor-destaque) 28%, transparent);
+  --borda-forte: color-mix(in srgb, var(--cor-destaque) 55%, transparent);
+
+  /* Board */
+  --tabuleiro-largura: 1248;
+  --tabuleiro-altura: 1248;
+  --tabuleiro-razao: calc(var(--tabuleiro-largura) / var(--tabuleiro-altura));
+  --grade-colunas: 16;
+  --grade-linhas: 16;
+  --espaco-gap: 1px;
+
+  /* Motion */
+  --duracao-rapida: 120ms;
+  --duracao-media: 220ms;
+  --duracao-lenta: 420ms;
+  --easing: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Type */
+  --fonte-display: "Cinzel", "Times New Roman", serif;
+  --fonte-corpo: "Nunito Sans", "Segoe UI", sans-serif;
+
+  /* Layout */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --hud-altura: 4.5rem;
+  --raio: 0.75rem;
+  --raio-sm: 0.4rem;
+  --sombra-hud: 0 0.5rem 2rem color-mix(in srgb, var(--cor-sombra) 70%, transparent);
+  --foco-anel: 0 0 0 2px var(--cor-noite), 0 0 0 4px var(--cor-destaque-forte);
+
+  color-scheme: dark;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --hud-altura: 0px;
+  }
+}

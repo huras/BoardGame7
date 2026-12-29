@@ -1,0 +1,1479 @@
+{
+  "geradoEm": "2026-09-16T03:10:23.804Z",
+  "fonte": "character-body.fla",
+  "personagem": "girl-1",
+  "parcial": false,
+  "notas": [
+    "Coordenadas Flash em px (twips/20).",
+    "Pivô mundo = M · pivo + T (a·px + c·py + tx).",
+    "Stage expandido do composto girl-1/girl-1.",
+    "Regenerar: npm run fla:svg"
+  ],
+  "simbolos": {
+    "hairs/hair-mecha-2": {
+      "arquivo": "hairs__hair-mecha-2.svg",
+      "viewBox": {
+        "minX": -4.15,
+        "minY": -2.95,
+        "width": 66.95,
+        "height": 132.35
+      },
+      "pivo": {
+        "x": 25.4,
+        "y": 2.45
+      }
+    },
+    "hairs/hair-mecha-3": {
+      "arquivo": "hairs__hair-mecha-3.svg",
+      "viewBox": {
+        "minX": -3.7,
+        "minY": -2.15,
+        "width": 113.85000000000001,
+        "height": 189.8
+      },
+      "pivo": {
+        "x": 3.2,
+        "y": 11.55
+      }
+    },
+    "hairs/frontal-hair": {
+      "arquivo": "hairs__frontal-hair.svg",
+      "viewBox": {
+        "minX": -2.3,
+        "minY": -2.95,
+        "width": 177.85000000000002,
+        "height": 175.14999999999998
+      },
+      "pivo": {
+        "x": 86.25,
+        "y": 84.75
+      }
+    },
+    "body/right-nipple": {
+      "arquivo": "body__right-nipple.svg",
+      "viewBox": {
+        "minX": -2.6,
+        "minY": -2,
+        "width": 36.95,
+        "height": 41.8
+      },
+      "pivo": {
+        "x": 15.85,
+        "y": 18.9
+      }
+    },
+    "body/left-boob": {
+      "arquivo": "body__left-boob.svg",
+      "viewBox": {
+        "minX": -2.95,
+        "minY": -5.5,
+        "width": 144.89999999999998,
+        "height": 154.3
+      },
+      "pivo": {
+        "x": 65.4,
+        "y": 22.15
+      }
+    },
+    "body/right-boob": {
+      "arquivo": "body__right-boob.svg",
+      "viewBox": {
+        "minX": -2.4,
+        "minY": -2,
+        "width": 120.2,
+        "height": 136.3
+      },
+      "pivo": {
+        "x": 91.9,
+        "y": 18.35
+      }
+    },
+    "belly-button": {
+      "arquivo": "belly-button.svg",
+      "viewBox": {
+        "minX": -3.05,
+        "minY": -2,
+        "width": 11.899999999999999,
+        "height": 41
+      },
+      "pivo": {
+        "x": 3.1,
+        "y": 18.5
+      }
+    },
+    "body/torso": {
+      "arquivo": "body__torso.svg",
+      "viewBox": {
+        "minX": -2.45,
+        "minY": -2,
+        "width": 221.1,
+        "height": 323.35
+      },
+      "pivo": {
+        "x": 108.3,
+        "y": 158.05
+      }
+    },
+    "mouth": {
+      "arquivo": "mouth.svg",
+      "viewBox": {
+        "minX": -2,
+        "minY": -2,
+        "width": 29.25,
+        "height": 9.55
+      },
+      "pivo": {
+        "x": 12.6,
+        "y": 2.75
+      }
+    },
+    "nose": {
+      "arquivo": "nose.svg",
+      "viewBox": {
+        "minX": -2,
+        "minY": -2,
+        "width": 6.15,
+        "height": 10.75
+      },
+      "pivo": {
+        "x": 1,
+        "y": 3.35
+      }
+    },
+    "head": {
+      "arquivo": "head.svg",
+      "viewBox": {
+        "minX": -2.95,
+        "minY": -2.3,
+        "width": 176.75,
+        "height": 220.85000000000002
+      },
+      "pivo": {
+        "x": 109.55,
+        "y": 182.75
+      }
+    },
+    "left-ear": {
+      "arquivo": "left-ear.svg",
+      "viewBox": {
+        "minX": -4.25,
+        "minY": -2.15,
+        "width": 39.05,
+        "height": 62.55
+      },
+      "pivo": {
+        "x": 16.4,
+        "y": 28.7
+      }
+    },
+    "neck": {
+      "arquivo": "neck.svg",
+      "viewBox": {
+        "minX": -2,
+        "minY": -2.35,
+        "width": 86.85,
+        "height": 89.35
+      },
+      "pivo": {
+        "x": 41.25,
+        "y": 85
+      }
+    },
+    "back-hair": {
+      "arquivo": "back-hair.svg",
+      "viewBox": {
+        "minX": -2.9,
+        "minY": -2,
+        "width": 242.85,
+        "height": 233.4
+      },
+      "pivo": {
+        "x": 118.35,
+        "y": 113.25
+      }
+    },
+    "back-hair-bang-1": {
+      "arquivo": "back-hair-bang-1.svg",
+      "viewBox": {
+        "minX": -3.55,
+        "minY": -2.5,
+        "width": 33.1,
+        "height": 123.75
+      },
+      "pivo": {
+        "x": 26.1,
+        "y": -0.5
+      }
+    },
+    "back-hair-bang-2": {
+      "arquivo": "back-hair-bang-2.svg",
+      "viewBox": {
+        "minX": -2.6,
+        "minY": -2.25,
+        "width": 47.95,
+        "height": 81.3
+      },
+      "pivo": {
+        "x": 21.7,
+        "y": 0
+      }
+    },
+    "bakc-hair-bang-3": {
+      "arquivo": "bakc-hair-bang-3.svg",
+      "viewBox": {
+        "minX": -2.05,
+        "minY": -2,
+        "width": 32.65,
+        "height": 75.25
+      },
+      "pivo": {
+        "x": 8.05,
+        "y": 0.1
+      }
+    },
+    "back-hair-bang-central": {
+      "arquivo": "back-hair-bang-central.svg",
+      "viewBox": {
+        "minX": -2,
+        "minY": -2,
+        "width": 136.25,
+        "height": 57.7
+      },
+      "pivo": {
+        "x": 66.1,
+        "y": 0
+      }
+    },
+    "bottom-torso": {
+      "arquivo": "bottom-torso.svg",
+      "viewBox": {
+        "minX": -2.85,
+        "minY": -2.6,
+        "width": 270.25,
+        "height": 234.15
+      },
+      "pivo": {
+        "x": 132.7,
+        "y": 114.35
+      }
+    },
+    "body/pelvis": {
+      "arquivo": "body__pelvis.svg",
+      "viewBox": {
+        "minX": -2.3,
+        "minY": -3.85,
+        "width": 291.3,
+        "height": 221.1
+      },
+      "pivo": {
+        "x": 143.5,
+        "y": 107.05
+      }
+    },
+    "right-upper-leg": {
+      "arquivo": "right-upper-leg.svg",
+      "viewBox": {
+        "minX": -3.05,
+        "minY": -3.8,
+        "width": 175.60000000000002,
+        "height": 496.25
+      },
+      "pivo": {
+        "x": 90.15,
+        "y": 120.05
+      }
+    },
+    "right-lower-leg": {
+      "arquivo": "right-lower-leg.svg",
+      "viewBox": {
+        "minX": -3.6,
+        "minY": -2.35,
+        "width": 109.8,
+        "height": 463.5
+      },
+      "pivo": {
+        "x": 56,
+        "y": 31.4
+      }
+    },
+    "lower-right-arm": {
+      "arquivo": "lower-right-arm.svg",
+      "viewBox": {
+        "minX": -2,
+        "minY": -2.15,
+        "width": 127.4,
+        "height": 259.79999999999995
+      },
+      "pivo": {
+        "x": 97.1,
+        "y": 17.55
+      }
+    },
+    "upper-right-arm": {
+      "arquivo": "upper-right-arm.svg",
+      "viewBox": {
+        "minX": -4.05,
+        "minY": 144.35,
+        "width": 102.8,
+        "height": 263.1
+      },
+      "pivo": {
+        "x": 53.9,
+        "y": 150.15
+      }
+    },
+    "right-foot": {
+      "arquivo": "right-foot.svg",
+      "viewBox": {
+        "minX": -2.7,
+        "minY": -2.3,
+        "width": 86.5,
+        "height": 178
+      },
+      "pivo": {
+        "x": 40.7,
+        "y": 22.9
+      }
+    },
+    "left-upper-leg": {
+      "arquivo": "left-upper-leg.svg",
+      "viewBox": {
+        "minX": -2,
+        "minY": -2.4,
+        "width": 185.3,
+        "height": 451.29999999999995
+      },
+      "pivo": {
+        "x": 64.1,
+        "y": 55.35
+      }
+    },
+    "left-lower-arm": {
+      "arquivo": "left-lower-arm.svg",
+      "viewBox": {
+        "minX": -3.2,
+        "minY": -2.95,
+        "width": 71.60000000000001,
+        "height": 280.59999999999997
+      },
+      "pivo": {
+        "x": 27.15,
+        "y": 34.95
+      }
+    },
+    "left-upper-arm": {
+      "arquivo": "left-upper-arm.svg",
+      "viewBox": {
+        "minX": -5.5,
+        "minY": -2,
+        "width": 104.1,
+        "height": 253.2
+      },
+      "pivo": {
+        "x": 48,
+        "y": 0
+      }
+    },
+    "hairs/hair-mecha-1": {
+      "arquivo": "hairs__hair-mecha-1.svg",
+      "viewBox": {
+        "minX": 93.95,
+        "minY": -2.45,
+        "width": 94.49999999999999,
+        "height": 361.25
+      },
+      "pivo": {
+        "x": 95.95,
+        "y": 356.8
+      }
+    },
+    "eye/upper-eye-lid-start": {
+      "arquivo": "eye__upper-eye-lid-start.svg",
+      "viewBox": {
+        "minX": -2,
+        "minY": -2.3,
+        "width": 29.5,
+        "height": 17.35
+      }
+    },
+    "eye/lft-eye-bottom-eye-lid": {
+      "arquivo": "eye__lft-eye-bottom-eye-lid.svg",
+      "viewBox": {
+        "minX": -2,
+        "minY": -2,
+        "width": 19,
+        "height": 5.15
+      }
+    },
+    "eye/lft-eye-upper-eye-lid": {
+      "arquivo": "eye__lft-eye-upper-eye-lid.svg",
+      "viewBox": {
+        "minX": -2,
+        "minY": -2,
+        "width": 58.15,
+        "height": 34.5
+      }
+    },
+    "eye/pupil-mask": {
+      "arquivo": "eye__pupil-mask.svg",
+      "viewBox": {
+        "minX": -2,
+        "minY": -2,
+        "width": 46.65,
+        "height": 34.65
+      }
+    },
+    "eye/lft-eye-iris-reflex": {
+      "arquivo": "eye__lft-eye-iris-reflex.svg",
+      "viewBox": {
+        "minX": -2.35,
+        "minY": -2.35,
+        "width": 16.400000000000002,
+        "height": 13.45
+      }
+    },
+    "eye/lft-eye-pupil": {
+      "arquivo": "eye__lft-eye-pupil.svg",
+      "viewBox": {
+        "minX": -2,
+        "minY": -2,
+        "width": 9.4,
+        "height": 13.3
+      }
+    },
+    "eye/lft-eye-iris": {
+      "arquivo": "eye__lft-eye-iris.svg",
+      "viewBox": {
+        "minX": -2,
+        "minY": -2,
+        "width": 30.35,
+        "height": 43.9
+      }
+    },
+    "eye/lft-eye-white-part": {
+      "arquivo": "eye__lft-eye-white-part.svg",
+      "viewBox": {
+        "minX": -2,
+        "minY": -2,
+        "width": 46.65,
+        "height": 34.65
+      }
+    }
+  },
+  "stage": [
+    {
+      "nome": "frontal-bangs",
+      "simbolo": "hairs/hair-mecha-2",
+      "tx": 284.2,
+      "ty": -621.2,
+      "a": 1,
+      "b": 0,
+      "c": 0,
+      "d": 1,
+      "pivoX": 25.4,
+      "pivoY": 2.45,
+      "centerX": 314.6,
+      "centerY": -557.5,
+      "pivoMundo": {
+        "x": 309.59999999999997,
+        "y": -618.75
+      }
+    },
+    {
+      "nome": "frontal-bangs",
+      "simbolo": "hairs/hair-mecha-3",
+      "tx": 314.15,
+      "ty": -637.35,
+      "a": 1,
+      "b": 0,
+      "c": 0,
+      "d": 1,
+      "pivoX": 3.2,
+      "pivoY": 11.55,
+      "centerX": 367.85,
+      "centerY": -544.55,
+      "pivoMundo": {
+        "x": 317.34999999999997,
+        "y": -625.8000000000001
+      }
+    },
+    {
+      "nome": "frontal-hair",
+      "simbolo": "hairs/frontal-hair",
+      "tx": 235.5,
+      "ty": -637.35,
+      "a": 1.0550537109375,
+      "b": 0,
+      "c": 0,
+      "d": 1.081298828125,
+      "pivoX": 86.25,
+      "pivoY": 84.75,
+      "centerX": 326.5,
+      "centerY": -545.7,
+      "pivoMundo": {
+        "x": 326.4983825683594,
+        "y": -545.7099243164063
+      }
+    },
+    {
+      "nome": "left-nipple",
+      "simbolo": "body/right-nipple",
+      "tx": 370.65,
+      "ty": -256.95,
+      "a": 1,
+      "b": 0,
+      "c": 0,
+      "d": 1,
+      "pivoX": 15.85,
+      "pivoY": 18.9,
+      "centerX": 386.5,
+      "centerY": -238.05,
+      "pivoMundo": {
+        "x": 386.5,
+        "y": -238.04999999999998
+      }
+    },
+    {
+      "nome": "right-nipple",
+      "simbolo": "body/right-nipple",
+      "tx": 201.15,
+      "ty": -266.8,
+      "a": 1,
+      "b": 0,
+      "c": 0,
+      "d": 1,
+      "pivoX": 15.85,
+      "pivoY": 18.9,
+      "centerX": 217,
+      "centerY": -247.9,
+      "pivoMundo": {
+        "x": 217,
+        "y": -247.9
+      }
+    },
+    {
+      "nome": "left-boob",
+      "simbolo": "body/left-boob",
+      "tx": 320.05,
+      "ty": -330.75,
+      "a": 1,
+      "b": 0,
+      "c": 0,
+      "d": 1,
+      "pivoX": 65.4,
+      "pivoY": 22.15,
+      "centerX": 382.7,
+      "centerY": -257.35,
+      "pivoMundo": {
+        "x": 385.45000000000005,
+        "y": -308.6
+      }
+    },
+    {
+      "nome": "right-boob",
+      "simbolo": "body/right-boob",
+      "tx": 192.9,
+      "ty": -321.45,
+      "a": 1,
+      "b": 0,
+      "c": 0,
+      "d": 1,
+      "pivoX": 91.9,
+      "pivoY": 18.35,
+      "centerX": 250.8,
+      "centerY": -255.6,
+      "pivoMundo": {
+        "x": 284.8,
+        "y": -303.09999999999997
+      }
+    },
+    {
+      "nome": "belly-button",
+      "simbolo": "belly-button",
+      "tx": 294.8,
+      "ty": -95.15,
+      "a": 1,
+      "b": 0,
+      "c": 0,
+      "d": 1,
+      "pivoX": 3.1,
+      "pivoY": 18.5,
+      "centerX": 297.9,
+      "centerY": -76.65,
+      "pivoMundo": {
+        "x": 297.90000000000003,
+        "y": -76.65
+      }
+    },
+    {
+      "nome": "torso",
+      "simbolo": "body/torso",
+      "tx": 236.1,
+      "ty": -396.2,
+      "a": 1,
+      "b": 0,
+      "c": 0,
+      "d": 1,
+      "pivoX": 108.3,
+      "pivoY": 158.05,
+      "centerX": 344.4,
+      "centerY": -238.15,
+      "pivoMundo": {
+        "x": 344.4,
+        "y": -238.14999999999998
+      }
+    },
+    {
+      "nome": "right-eye",
+      "simbolo": "eye/right-eye",
+      "tx": 243.9,
+      "ty": -514.4,
+      "a": 0.798324584960938,
+      "b": -0.168075561523438,
+      "c": 0.584487915039063,
+      "d": 0.940872192382813,
+      "pivoX": 18.35,
+      "pivoY": 4.4,
+      "centerX": 260.45,
+      "centerY": -515.7,
+      "pivoMundo": {
+        "x": 261.1210029602051,
+        "y": -513.3443489074707
+      }
+    },
+    {
+      "nome": "left-eye",
+      "simbolo": "eye/left-eye",
+      "tx": 350.35,
+      "ty": -510.35,
+      "a": 1,
+      "b": 0,
+      "c": 0,
+      "d": 1,
+      "pivoX": 0,
+      "pivoY": 0,
+      "centerX": 371.45,
+      "centerY": -495.25,
+      "pivoMundo": {
+        "x": 350.35,
+        "y": -510.35
+      }
+    },
+    {
+      "nome": "mouth",
+      "simbolo": "mouth",
+      "tx": 328.25,
+      "ty": -443.2,
+      "a": 1,
+      "b": 0,
+      "c": 0,
+      "d": 1,
+      "pivoX": 12.6,
+      "pivoY": 2.75,
+      "centerX": 340.85,
+      "centerY": -440.45,
+      "pivoMundo": {
+        "x": 340.85,
+        "y": -440.45
+      }
+    },
+    {
+      "nome": "nose",
+      "simbolo": "nose",
+      "tx": 328,
+      "ty": -462.95,
+      "a": 1,
+      "b": 0,
+      "c": 0,
+      "d": 1,
+      "pivoX": 1,
+      "pivoY": 3.35,
+      "centerX": 329,
+      "centerY": -459.6,
+      "pivoMundo": {
+        "x": 329,
+        "y": -459.59999999999997
+      }
+    },
+    {
+      "nome": "head",
+      "simbolo": "head",
+      "tx": 243.95,
+      "ty": -623.2,
+      "a": 1,
+      "b": 0,
+      "c": 0,
+      "d": 1,
+      "pivoX": 109.55,
+      "pivoY": 182.75,
+      "centerX": 328.1,
+      "centerY": -515,
+      "pivoMundo": {
+        "x": 353.5,
+        "y": -440.45000000000005
+      }
+    },
+    {
+      "nome": "ear",
+      "simbolo": "left-ear",
+      "tx": 282.75,
+      "ty": -503.15,
+      "a": -0.965927124023438,
+      "b": 0.258804321289063,
+      "c": 0.258804321289063,
+      "d": 0.965927124023438,
+      "pivoX": 16.4,
+      "pivoY": 28.75,
+      "centerX": 274.25,
+      "centerY": -470.8,
+      "pivoMundo": {
+        "x": 274.3494194030762,
+        "y": -471.1352043151855
+      }
+    },
+    {
+      "nome": "ear",
+      "simbolo": "left-ear",
+      "tx": 401.8,
+      "ty": -520.45,
+      "a": 1,
+      "b": 0,
+      "c": 0,
+      "d": 1,
+      "pivoX": 16.4,
+      "pivoY": 28.7,
+      "centerX": 418.2,
+      "centerY": -491.75,
+      "pivoMundo": {
+        "x": 418.2,
+        "y": -491.75000000000006
+      }
+    },
+    {
+      "nome": "neck",
+      "simbolo": "neck",
+      "tx": 312,
+      "ty": -457.1,
+      "a": 1,
+      "b": 0,
+      "c": 0,
+      "d": 1,
+      "pivoX": 41.25,
+      "pivoY": 85,
+      "centerX": 353.25,
+      "centerY": -416.4,
+      "pivoMundo": {
+        "x": 353.25,
+        "y": -372.1
+      }
+    },
+    {
+      "nome": "back-hair",
+      "simbolo": "back-hair",
+      "tx": 223.3,
+      "ty": -656.95,
+      "a": 1,
+      "b": 0,
+      "c": 0,
+      "d": 1,
+      "pivoX": 118.35,
+      "pivoY": 113.25,
+      "centerX": 341.65,
+      "centerY": -543.7,
+      "pivoMundo": {
+        "x": 341.65,
+        "y": -543.7
+      }
+    },
+    {
+      "nome": "back-hair-bangs",
+      "simbolo": "back-hair-bang-1",
+      "tx": 225.75,
+      "ty": -529.25,
+      "a": 0.997879028320313,
+      "b": 0.065093994140625,
+      "c": -0.065093994140625,
+      "d": 0.997879028320313,
+      "pivoX": 27.55,
+      "pivoY": 0,
+      "centerX": 233.95,
+      "centerY": -467.75,
+      "pivoMundo": {
+        "x": 253.24156723022463,
+        "y": -527.4566604614258
+      }
+    },
+    {
+      "nome": "back-hair-bangs",
+      "simbolo": "back-hair-bang-2",
+      "tx": 240.15,
+      "ty": -479.5,
+      "a": 1,
+      "b": 0,
+      "c": 0,
+      "d": 1,
+      "pivoX": 14.65,
+      "pivoY": 2.5,
+      "centerX": 261.8,
+      "centerY": -441,
+      "pivoMundo": {
+        "x": 254.8,
+        "y": -477
+      }
+    },
+    {
+      "nome": "back-hair-bangs",
+      "simbolo": "bakc-hair-bang-3",
+      "tx": 269.9,
+      "ty": -472.7,
+      "a": 1,
+      "b": 0,
+      "c": 0,
+      "d": 1,
+      "pivoX": 9.05,
+      "pivoY": 2.1,
+      "centerX": 284.2,
+      "centerY": -437.1,
+      "pivoMundo": {
+        "x": 278.95,
+        "y": -470.59999999999997
+      }
+    },
+    {
+      "nome": "back-hair-bangs",
+      "simbolo": "back-hair-bang-central",
+      "tx": 276,
+      "ty": -453.7,
+      "a": 1,
+      "b": 0,
+      "c": 0,
+      "d": 1,
+      "pivoX": 66.1,
+      "pivoY": 0,
+      "centerX": 342.1,
+      "centerY": -427.6,
+      "pivoMundo": {
+        "x": 342.1,
+        "y": -453.7
+      }
+    },
+    {
+      "nome": "back-hair-bangs",
+      "simbolo": "back-hair-bang-2",
+      "tx": 437.85,
+      "ty": -487.5,
+      "a": -1,
+      "b": 0,
+      "c": 0,
+      "d": 1,
+      "pivoX": 21.7,
+      "pivoY": 0,
+      "centerX": 416.2,
+      "centerY": -449,
+      "pivoMundo": {
+        "x": 416.15000000000003,
+        "y": -487.5
+      }
+    },
+    {
+      "nome": "back-hair-bangs",
+      "simbolo": "bakc-hair-bang-3",
+      "tx": 450.15,
+      "ty": -489.7,
+      "a": -1,
+      "b": 0,
+      "c": 0,
+      "d": 1,
+      "pivoX": 8.05,
+      "pivoY": 0.1,
+      "centerX": 435.85,
+      "centerY": -454.1,
+      "pivoMundo": {
+        "x": 442.09999999999997,
+        "y": -489.59999999999997
+      }
+    },
+    {
+      "nome": "back-hair-bangs",
+      "simbolo": "back-hair-bang-1",
+      "tx": 457.8,
+      "ty": -549,
+      "a": -0.992218017578125,
+      "b": 0.124404907226563,
+      "c": 0.124404907226563,
+      "d": 0.992218017578125,
+      "pivoX": 26.1,
+      "pivoY": -0.5,
+      "centerX": 453.55,
+      "centerY": -487.8,
+      "pivoMundo": {
+        "x": 431.84090728759764,
+        "y": -546.2491409301757
+      }
+    },
+    {
+      "nome": "bottom-torso",
+      "simbolo": "bottom-torso",
+      "tx": 179.85,
+      "ty": -172.65,
+      "a": 1,
+      "b": 0,
+      "c": 0,
+      "d": 1,
+      "pivoX": 132.7,
+      "pivoY": 114.35,
+      "centerX": 312.55,
+      "centerY": -58.3,
+      "pivoMundo": {
+        "x": 312.54999999999995,
+        "y": -58.30000000000001
+      }
+    },
+    {
+      "nome": "pelvis",
+      "simbolo": "body/pelvis",
+      "tx": 161.25,
+      "ty": -96.4,
+      "a": 1,
+      "b": 0,
+      "c": 0,
+      "d": 1,
+      "pivoX": 143.5,
+      "pivoY": 107.05,
+      "centerX": 304.75,
+      "centerY": 10.65,
+      "pivoMundo": {
+        "x": 304.75,
+        "y": 10.649999999999991
+      }
+    },
+    {
+      "nome": "right-upper-leg",
+      "simbolo": "right-upper-leg",
+      "tx": 143.45,
+      "ty": -38.6,
+      "a": 1,
+      "b": 0,
+      "c": 0,
+      "d": 1,
+      "pivoX": 90.15,
+      "pivoY": 120.05,
+      "centerX": 236.55,
+      "centerY": 198.2,
+      "pivoMundo": {
+        "x": 233.6,
+        "y": 81.44999999999999
+      }
+    },
+    {
+      "nome": "left-lower-leg",
+      "simbolo": "right-lower-leg",
+      "tx": 493.7,
+      "ty": 370.8,
+      "a": -0.982620239257813,
+      "b": 0.185546875,
+      "c": 0.185546875,
+      "d": 0.982620239257813,
+      "pivoX": 59,
+      "pivoY": 45.85,
+      "centerX": 486.2,
+      "centerY": 603.6,
+      "pivoMundo": {
+        "x": 444.232730102539,
+        "y": 426.80040359497076
+      }
+    },
+    {
+      "nome": "right-arm",
+      "simbolo": "lower-right-arm",
+      "tx": 126.85,
+      "ty": -168.65,
+      "a": 1,
+      "b": 0,
+      "c": 0,
+      "d": 1,
+      "pivoX": 97.1,
+      "pivoY": 17.55,
+      "centerX": 186.25,
+      "centerY": -43.1,
+      "pivoMundo": {
+        "x": 223.95,
+        "y": -151.1
+      }
+    },
+    {
+      "nome": "right-arm",
+      "simbolo": "upper-right-arm",
+      "tx": 204.35,
+      "ty": -522.3,
+      "a": 1,
+      "b": 0,
+      "c": 0,
+      "d": 1,
+      "pivoX": 53.9,
+      "pivoY": 150.15,
+      "centerX": 319.45,
+      "centerY": -318.7,
+      "pivoMundo": {
+        "x": 258.25,
+        "y": -372.15
+      }
+    },
+    {
+      "nome": "right-lower-leg",
+      "simbolo": "right-lower-leg",
+      "tx": 201.3,
+      "ty": 362.85,
+      "a": 1,
+      "b": 0,
+      "c": 0,
+      "d": 1,
+      "pivoX": 56,
+      "pivoY": 31.4,
+      "centerX": 250.6,
+      "centerY": 590.2,
+      "pivoMundo": {
+        "x": 257.3,
+        "y": 394.25
+      }
+    },
+    {
+      "nome": "left-foot",
+      "simbolo": "right-foot",
+      "tx": 550,
+      "ty": 787.2,
+      "a": -1,
+      "b": 0,
+      "c": 0,
+      "d": 1,
+      "pivoX": 40.7,
+      "pivoY": 13.4,
+      "centerX": 510.2,
+      "centerY": 873.45,
+      "pivoMundo": {
+        "x": 509.3,
+        "y": 800.6
+      }
+    },
+    {
+      "nome": "right-foot",
+      "simbolo": "right-foot",
+      "tx": 228.25,
+      "ty": 777.2,
+      "a": 1,
+      "b": 0,
+      "c": 0,
+      "d": 1,
+      "pivoX": 40.7,
+      "pivoY": 22.9,
+      "centerX": 267.85,
+      "centerY": 861.95,
+      "pivoMundo": {
+        "x": 268.95,
+        "y": 800.1
+      }
+    },
+    {
+      "nome": "left-upper-leg",
+      "simbolo": "left-upper-leg",
+      "tx": 307.45,
+      "ty": 7.45,
+      "a": 1,
+      "b": 0,
+      "c": 0,
+      "d": 1,
+      "pivoX": 64.1,
+      "pivoY": 55.35,
+      "centerX": 393.55,
+      "centerY": 229.05,
+      "pivoMundo": {
+        "x": 371.54999999999995,
+        "y": 62.800000000000004
+      }
+    },
+    {
+      "nome": "left-arm",
+      "simbolo": "left-lower-arm",
+      "tx": 432.3,
+      "ty": -166.65,
+      "a": 1,
+      "b": 0,
+      "c": 0,
+      "d": 1,
+      "pivoX": 27.15,
+      "pivoY": 34.95,
+      "centerX": 464.05,
+      "centerY": -30,
+      "pivoMundo": {
+        "x": 459.45,
+        "y": -131.7
+      }
+    },
+    {
+      "nome": "left-arm",
+      "simbolo": "left-upper-arm",
+      "tx": 404.6,
+      "ty": -378.45,
+      "a": 1,
+      "b": 0,
+      "c": 0,
+      "d": 1,
+      "pivoX": 48,
+      "pivoY": 0,
+      "centerX": 451.3,
+      "centerY": -254.3,
+      "pivoMundo": {
+        "x": 452.6,
+        "y": -378.45
+      }
+    },
+    {
+      "nome": "anime-girl-reference",
+      "simbolo": "anime-girl-reference",
+      "tx": -240,
+      "ty": -708.25,
+      "a": 1,
+      "b": 0,
+      "c": 0,
+      "d": 1,
+      "pivoX": 576,
+      "pivoY": 864,
+      "centerX": 336,
+      "centerY": 155.75,
+      "pivoMundo": {
+        "x": 336,
+        "y": 155.75
+      }
+    },
+    {
+      "nome": "anime-girl-reference",
+      "simbolo": "hairs/hair-mecha-1",
+      "tx": 126,
+      "ty": -631.75,
+      "a": 1,
+      "b": 0,
+      "c": 0,
+      "d": 1,
+      "pivoX": 95.95,
+      "pivoY": 356.8,
+      "centerX": 218.55,
+      "centerY": -274.95,
+      "pivoMundo": {
+        "x": 221.95,
+        "y": -274.95
+      }
+    }
+  ],
+  "compostos": {
+    "eye/left-eye": [
+      {
+        "nome": "eye/upper-eye-lid-start",
+        "camada": "sombrancelha",
+        "tx": -17.25,
+        "ty": -26.15,
+        "a": 2.51654052734375,
+        "b": 0,
+        "c": 0,
+        "d": 1,
+        "pivoX": 1.2,
+        "pivoY": 13.05,
+        "pivoLocal": {
+          "x": -14.2301513671875,
+          "y": -13.099999999999998
+        },
+        "escala": 1.758270263671875
+      },
+      {
+        "nome": "eye/upper-eye-lid-start",
+        "camada": "upper-eye-lid-start",
+        "tx": -4.65,
+        "ty": -9.25,
+        "a": 1,
+        "b": 0,
+        "c": 0,
+        "d": 1,
+        "pivoX": 12.75,
+        "pivoY": 6.3,
+        "pivoLocal": {
+          "x": 8.1,
+          "y": -2.95
+        },
+        "escala": 1
+      },
+      {
+        "nome": "eye/lft-eye-bottom-eye-lid",
+        "camada": "contorno-inferior",
+        "tx": 16.5,
+        "ty": 29.5,
+        "a": 1,
+        "b": 0,
+        "c": 0,
+        "d": 1,
+        "pivoX": 7.5,
+        "pivoY": 0.35,
+        "pivoLocal": {
+          "x": 24,
+          "y": 29.85
+        },
+        "escala": 1
+      },
+      {
+        "nome": "eye/lft-eye-upper-eye-lid",
+        "camada": "uper-contorno",
+        "tx": -1.25,
+        "ty": -10.6,
+        "a": 1,
+        "b": 0,
+        "c": 0,
+        "d": 1,
+        "pivoX": 27.05,
+        "pivoY": 15.25,
+        "pivoLocal": {
+          "x": 25.8,
+          "y": 4.65
+        },
+        "escala": 1
+      },
+      {
+        "nome": "eye/pupil-mask",
+        "camada": "pupil-mask",
+        "tx": 0,
+        "ty": 0,
+        "a": 1,
+        "b": 0,
+        "c": 0,
+        "d": 1,
+        "pivoX": 21.1,
+        "pivoY": 15.1,
+        "pivoLocal": {
+          "x": 21.1,
+          "y": 15.1
+        },
+        "escala": 1
+      },
+      {
+        "nome": "eye/lft-eye-iris-reflex",
+        "camada": "white reflex",
+        "tx": 6.5,
+        "ty": 16.3,
+        "a": 1,
+        "b": 0,
+        "c": 0,
+        "d": 1,
+        "pivoX": 5.85,
+        "pivoY": 4.35,
+        "pivoLocal": {
+          "x": 12.35,
+          "y": 20.65
+        },
+        "escala": 1
+      },
+      {
+        "nome": "eye/lft-eye-pupil",
+        "camada": "pupil",
+        "tx": 19.65,
+        "ty": 10.2,
+        "a": 1,
+        "b": 0,
+        "c": 0,
+        "d": 1,
+        "pivoX": 2.7,
+        "pivoY": 4.65,
+        "pivoLocal": {
+          "x": 22.349999999999998,
+          "y": 14.85
+        },
+        "escala": 1
+      },
+      {
+        "nome": "eye/lft-eye-iris",
+        "camada": "iris",
+        "tx": 8.9,
+        "ty": -6,
+        "a": 1,
+        "b": 0,
+        "c": 0,
+        "d": 1,
+        "pivoX": 13.15,
+        "pivoY": 19.95,
+        "pivoLocal": {
+          "x": 22.05,
+          "y": 13.95
+        },
+        "escala": 1
+      },
+      {
+        "nome": "eye/lft-eye-white-part",
+        "camada": "white-part",
+        "tx": 0,
+        "ty": 0,
+        "a": 1,
+        "b": 0,
+        "c": 0,
+        "d": 1,
+        "pivoX": 21.1,
+        "pivoY": 15.1,
+        "pivoLocal": {
+          "x": 21.1,
+          "y": 15.1
+        },
+        "escala": 1
+      }
+    ],
+    "eye/right-eye": [
+      {
+        "nome": "eye/upper-eye-lid-start",
+        "camada": "sombrancelha",
+        "tx": 70.15,
+        "ty": 0,
+        "a": -2.51654052734375,
+        "b": 0,
+        "c": 0,
+        "d": 1,
+        "pivoX": 1.2,
+        "pivoY": 13.05,
+        "pivoLocal": {
+          "x": 67.13015136718751,
+          "y": 13.05
+        },
+        "escala": 1.758270263671875
+      },
+      {
+        "nome": "eye/upper-eye-lid-start",
+        "camada": "upper-eye-lid-start",
+        "tx": 57.55,
+        "ty": 16.9,
+        "a": -1,
+        "b": 0,
+        "c": 0,
+        "d": 1,
+        "pivoX": 12.75,
+        "pivoY": 6.3,
+        "pivoLocal": {
+          "x": 44.8,
+          "y": 23.2
+        },
+        "escala": 1
+      },
+      {
+        "nome": "eye/lft-eye-bottom-eye-lid",
+        "camada": "contorno-inferior",
+        "tx": 36.4,
+        "ty": 55.65,
+        "a": -1,
+        "b": 0,
+        "c": 0,
+        "d": 1,
+        "pivoX": 7.5,
+        "pivoY": 0.35,
+        "pivoLocal": {
+          "x": 28.9,
+          "y": 56
+        },
+        "escala": 1
+      },
+      {
+        "nome": "eye/lft-eye-upper-eye-lid",
+        "camada": "uper-contorno",
+        "tx": 54.15,
+        "ty": 15.55,
+        "a": -1,
+        "b": 0,
+        "c": 0,
+        "d": 1,
+        "pivoX": 27.05,
+        "pivoY": 15.25,
+        "pivoLocal": {
+          "x": 27.099999999999998,
+          "y": 30.8
+        },
+        "escala": 1
+      },
+      {
+        "nome": "eye/pupil-mask",
+        "camada": "pupil-mask",
+        "tx": 51,
+        "ty": 25.85,
+        "a": -1,
+        "b": 0,
+        "c": 0,
+        "d": 1,
+        "pivoX": 21.1,
+        "pivoY": 15.1,
+        "pivoLocal": {
+          "x": 29.9,
+          "y": 40.95
+        },
+        "escala": 1
+      },
+      {
+        "nome": "eye/lft-eye-iris-reflex",
+        "camada": "white reflex",
+        "tx": 18.6,
+        "ty": 38.45,
+        "a": -0.733306884765625,
+        "b": 0.672561645507813,
+        "c": 1.30804443359375,
+        "d": 0.569061279296875,
+        "pivoX": 5.9,
+        "pivoY": 4.35,
+        "pivoLocal": {
+          "x": 19.963482666015626,
+          "y": 44.893530273437506
+        },
+        "escala": 0.65118408203125
+      },
+      {
+        "nome": "eye/lft-eye-pupil",
+        "camada": "pupil",
+        "tx": 39.2,
+        "ty": 35.7,
+        "a": -1.18431091308594,
+        "b": -0.0069580078125,
+        "c": -0.50811767578125,
+        "d": 0.979843139648438,
+        "pivoX": 3,
+        "pivoY": 4.65,
+        "pivoLocal": {
+          "x": 33.28432006835937,
+          "y": 40.23539657592774
+        },
+        "escala": 1.082077026367189
+      },
+      {
+        "nome": "eye/lft-eye-iris",
+        "camada": "iris",
+        "tx": 55.2,
+        "ty": 16.15,
+        "a": -0.99359130859375,
+        "b": 0.113021850585938,
+        "c": -0.3974609375,
+        "d": 1.05166625976563,
+        "pivoX": 0,
+        "pivoY": 0,
+        "pivoLocal": {
+          "x": 55.2,
+          "y": 16.15
+        },
+        "escala": 1.0226287841796902
+      },
+      {
+        "nome": "eye/lft-eye-white-part",
+        "camada": "white-part",
+        "tx": 52.9,
+        "ty": 26.15,
+        "a": -1,
+        "b": 0,
+        "c": 0,
+        "d": 1,
+        "pivoX": 21.1,
+        "pivoY": 15.1,
+        "pivoLocal": {
+          "x": 31.799999999999997,
+          "y": 41.25
+        },
+        "escala": 1
+      }
+    ]
+  }
+}

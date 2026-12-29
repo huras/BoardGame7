@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="38%" r="65%">
+      <stop offset="0%" stop-color="#1a2f4f" />
+      <stop offset="100%" stop-color="#0a1628" />
+    </radialGradient>
+    <linearGradient id="pawn" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#fff7d9" />
+      <stop offset="100%" stop-color="#e4c67a" />
+    </linearGradient>
+    <linearGradient id="tile" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2ec28f" />
+      <stop offset="100%" stop-color="#1b8a67" />
+    </linearGradient>
+  </defs>
+
+  <circle cx="32" cy="32" r="31" fill="url(#bg)" stroke="#d9b96a" stroke-width="2" />
+  <rect x="20" y="34" width="24" height="17" rx="3" fill="url(#tile)" stroke="#c9f4e3" stroke-opacity="0.35" />
+  <path
+    d="M32 17.5c-2.7 0-4.9 2.2-4.9 4.9 0 1.7.9 3.2 2.2 4.1-3.8.9-6.3 3.6-6.3 7.2 0 1.5.5 3 1.4 4.2h15.2c.9-1.2 1.4-2.7 1.4-4.2 0-3.6-2.5-6.3-6.3-7.2 1.4-.9 2.2-2.4 2.2-4.1 0-2.7-2.2-4.9-4.9-4.9z"
+    fill="url(#pawn)"
+    stroke="#f9e9b4"
+    stroke-width="0.8"
+  />
+  <ellipse cx="32" cy="47.5" rx="8.8" ry="2.8" fill="#08111e" fill-opacity="0.38" />
+</svg>

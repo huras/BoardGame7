@@ -1,0 +1,267 @@
+.pagina-olhos-anime {
+  overflow: hidden;
+  height: 100dvh;
+  background:
+    radial-gradient(
+      70% 55% at 50% 38%,
+      color-mix(in srgb, #3a2848 55%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      110% 80% at 50% 100%,
+      color-mix(in srgb, #120818 80%, transparent),
+      transparent 55%
+    ),
+    linear-gradient(165deg, #14101c 0%, #0b0a12 48%, #06050a 100%);
+}
+
+.olhos-anime {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  width: 100%;
+  height: 100dvh;
+  max-height: 100dvh;
+  box-sizing: border-box;
+  overflow: hidden;
+  padding:
+    calc(0.65rem + var(--safe-top))
+    calc(1rem + var(--safe-right))
+    calc(0.65rem + var(--safe-bottom))
+    calc(1rem + var(--safe-left));
+}
+
+.olhos-anime__cabecalho {
+  flex: 0 0 auto;
+  text-align: center;
+}
+
+.olhos-anime__titulo {
+  margin: 0;
+  font-family: var(--fonte-display);
+  font-size: clamp(1.15rem, 2.4vw, 1.55rem);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #f0e6ff;
+  text-shadow: 0 0 1.4rem color-mix(in srgb, #c9a0ff 35%, transparent);
+}
+
+.olhos-anime__sub {
+  margin: 0.25rem 0 0;
+  font-family: var(--fonte-corpo);
+  font-size: 0.82rem;
+  color: color-mix(in srgb, #d4c4e8 72%, transparent);
+}
+
+.olhos-anime__layout {
+  flex: 1 1 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(15rem, 17.5rem);
+  gap: 0.85rem;
+  min-height: 0;
+}
+
+.olhos-anime__cena {
+  position: relative;
+  min-height: 0;
+  border-radius: calc(var(--raio) + 0.15rem);
+  border: 1px solid color-mix(in srgb, #c9a0ff 22%, transparent);
+  background:
+    radial-gradient(
+      55% 48% at 50% 46%,
+      #f7f5f9 0%,
+      #ebe6f0 55%,
+      #ddd5e4 100%
+    );
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, #fff 40%, transparent),
+    0 1rem 2.5rem color-mix(in srgb, #000 35%, transparent);
+  overflow: hidden;
+}
+
+.olhos-anime__cena canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.olhos-anime__vinheta {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(
+      70% 65% at 50% 48%,
+      transparent 50%,
+      color-mix(in srgb, #c8b8d8 28%, transparent) 100%
+    );
+}
+
+.olhos-anime__painel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  min-height: 0;
+  overflow: auto;
+  padding: 0.15rem 0.1rem 0.15rem 0;
+  scrollbar-gutter: stable;
+}
+
+.olhos-anime__grupo {
+  margin: 0;
+  padding: 0.7rem 0.75rem 0.8rem;
+  border: 1px solid color-mix(in srgb, #c9a0ff 20%, transparent);
+  border-radius: var(--raio);
+  background: color-mix(in srgb, #120e18 78%, transparent);
+  backdrop-filter: blur(8px);
+}
+
+.olhos-anime__grupo legend {
+  padding: 0 0.35rem;
+  font-family: var(--fonte-display);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #e2d2f5;
+}
+
+.olhos-anime__campo {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-rows: auto auto;
+  gap: 0.2rem 0.5rem;
+  margin-top: 0.55rem;
+  font-family: var(--fonte-corpo);
+  font-size: 0.78rem;
+  color: #cbbddd;
+}
+
+.olhos-anime__campo span {
+  grid-column: 1 / -1;
+}
+
+.olhos-anime__campo input[type="range"],
+.olhos-anime__campo select {
+  grid-column: 1 / 2;
+  width: 100%;
+}
+
+.olhos-anime__campo output {
+  grid-column: 2 / 3;
+  align-self: center;
+  font-variant-numeric: tabular-nums;
+  color: #f0e6ff;
+  min-width: 2.6rem;
+  text-align: right;
+}
+
+.olhos-anime__campo select {
+  appearance: none;
+  border: 1px solid color-mix(in srgb, #c9a0ff 28%, transparent);
+  border-radius: var(--raio-sm);
+  background: color-mix(in srgb, #1a1422 90%, transparent);
+  color: #f0e6ff;
+  padding: 0.35rem 0.55rem;
+  font: inherit;
+}
+
+.olhos-anime__campo input[type="range"] {
+  accent-color: #b888f0;
+  height: 1.1rem;
+}
+
+.olhos-anime__check {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 0.5rem;
+  font-family: var(--fonte-corpo);
+  font-size: 0.8rem;
+  color: #d4c4e8;
+  cursor: pointer;
+  user-select: none;
+}
+
+.olhos-anime__check input {
+  accent-color: #b888f0;
+  width: 1rem;
+  height: 1rem;
+}
+
+.olhos-anime__acoes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.45rem;
+  margin-top: 0.7rem;
+}
+
+.olhos-anime__botao {
+  border: 1px solid color-mix(in srgb, #c9a0ff 35%, transparent);
+  border-radius: var(--raio-sm);
+  background:
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, #3a2a4e 70%, transparent),
+      color-mix(in srgb, #1a1224 85%, transparent)
+    );
+  color: #f3eaff;
+  font-family: var(--fonte-corpo);
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.45rem 0.35rem;
+  cursor: pointer;
+  transition:
+    border-color var(--duracao-rapida) var(--easing),
+    transform var(--duracao-rapida) var(--easing),
+    background var(--duracao-rapida) var(--easing);
+}
+
+.olhos-anime__botao:hover {
+  border-color: color-mix(in srgb, #e0c4ff 55%, transparent);
+  background:
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, #4a3560 75%, transparent),
+      color-mix(in srgb, #22182e 90%, transparent)
+    );
+}
+
+.olhos-anime__botao:active {
+  transform: translateY(1px);
+}
+
+.olhos-anime__botao:focus-visible {
+  outline: none;
+  box-shadow: var(--foco-anel);
+}
+
+.olhos-anime__dica {
+  margin: 0.15rem 0 0;
+  font-family: var(--fonte-corpo);
+  font-size: 0.72rem;
+  color: color-mix(in srgb, #b8a8c8 70%, transparent);
+  text-align: center;
+}
+
+@media (max-width: 820px) {
+  .olhos-anime__layout {
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+
+  .olhos-anime__painel {
+    max-height: 38dvh;
+  }
+
+  .olhos-anime__cena {
+    min-height: 42dvh;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .olhos-anime__botao {
+    transition: none;
+  }
+}

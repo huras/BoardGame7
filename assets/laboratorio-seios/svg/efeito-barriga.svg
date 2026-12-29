@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-11 -6 147.9 188" width="147.9" height="188" shape-rendering="geometricPrecision" data-simbolo="efeito-barriga">
+<defs>
+<radialGradient id="g1" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="819.2" gradientTransform="matrix(0.0871429443359375 0 0 0.112564086914063 62.95 88)"><stop offset="0.0274509803921569" stop-color="#FCCFB3"/><stop offset="0.235294117647059" stop-color="#FCD7C0"/><stop offset="0.388235294117647" stop-color="#FCCFB2"/><stop offset="0.745098039215686" stop-color="#FCD8C2"/><stop offset="0.925490196078431" stop-color="#FCCFB2"/></radialGradient>
+</defs>
+<path fill="url(#g1)" fill-opacity="1" fill-rule="nonzero" stroke="none" d="M 134.9 88 Q 134.9 49.9 113.75 22.95 Q 92.8 -4 62.95 -4 Q 33.2 -4 12.05 22.95 Q -9 49.9 -9 88 Q -9 126.05 12.05 153 Q 33.2 180 62.95 180 Q 92.8 180 113.75 153 Q 134.9 126.05 134.9 88 Z"/>
+</svg>

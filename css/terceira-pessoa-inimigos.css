@@ -1,0 +1,26 @@
+/* Sobreposição de depuração das inimigas (F1): etiquetas presas a cada uma. */
+
+.terceira-pessoa__inimigas-depuracao {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.terceira-pessoa__inimigas-depuracao[hidden],
+.terceira-pessoa__inimiga-etiqueta[hidden] {
+  display: none;
+}
+
+.terceira-pessoa__inimiga-etiqueta {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 0.15rem 0.4rem;
+  border-radius: 0.25rem;
+  background: rgb(8 10 16 / 72%);
+  color: #e8f1ff;
+  font: 600 0.68rem/1.2 ui-monospace, "Cascadia Mono", Consolas, monospace;
+  white-space: nowrap;
+  will-change: transform;
+}

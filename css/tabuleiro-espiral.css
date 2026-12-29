@@ -1,0 +1,44 @@
+/* Controles +/− da espiral */
+
+.espiral__tamanho {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.35rem 0.55rem;
+  border: 1px solid color-mix(in srgb, #c9a45c 35%, transparent);
+  border-radius: 0.4rem;
+  background: color-mix(in srgb, #1a1410 75%, transparent);
+}
+
+.espiral__botao-passo {
+  width: 2.35rem;
+  height: 2.35rem;
+  padding: 0;
+  font-family: var(--fonte-display);
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1;
+  color: #f2e6c8;
+  border: 1px solid color-mix(in srgb, #c9a45c 50%, #3a2a14);
+  border-radius: 0.35rem;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, #6a5438 70%, #2a2010),
+    color-mix(in srgb, #3a2c1a 85%, #0a0806)
+  );
+}
+
+.espiral__botao-passo:disabled {
+  opacity: 0.45;
+}
+
+.espiral__contador {
+  min-width: 4.5rem;
+  margin: 0;
+  text-align: center;
+  font-family: var(--fonte-display);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #f0e0b0;
+  font-variant-numeric: tabular-nums;
+}

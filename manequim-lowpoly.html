@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#1a140e" />
+    <meta
+      name="description"
+      content="Manequim articulado low-poly procedural em Three.js — órbita, zoom e quatro vistas"
+    />
+    <title>Manequim · Low Poly</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/tokens.css" />
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/manequim-lowpoly.css" />
+  </head>
+  <body class="pagina-manequim-lowpoly">
+    <main class="manequim-lp">
+      <header class="manequim-lp__cabecalho">
+        <h1 class="manequim-lp__titulo">Manequim · Low Poly</h1>
+        <nav class="manequim-lp__vistas" aria-label="Vistas do modelo">
+          <button type="button" class="manequim-lp__botao" data-vista="frente" aria-pressed="true">Frente</button>
+          <button type="button" class="manequim-lp__botao" data-vista="tres-quartos" aria-pressed="false">3/4</button>
+          <button type="button" class="manequim-lp__botao" data-vista="perfil" aria-pressed="false">Perfil</button>
+          <button type="button" class="manequim-lp__botao" data-vista="costas" aria-pressed="false">Costas</button>
+          <button type="button" class="manequim-lp__botao" data-vista="rosto" aria-pressed="false">Rosto</button>
+          <button type="button" class="manequim-lp__botao" data-vista="quatro" aria-pressed="false">Quatro vistas</button>
+        </nav>
+        <div class="manequim-lp__controles">
+          <label class="manequim-lp__campo">
+            <span>Corpo</span>
+            <select class="manequim-lp__seletor" data-corpo-lista>
+              <option value="mulher">Mulher</option>
+              <option value="homem">Homem</option>
+              <option value="princesa">Princesa</option>
+            </select>
+          </label>
+          <label class="manequim-lp__campo">
+            <span>Cabelo</span>
+            <select class="manequim-lp__seletor" data-cabelo-lista></select>
+          </label>
+          <label class="manequim-lp__opcao">
+            <input type="checkbox" checked data-pele-suave />
+            Pele lisa
+          </label>
+          <label class="manequim-lp__campo">
+            <span>Animação</span>
+            <select class="manequim-lp__seletor" data-animacao-lista>
+              <option value="">Pose A (parada)</option>
+            </select>
+          </label>
+          <label class="manequim-lp__botao manequim-lp__botao--arquivo">
+            Carregar FBX
+            <input type="file" accept=".fbx" multiple class="manequim-lp__arquivo" data-animacao-arquivo />
+          </label>
+          <label class="manequim-lp__opcao">
+            <input type="checkbox" checked data-animacao-no-lugar />
+            No lugar
+          </label>
+          <label class="manequim-lp__campo">
+            <span>Seios</span>
+            <select class="manequim-lp__seletor" data-seios-lista>
+              <option value="">Sem física</option>
+            </select>
+          </label>
+          <label class="manequim-lp__campo">
+            <span>Glúteos</span>
+            <select class="manequim-lp__seletor" data-gluteos-lista>
+              <option value="">Sem física</option>
+            </select>
+          </label>
+          <button type="button" class="manequim-lp__botao" data-chacoalhar>Chacoalhar</button>
+        </div>
+        <form class="manequim-lp__controles manequim-lp__controles--rosto" data-rosto-form>
+          <label class="manequim-lp__campo manequim-lp__campo--fala">
+            <span>Fala</span>
+            <input
+              type="text"
+              class="manequim-lp__texto"
+              data-rosto-texto
+              value="Oi! Você veio mesmo? Que bom te ver."
+              maxlength="240"
+              autocomplete="off"
+            />
+          </label>
+          <button type="submit" class="manequim-lp__botao" data-rosto-falar>Falar</button>
+          <label class="manequim-lp__campo">
+            <span>Emoção</span>
+            <select class="manequim-lp__seletor" data-rosto-emocao></select>
+          </label>
+          <label class="manequim-lp__campo">
+            <span>Velocidade</span>
+            <input type="range" class="manequim-lp__faixa" min="0.6" max="1.6" step="0.05" value="1" data-rosto-velocidade />
+          </label>
+          <label class="manequim-lp__opcao">
+            <input type="checkbox" checked data-rosto-cursor />
+            Seguir cursor
+          </label>
+          <label class="manequim-lp__opcao">
+            <input type="checkbox" checked data-rosto-cabeca />
+            Cabeça acompanha
+          </label>
+        </form>
+      </header>
+
+      <section class="manequim-lp__cena" aria-label="Manequim 3D">
+        <canvas data-canvas-manequim aria-label="Manequim articulado low-poly"></canvas>
+        <p class="manequim-lp__status" data-status role="status">Carregando…</p>
+      </section>
+    </main>
+
+    <noscript>
+      <p class="manequim-lp__sem-script">Ative o JavaScript para ver o manequim.</p>
+    </noscript>
+    <script type="module" src="js/manequim-lowpoly/main.js"></script>
+  </body>
+</html>

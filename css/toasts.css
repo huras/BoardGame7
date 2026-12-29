@@ -1,0 +1,106 @@
+.toasts {
+  position: fixed;
+  top: calc(4.5rem + var(--safe-top, 0px));
+  right: calc(0.75rem + var(--safe-right, 0px));
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  width: min(20rem, calc(100vw - 1.5rem));
+  max-height: min(70vh, 28rem);
+  overflow-y: auto;
+  overflow-x: hidden;
+  pointer-events: none;
+  scrollbar-width: thin;
+}
+
+.toast {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.35rem 0.5rem;
+  align-items: start;
+  padding: 0.65rem 0.7rem;
+  border-radius: 0.55rem;
+  background: var(--superficie-forte);
+  border: 1px solid var(--borda);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--cor-sombra) 55%, transparent);
+  color: var(--cor-texto);
+  opacity: 0;
+  transform: translateX(0.75rem);
+  transition:
+    opacity var(--duracao-media) var(--easing),
+    transform var(--duracao-media) var(--easing);
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.toast.esta-visivel {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.toast--sucesso {
+  border-color: color-mix(in srgb, var(--cor-sucesso) 45%, var(--borda));
+}
+
+.toast--perigo {
+  border-color: color-mix(in srgb, var(--cor-perigo) 45%, var(--borda));
+}
+
+.toast__corpo {
+  min-width: 0;
+}
+
+.toast__titulo {
+  margin: 0 0 0.2rem;
+  font-family: var(--fonte-display);
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  color: var(--cor-destaque-forte);
+}
+
+.toast--sucesso .toast__titulo {
+  color: var(--cor-sucesso);
+}
+
+.toast--perigo .toast__titulo {
+  color: var(--cor-perigo);
+}
+
+.toast__texto {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.35;
+  color: var(--cor-texto-suave);
+}
+
+.toast__fechar {
+  flex-shrink: 0;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin: -0.15rem -0.1rem 0 0;
+  padding: 0;
+  border: none;
+  border-radius: 0.35rem;
+  background: transparent;
+  color: var(--cor-texto-suave);
+  font-size: 1.15rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.toast__fechar:hover,
+.toast__fechar:focus-visible {
+  color: var(--cor-texto);
+  background: color-mix(in srgb, var(--cor-lua) 12%, transparent);
+  outline: none;
+}
+
+@media (max-width: 767px) {
+  .toasts {
+    top: calc(3.75rem + var(--safe-top, 0px));
+    width: min(18rem, calc(100vw - 1.25rem));
+  }
+}

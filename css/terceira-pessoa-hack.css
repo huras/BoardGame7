@@ -1,0 +1,457 @@
+/* Tela de invasão de painel (js/terceira-pessoa/hack/minigame-hack.js) */
+
+.hack {
+  --hack-ciano: #5ff6ff;
+  --hack-lima: #b6ff3b;
+  --hack-vermelho: #ff3b5c;
+  --hack-fundo: rgb(4 10 16 / 92%);
+  --hack-linha: rgb(95 246 255 / 22%);
+
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  display: grid;
+  place-items: center;
+  font-family: ui-monospace, "Cascadia Mono", "Consolas", monospace;
+  color: var(--hack-ciano);
+  background:
+    radial-gradient(ellipse at center, rgb(0 40 60 / 35%), rgb(0 0 0 / 72%) 70%),
+    repeating-linear-gradient(0deg, rgb(95 246 255 / 4%) 0 1px, transparent 1px 3px);
+  animation: hack-escurecer 0.3s ease-out both;
+}
+
+.hack[hidden] {
+  display: none;
+}
+
+.hack__janela {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  width: min(92vw, 34rem);
+  padding: 1rem 1.1rem 0.9rem;
+  border: 1px solid var(--hack-linha);
+  border-radius: 0.9rem;
+  background:
+    linear-gradient(180deg, rgb(95 246 255 / 7%), transparent 30%),
+    var(--hack-fundo);
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 60%),
+    0 0 2.5rem rgb(95 246 255 / 14%),
+    inset 0 0 2rem rgb(95 246 255 / 6%);
+  clip-path: polygon(0 1.1rem, 1.1rem 0, 100% 0, 100% calc(100% - 1.1rem), calc(100% - 1.1rem) 100%, 0 100%);
+  transform-origin: center;
+}
+
+.hack[data-estado="abrindo"] .hack__janela {
+  animation: hack-abrir 0.35s cubic-bezier(0.2, 0.9, 0.25, 1.15) both;
+}
+
+.hack__topo {
+  display: flex;
+  align-items: baseline;
+  gap: 0.8rem;
+  font-size: 0.78rem;
+  letter-spacing: 0.14em;
+}
+
+.hack__titulo {
+  flex: 1;
+  font-weight: 700;
+  text-shadow: 0 0 0.6rem rgb(95 246 255 / 55%);
+}
+
+.hack__nivel {
+  color: var(--hack-lima);
+  opacity: 0.85;
+}
+
+.hack__tempo {
+  min-width: 3.4rem;
+  font-size: 1.15rem;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.hack__resolver {
+  align-self: center;
+  padding: 0.25rem 0.6rem;
+  border: 1px solid rgb(182 255 59 / 55%);
+  border-radius: 0.3rem;
+  font: inherit;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--hack-lima);
+  background: rgb(182 255 59 / 8%);
+  cursor: pointer;
+  transition: background 0.15s, box-shadow 0.15s, opacity 0.15s;
+}
+
+.hack__resolver:hover,
+.hack__resolver:focus-visible {
+  background: rgb(182 255 59 / 18%);
+  box-shadow: 0 0 0.8rem rgb(182 255 59 / 35%);
+  outline: none;
+}
+
+.hack:not([data-estado="jogando"]) .hack__resolver {
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+.hack[data-estado="resolvendo"] .hack__peca {
+  cursor: default;
+}
+
+.hack[data-estado="resolvendo"] .hack__peca:not(.hack__peca--rota) {
+  opacity: 0.4;
+  transition: opacity 0.3s;
+}
+
+.hack__peca--rota .hack__casa {
+  fill: rgb(182 255 59 / 10%);
+  stroke: rgb(182 255 59 / 60%);
+}
+
+.hack[data-estado="resolvendo"] .hack__cursor {
+  stroke: var(--hack-ciano);
+  filter: drop-shadow(0 0 5px var(--hack-ciano));
+}
+
+.hack--urgente .hack__tempo {
+  color: var(--hack-vermelho);
+  animation: hack-piscar 0.5s steps(2) infinite;
+}
+
+.hack__barra {
+  --resta: 1;
+
+  height: 0.3rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgb(95 246 255 / 10%);
+}
+
+.hack__barra-resta {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--hack-ciano), var(--hack-lima));
+  box-shadow: 0 0 0.6rem var(--hack-ciano);
+  transform: scaleX(var(--resta));
+  transform-origin: left;
+}
+
+.hack--urgente .hack__barra-resta {
+  background: var(--hack-vermelho);
+  box-shadow: 0 0 0.6rem var(--hack-vermelho);
+}
+
+.hack__grade {
+  width: 100%;
+  height: auto;
+  max-height: 62vh;
+  overflow: visible;
+  user-select: none;
+}
+
+.hack__fundo {
+  fill: rgb(0 0 0 / 35%);
+  stroke: var(--hack-linha);
+  stroke-width: 2;
+}
+
+.hack__peca {
+  --giro: 0;
+
+  cursor: pointer;
+}
+
+.hack__casa {
+  fill: rgb(95 246 255 / 4%);
+  stroke: rgb(95 246 255 / 12%);
+  stroke-width: 2;
+  transition: fill 0.15s;
+}
+
+.hack__peca:hover .hack__casa {
+  fill: rgb(95 246 255 / 10%);
+}
+
+.hack__giro {
+  transform: rotate(calc(var(--giro) * 90deg));
+  transform-box: view-box;
+  transform-origin: 50px 50px;
+  transition: transform 0.16s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+
+.hack__trilha {
+  stroke: rgb(95 246 255 / 26%);
+  stroke-width: 18;
+  stroke-linecap: round;
+}
+
+.hack__sinal {
+  stroke: var(--hack-ciano);
+  stroke-width: 7;
+  stroke-linecap: round;
+  opacity: 0;
+  filter: drop-shadow(0 0 6px var(--hack-ciano));
+  transition: opacity 0.18s;
+}
+
+.hack__no {
+  fill: #0b1822;
+  stroke: rgb(95 246 255 / 45%);
+  stroke-width: 4;
+  transition: fill 0.18s, stroke 0.18s;
+}
+
+.hack__peca--acesa .hack__sinal {
+  opacity: 1;
+}
+
+.hack__peca--acesa .hack__no {
+  fill: var(--hack-ciano);
+  stroke: #e9feff;
+}
+
+.hack__peca--firewall {
+  cursor: not-allowed;
+}
+
+.hack__peca--firewall .hack__casa {
+  fill: rgb(255 59 92 / 10%);
+  stroke: rgb(255 59 92 / 55%);
+  stroke-dasharray: 10 6;
+}
+
+.hack__peca--firewall .hack__trilha {
+  stroke: rgb(255 59 92 / 30%);
+}
+
+.hack__cadeado {
+  fill: var(--hack-vermelho);
+  opacity: 0.85;
+}
+
+.hack__cadeado-arco {
+  fill: none;
+  stroke: var(--hack-vermelho);
+  stroke-width: 4;
+  opacity: 0.85;
+}
+
+.hack__peca--negada .hack__casa {
+  animation: hack-negar 0.4s ease-out;
+}
+
+.hack__cursor {
+  fill: none;
+  stroke: var(--hack-lima);
+  stroke-width: 4;
+  pointer-events: none;
+  filter: drop-shadow(0 0 5px var(--hack-lima));
+  transition: transform 0.08s ease-out;
+  animation: hack-pulsar 1.1s ease-in-out infinite;
+}
+
+.hack__cabo {
+  stroke: rgb(95 246 255 / 26%);
+  stroke-width: 10;
+}
+
+.hack__terminal-no {
+  fill: #0b1822;
+  stroke: rgb(95 246 255 / 55%);
+  stroke-width: 4;
+}
+
+.hack__terminal--saida .hack__terminal-no {
+  stroke: rgb(182 255 59 / 55%);
+}
+
+.hack__terminal--acesa .hack__cabo {
+  stroke: var(--hack-ciano);
+  filter: drop-shadow(0 0 6px var(--hack-ciano));
+}
+
+.hack__terminal--acesa .hack__terminal-no {
+  fill: var(--hack-ciano);
+}
+
+.hack__terminal--saida.hack__terminal--acesa .hack__terminal-no {
+  fill: var(--hack-lima);
+  stroke: #f4ffe0;
+  filter: drop-shadow(0 0 8px var(--hack-lima));
+}
+
+.hack__rodape {
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  color: rgb(95 246 255 / 60%);
+  text-align: center;
+}
+
+.hack__aviso {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  padding: 0.55rem 1.1rem;
+  border: 1px solid currentcolor;
+  border-radius: 0.4rem;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  white-space: nowrap;
+  background: rgb(2 8 12 / 92%);
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, -50%) scale(0.9);
+}
+
+.hack__aviso[data-tipo="ok"] {
+  color: var(--hack-lima);
+  box-shadow: 0 0 1.6rem rgb(182 255 59 / 35%);
+}
+
+.hack__aviso[data-tipo="erro"] {
+  color: var(--hack-vermelho);
+  box-shadow: 0 0 1.6rem rgb(255 59 92 / 35%);
+}
+
+.hack__aviso--visivel {
+  animation: hack-aviso 1.1s ease-out both;
+}
+
+.hack[data-estado="sucesso"] .hack__aviso--visivel,
+.hack[data-estado="falha"] .hack__aviso--visivel {
+  animation: hack-aviso-fixo 0.3s ease-out both;
+}
+
+.hack[data-estado="sucesso"] .hack__janela {
+  border-color: var(--hack-lima);
+  box-shadow: 0 0 3rem rgb(182 255 59 / 30%);
+}
+
+.hack[data-estado="falha"] .hack__janela {
+  border-color: var(--hack-vermelho);
+  box-shadow: 0 0 3rem rgb(255 59 92 / 30%);
+  animation: hack-tremer 0.35s linear;
+}
+
+.hack[data-estado="falha"] .hack__grade {
+  filter: grayscale(0.7) brightness(0.6);
+}
+
+.hack__janela--tremer {
+  animation: hack-tremer 0.3s linear;
+}
+
+@keyframes hack-escurecer {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes hack-abrir {
+  from {
+    opacity: 0;
+    transform: scaleY(0.04) scaleX(0.6);
+  }
+
+  60% {
+    opacity: 1;
+    transform: scaleY(1.03) scaleX(1);
+  }
+}
+
+@keyframes hack-piscar {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@keyframes hack-pulsar {
+  50% {
+    stroke-opacity: 0.45;
+  }
+}
+
+@keyframes hack-negar {
+  0%,
+  100% {
+    fill: rgb(255 59 92 / 10%);
+  }
+
+  20% {
+    fill: rgb(255 59 92 / 65%);
+  }
+}
+
+@keyframes hack-tremer {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+
+  20% {
+    translate: -6px 0;
+  }
+
+  40% {
+    translate: 5px 0;
+  }
+
+  60% {
+    translate: -3px 0;
+  }
+
+  80% {
+    translate: 2px 0;
+  }
+}
+
+@keyframes hack-aviso {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1.15);
+  }
+
+  15%,
+  70% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+@keyframes hack-aviso-fixo {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1.2);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hack__giro,
+  .hack__cursor {
+    transition: none;
+  }
+
+  .hack__janela--tremer,
+  .hack[data-estado="falha"] .hack__janela {
+    animation: none;
+  }
+}

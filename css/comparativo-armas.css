@@ -1,0 +1,393 @@
+/* O jogo trava o body com overflow:hidden — esta página precisa rolar. */
+html:has(body.pagina-comparativo-armas),
+body.pagina-comparativo-armas {
+  height: auto;
+  min-height: 100dvh;
+  overflow: auto;
+  overflow-x: hidden;
+}
+
+.pagina-comparativo-armas {
+  min-height: 100dvh;
+  margin: 0;
+  color: var(--cor-texto);
+  background:
+    radial-gradient(ellipse 90% 55% at 50% -10%, color-mix(in srgb, var(--cor-destaque) 18%, transparent), transparent 60%),
+    linear-gradient(180deg, #0b1a2c 0%, var(--cor-noite) 45%, #040a12 100%);
+  font-family: var(--fonte-corpo);
+}
+
+.comparativo-armas {
+  width: min(1120px, 100%);
+  margin: 0 auto;
+  padding: calc(1.25rem + var(--safe-top)) 1.25rem calc(2rem + var(--safe-bottom));
+  display: grid;
+  gap: 1.25rem;
+}
+
+.comparativo-armas__cabecalho {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.comparativo-armas__titulo {
+  margin: 0;
+  font-family: var(--fonte-display);
+  font-size: clamp(1.45rem, 3vw, 2rem);
+  letter-spacing: 0.04em;
+  color: var(--cor-destaque-forte);
+}
+
+.comparativo-armas__subtitulo {
+  margin: 0;
+  color: var(--cor-texto-suave);
+  max-width: 62ch;
+  line-height: 1.45;
+}
+
+.comparativo-armas__stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem 0.75rem;
+  color: var(--cor-texto-suave);
+  font-size: 0.92rem;
+}
+
+.comparativo-armas__campo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0.55rem;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-sm);
+  background: color-mix(in srgb, var(--cor-sombra) 45%, transparent);
+}
+
+.comparativo-armas__campo-rotulo {
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--cor-texto-suave);
+}
+
+.comparativo-armas__campo-input {
+  width: 4.5rem;
+  margin: 0;
+  padding: 0.2rem 0.35rem;
+  border: 1px solid var(--borda-forte);
+  border-radius: 0.3rem;
+  background: color-mix(in srgb, var(--cor-noite) 88%, transparent);
+  color: var(--cor-texto);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.comparativo-armas__campo-input:focus-visible {
+  outline: none;
+  box-shadow: var(--foco-anel);
+}
+
+.comparativo-armas__armaduras {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: stretch;
+}
+
+.comparativo-armas__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.45rem 0.65rem;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-sm);
+  background: color-mix(in srgb, var(--cor-sombra) 45%, transparent);
+  cursor: pointer;
+  user-select: none;
+}
+
+.comparativo-armas__toggle:has(input:checked) {
+  border-color: var(--borda-forte);
+  background: color-mix(in srgb, var(--cor-destaque) 14%, transparent);
+}
+
+.comparativo-armas__toggle input {
+  width: 1rem;
+  height: 1rem;
+  accent-color: var(--cor-destaque);
+  cursor: pointer;
+}
+
+.comparativo-armas__toggle-corpo {
+  display: grid;
+  gap: 0.1rem;
+}
+
+.comparativo-armas__toggle-nome {
+  color: var(--cor-texto);
+  font-weight: 700;
+  font-size: 0.88rem;
+}
+
+.comparativo-armas__toggle-meta {
+  color: var(--cor-texto-suave);
+  font-size: 0.76rem;
+}
+
+.comparativo-armas__def-efetiva {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.45rem 0.7rem;
+  border-radius: var(--raio-sm);
+  border: 1px solid var(--borda);
+  color: var(--cor-texto-suave);
+  font-size: 0.86rem;
+}
+
+.comparativo-armas__def-efetiva b {
+  color: var(--cor-sucesso);
+  font-size: 1rem;
+}
+
+.comparativo-armas__def-efetiva span {
+  font-size: 0.78rem;
+}
+
+.comparativo-armas__th-nome {
+  display: block;
+}
+
+.comparativo-armas__th-sub {
+  display: block;
+  margin-top: 0.2rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  color: var(--cor-perigo);
+}
+
+.comparativo-armas__linha-dano-jogador td {
+  background: color-mix(in srgb, var(--cor-perigo) 12%, transparent);
+  color: var(--cor-texto);
+  font-size: 0.86rem;
+}
+
+.comparativo-armas__linha-dano-jogador td:first-child {
+  font-weight: 700;
+}
+
+.comparativo-armas__criatura-meta--destaque {
+  color: var(--cor-perigo);
+  font-weight: 600;
+}
+
+.comparativo-armas__painel {
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  background: var(--superficie);
+  box-shadow: var(--sombra-hud);
+  padding: 0.85rem;
+}
+
+.comparativo-armas__canvas-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  min-height: 320px;
+}
+
+.comparativo-armas__canvas-wrap canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.comparativo-armas__legenda {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 0.45rem;
+  margin-top: 0.85rem;
+}
+
+.comparativo-armas__item-legenda {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.4rem 0.55rem;
+  border-radius: var(--raio-sm);
+  border: 1px solid transparent;
+  background: color-mix(in srgb, var(--cor-sombra) 35%, transparent);
+  color: var(--cor-texto);
+  cursor: pointer;
+  text-align: left;
+  font: inherit;
+  transition: border-color var(--duracao-rapida) var(--easing), opacity var(--duracao-rapida) var(--easing);
+}
+
+.comparativo-armas__item-legenda:hover,
+.comparativo-armas__item-legenda:focus-visible {
+  border-color: var(--borda-forte);
+  outline: none;
+}
+
+.comparativo-armas__item-legenda[aria-pressed="false"] {
+  opacity: 0.38;
+}
+
+.comparativo-armas__swatch {
+  width: 0.85rem;
+  height: 0.85rem;
+  border-radius: 0.2rem;
+  flex: 0 0 auto;
+}
+
+.comparativo-armas__nome-arma {
+  flex: 1 1 auto;
+  font-size: 0.86rem;
+  line-height: 1.25;
+}
+
+.comparativo-armas__meta {
+  color: var(--cor-texto-suave);
+  font-size: 0.78rem;
+  white-space: nowrap;
+}
+
+.comparativo-armas__secao-cabecalho {
+  display: grid;
+  gap: 0.3rem;
+  margin-bottom: 0.75rem;
+}
+
+.comparativo-armas__secao-titulo {
+  margin: 0;
+  font-family: var(--fonte-display);
+  font-size: 1.05rem;
+  letter-spacing: 0.03em;
+  color: var(--cor-destaque-forte);
+}
+
+.comparativo-armas__secao-texto {
+  margin: 0;
+  color: var(--cor-texto-suave);
+  font-size: 0.86rem;
+  line-height: 1.4;
+  max-width: 70ch;
+}
+
+.comparativo-armas__secao-texto code {
+  font-size: 0.84em;
+  color: var(--cor-lua);
+}
+
+.comparativo-armas__criaturas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 0.45rem;
+  margin-bottom: 0.85rem;
+}
+
+.comparativo-armas__criatura {
+  padding: 0.5rem 0.6rem;
+  border-radius: var(--raio-sm);
+  border: 1px solid var(--borda);
+  background: color-mix(in srgb, var(--cor-sombra) 40%, transparent);
+}
+
+.comparativo-armas__criatura-nome {
+  display: block;
+  font-weight: 700;
+  font-size: 0.9rem;
+  margin-bottom: 0.2rem;
+}
+
+.comparativo-armas__criatura-meta {
+  display: block;
+  color: var(--cor-texto-suave);
+  font-size: 0.78rem;
+  line-height: 1.35;
+}
+
+.comparativo-armas__tabela-wrap {
+  overflow-x: auto;
+}
+
+.comparativo-armas__tabela {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.comparativo-armas__tabela th,
+.comparativo-armas__tabela td {
+  padding: 0.55rem 0.65rem;
+  border-bottom: 1px solid var(--borda);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.comparativo-armas__tabela th {
+  color: var(--cor-texto-suave);
+  font-weight: 600;
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.comparativo-armas__tabela td.num,
+.comparativo-armas__tabela th.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.comparativo-armas__tabela tbody tr:hover {
+  background: color-mix(in srgb, var(--cor-destaque) 10%, transparent);
+}
+
+.comparativo-armas__tabela--matriz th:first-child,
+.comparativo-armas__tabela--matriz td:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: color-mix(in srgb, var(--cor-noite) 92%, transparent);
+  min-width: 12rem;
+}
+
+.comparativo-armas__tabela--matriz thead th:first-child {
+  z-index: 2;
+}
+
+.comparativo-armas__celula-melhor {
+  color: var(--cor-sucesso);
+  font-weight: 700;
+}
+
+.comparativo-armas__celula-pior {
+  color: var(--cor-perigo);
+}
+
+.comparativo-armas__cor-celula {
+  display: inline-block;
+  width: 0.65rem;
+  height: 0.65rem;
+  border-radius: 0.15rem;
+  margin-right: 0.45rem;
+  vertical-align: -0.05rem;
+}
+
+.comparativo-armas__nota {
+  margin: 0;
+  color: var(--cor-texto-suave);
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+
+@media (max-width: 700px) {
+  .comparativo-armas__canvas-wrap {
+    aspect-ratio: 4 / 3;
+    min-height: 280px;
+  }
+}

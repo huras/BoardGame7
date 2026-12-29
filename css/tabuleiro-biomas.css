@@ -1,0 +1,102 @@
+/* Layout full-bleed do mapa de biomas + conteúdo específico do menu */
+
+.pagina-biomas .vitrine.biomas-shell {
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 0;
+  padding: 0;
+  max-width: none;
+}
+
+.pagina-biomas .biomas-palco {
+  width: 100%;
+  max-width: none;
+  min-height: 0;
+  height: 100%;
+}
+
+.pagina-biomas .vitrine__canvas {
+  border-radius: 0;
+}
+
+/* Controles / legenda dentro do menu */
+.biomas__controles {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.55rem;
+}
+
+.biomas__campo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-size: 0.88rem;
+  color: #c8b898;
+}
+
+.biomas__seletor {
+  padding: 0.4rem 0.65rem;
+  border: 1px solid color-mix(in srgb, #c9a45c 40%, #3a2a14);
+  border-radius: 0.35rem;
+  font: inherit;
+  color: #f0e6d0;
+  background: color-mix(in srgb, #2a2016 85%, #000);
+}
+
+.biomas__seletor:focus-visible {
+  outline: none;
+  box-shadow: var(--foco-anel);
+}
+
+.biomas__seletor:disabled {
+  opacity: 0.5;
+}
+
+.pagina-biomas .biomas__botao {
+  width: 100%;
+  padding: 0.55rem 1rem;
+  font-size: 0.85rem;
+  border-radius: 0.35rem;
+  letter-spacing: 0.06em;
+  border-color: color-mix(in srgb, #c9a45c 55%, #3a2a14);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, #6a5438 70%, #2a2010),
+    color-mix(in srgb, #3a2c1a 85%, #0a0806)
+  );
+  color: #f2e6c8;
+}
+
+.biomas__legenda {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.82rem;
+  color: #b8a888;
+}
+
+.biomas__legenda-item {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.biomas__legenda-item strong {
+  margin-left: auto;
+  color: #f0e0b0;
+  font-variant-numeric: tabular-nums;
+}
+
+.biomas__legenda-cor {
+  flex: 0 0 auto;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 0.15rem;
+  background: var(--cor-bioma, var(--cor-destaque));
+  box-shadow: 0 0 0 1px color-mix(in srgb, #000 55%, transparent);
+}

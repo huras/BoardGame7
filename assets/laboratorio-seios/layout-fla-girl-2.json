@@ -1,0 +1,638 @@
+{
+  "geradoEm": "2026-09-16T03:10:23.808Z",
+  "fonte": "character-body.fla",
+  "personagem": "girl-2",
+  "parcial": true,
+  "notas": [
+    "Coordenadas Flash em px (twips/20).",
+    "Pivô mundo = M · pivo + T (a·px + c·py + tx).",
+    "Stage = peças soltas (girl-2; incompleta).",
+    "Regenerar: npm run fla:svg"
+  ],
+  "simbolos": {
+    "girl-2/right-breast": {
+      "arquivo": "girl-2__right-breast.svg",
+      "viewBox": {
+        "minX": -3.35,
+        "minY": -4.05,
+        "width": 78.35,
+        "height": 93.8
+      },
+      "pivo": {
+        "x": 36.1,
+        "y": 43.85
+      }
+    },
+    "right-breast": {
+      "arquivo": "girl-2__right-breast.svg",
+      "viewBox": {
+        "minX": -3.35,
+        "minY": -4.05,
+        "width": 78.35,
+        "height": 93.8
+      },
+      "pivo": {
+        "x": 36.1,
+        "y": 43.85
+      }
+    },
+    "girl-2/umbigo": {
+      "arquivo": "girl-2__umbigo.svg",
+      "viewBox": {
+        "minX": -2,
+        "minY": -2,
+        "width": 6.25,
+        "height": 13.25
+      },
+      "pivo": {
+        "x": 1.1,
+        "y": 4.6
+      }
+    },
+    "umbigo": {
+      "arquivo": "girl-2__umbigo.svg",
+      "viewBox": {
+        "minX": -2,
+        "minY": -2,
+        "width": 6.25,
+        "height": 13.25
+      },
+      "pivo": {
+        "x": 1.1,
+        "y": 4.6
+      }
+    },
+    "girl-2/torso-upper": {
+      "arquivo": "girl-2__torso-upper.svg",
+      "viewBox": {
+        "minX": -3.65,
+        "minY": -2,
+        "width": 153.25,
+        "height": 197.9
+      },
+      "pivo": {
+        "x": 73.9,
+        "y": 94.2
+      }
+    },
+    "torso-upper": {
+      "arquivo": "girl-2__torso-upper.svg",
+      "viewBox": {
+        "minX": -3.65,
+        "minY": -2,
+        "width": 153.25,
+        "height": 197.9
+      },
+      "pivo": {
+        "x": 73.9,
+        "y": 94.2
+      }
+    },
+    "girl-2/head": {
+      "arquivo": "girl-2__head.svg",
+      "viewBox": {
+        "minX": -2.05,
+        "minY": -4.4,
+        "width": 110.95,
+        "height": 153.1
+      },
+      "pivo": {
+        "x": 52.6,
+        "y": 73.35
+      }
+    },
+    "head": {
+      "arquivo": "girl-2__head.svg",
+      "viewBox": {
+        "minX": -2.05,
+        "minY": -4.4,
+        "width": 110.95,
+        "height": 153.1
+      },
+      "pivo": {
+        "x": 52.6,
+        "y": 73.35
+      }
+    },
+    "girl-2/neck": {
+      "arquivo": "girl-2__neck.svg",
+      "viewBox": {
+        "minX": -3.85,
+        "minY": -2.45,
+        "width": 46.85,
+        "height": 59.75
+      },
+      "pivo": {
+        "x": 20.5,
+        "y": 26.8
+      }
+    },
+    "neck": {
+      "arquivo": "girl-2__neck.svg",
+      "viewBox": {
+        "minX": -3.85,
+        "minY": -2.45,
+        "width": 46.85,
+        "height": 59.75
+      },
+      "pivo": {
+        "x": 20.5,
+        "y": 26.8
+      }
+    },
+    "girl-2/left-upper-arm": {
+      "arquivo": "girl-2__left-upper-arm.svg",
+      "viewBox": {
+        "minX": -2.25,
+        "minY": -3.3,
+        "width": 46.1,
+        "height": 167.70000000000002
+      },
+      "pivo": {
+        "x": 14.75,
+        "y": 13.75
+      }
+    },
+    "left-upper-arm": {
+      "arquivo": "girl-2__left-upper-arm.svg",
+      "viewBox": {
+        "minX": -2.25,
+        "minY": -3.3,
+        "width": 46.1,
+        "height": 167.70000000000002
+      },
+      "pivo": {
+        "x": 14.75,
+        "y": 13.75
+      }
+    },
+    "girl-2/left-lower-arm": {
+      "arquivo": "girl-2__left-lower-arm.svg",
+      "viewBox": {
+        "minX": -2.2,
+        "minY": -2.35,
+        "width": 51.550000000000004,
+        "height": 165.7
+      },
+      "pivo": {
+        "x": 16,
+        "y": 11.65
+      }
+    },
+    "left-lower-arm": {
+      "arquivo": "girl-2__left-lower-arm.svg",
+      "viewBox": {
+        "minX": -2.2,
+        "minY": -2.35,
+        "width": 51.550000000000004,
+        "height": 165.7
+      },
+      "pivo": {
+        "x": 16,
+        "y": 11.65
+      }
+    },
+    "girl-2/pussy": {
+      "arquivo": "girl-2__pussy.svg",
+      "viewBox": {
+        "minX": -2,
+        "minY": -2.05,
+        "width": 135.1,
+        "height": 81.8
+      },
+      "pivo": {
+        "x": 65,
+        "y": 39
+      }
+    },
+    "pussy": {
+      "arquivo": "girl-2__pussy.svg",
+      "viewBox": {
+        "minX": -2,
+        "minY": -2.05,
+        "width": 135.1,
+        "height": 81.8
+      },
+      "pivo": {
+        "x": 65,
+        "y": 39
+      }
+    },
+    "girl-2/torso-center": {
+      "arquivo": "girl-2__torso-center.svg",
+      "viewBox": {
+        "minX": -2,
+        "minY": -2,
+        "width": 111.5,
+        "height": 39.45
+      },
+      "pivo": {
+        "x": 53.75,
+        "y": 32.95
+      }
+    },
+    "torso-center": {
+      "arquivo": "girl-2__torso-center.svg",
+      "viewBox": {
+        "minX": -2,
+        "minY": -2,
+        "width": 111.5,
+        "height": 39.45
+      },
+      "pivo": {
+        "x": 53.75,
+        "y": 32.95
+      }
+    },
+    "girl-2/bottom-torso": {
+      "arquivo": "girl-2__bottom-torso.svg",
+      "viewBox": {
+        "minX": -2,
+        "minY": -2.25,
+        "width": 159,
+        "height": 160.05
+      },
+      "pivo": {
+        "x": 79.45,
+        "y": 24.1
+      }
+    },
+    "bottom-torso": {
+      "arquivo": "girl-2__bottom-torso.svg",
+      "viewBox": {
+        "minX": -2,
+        "minY": -2.25,
+        "width": 159,
+        "height": 160.05
+      },
+      "pivo": {
+        "x": 79.45,
+        "y": 24.1
+      }
+    },
+    "girl-2/left-lower-leg": {
+      "arquivo": "girl-2__left-lower-leg.svg",
+      "viewBox": {
+        "minX": -3.45,
+        "minY": 712.1,
+        "width": 68.60000000000001,
+        "height": 305.79999999999995
+      },
+      "pivo": {
+        "x": 27.3,
+        "y": 749.45
+      }
+    },
+    "left-lower-leg": {
+      "arquivo": "girl-2__left-lower-leg.svg",
+      "viewBox": {
+        "minX": -3.45,
+        "minY": 712.1,
+        "width": 68.60000000000001,
+        "height": 305.79999999999995
+      },
+      "pivo": {
+        "x": 27.3,
+        "y": 749.45
+      }
+    },
+    "girl-2/right-upper-leg": {
+      "arquivo": "girl-2__right-upper-leg.svg",
+      "viewBox": {
+        "minX": -2.35,
+        "minY": -14.45,
+        "width": 89.94999999999999,
+        "height": 323.59999999999997
+      },
+      "pivo": {
+        "x": 26.7,
+        "y": 35
+      }
+    },
+    "right-upper-leg": {
+      "arquivo": "girl-2__right-upper-leg.svg",
+      "viewBox": {
+        "minX": -2.35,
+        "minY": -14.45,
+        "width": 89.94999999999999,
+        "height": 323.59999999999997
+      },
+      "pivo": {
+        "x": 26.7,
+        "y": 35
+      }
+    }
+  },
+  "stage": [
+    {
+      "nome": "right-breast",
+      "simbolo": "girl-2/right-breast",
+      "tx": -137.7,
+      "ty": -438.7,
+      "a": 1,
+      "b": 0,
+      "c": 0,
+      "d": 1,
+      "pivoX": 36.1,
+      "pivoY": 43.85,
+      "centerX": -101.6,
+      "centerY": -394.85,
+      "pivoMundo": {
+        "x": -101.6,
+        "y": -394.84999999999997
+      }
+    },
+    {
+      "nome": "right-breast",
+      "simbolo": "girl-2/right-breast",
+      "tx": 11.5,
+      "ty": -438.7,
+      "a": -1,
+      "b": 0,
+      "c": 0,
+      "d": 1,
+      "pivoX": 36.1,
+      "pivoY": 43.85,
+      "centerX": -24.6,
+      "centerY": -394.85,
+      "pivoMundo": {
+        "x": -24.6,
+        "y": -394.84999999999997
+      }
+    },
+    {
+      "nome": "umbigo",
+      "simbolo": "girl-2/umbigo",
+      "tx": -64.25,
+      "ty": -276,
+      "a": 1,
+      "b": 0,
+      "c": 0,
+      "d": 1,
+      "pivoX": 1.1,
+      "pivoY": 4.6,
+      "centerX": -63.15,
+      "centerY": -271.4,
+      "pivoMundo": {
+        "x": -63.15,
+        "y": -271.4
+      }
+    },
+    {
+      "nome": "torso-upper",
+      "simbolo": "girl-2/torso-upper",
+      "tx": -137.6,
+      "ty": -489.45,
+      "a": 1,
+      "b": 0,
+      "c": 0,
+      "d": 1,
+      "pivoX": 73.9,
+      "pivoY": 94.2,
+      "centerX": -63.8,
+      "centerY": -394.75,
+      "pivoMundo": {
+        "x": -63.69999999999999,
+        "y": -395.25
+      }
+    },
+    {
+      "nome": "girl-2/head",
+      "simbolo": "girl-2/head",
+      "tx": -113.9,
+      "ty": -650.4,
+      "a": 1,
+      "b": 0,
+      "c": 0,
+      "d": 1,
+      "pivoX": 52.6,
+      "pivoY": 73.35,
+      "centerX": -61.3,
+      "centerY": -577.05,
+      "pivoMundo": {
+        "x": -61.300000000000004,
+        "y": -577.05
+      }
+    },
+    {
+      "nome": "neck",
+      "simbolo": "girl-2/neck",
+      "tx": -83.5,
+      "ty": -530.85,
+      "a": 1,
+      "b": 0,
+      "c": 0,
+      "d": 1,
+      "pivoX": 20.5,
+      "pivoY": 26.8,
+      "centerX": -63,
+      "centerY": -504.05,
+      "pivoMundo": {
+        "x": -63,
+        "y": -504.05
+      }
+    },
+    {
+      "nome": "right-upper-arm",
+      "simbolo": "girl-2/left-upper-arm",
+      "tx": -119.8,
+      "ty": -469.2,
+      "a": -1,
+      "b": 0,
+      "c": 0,
+      "d": 1,
+      "pivoX": 14.75,
+      "pivoY": 13.75,
+      "centerX": -141.15,
+      "centerY": -387.65,
+      "pivoMundo": {
+        "x": -134.55,
+        "y": -455.45
+      }
+    },
+    {
+      "nome": "right-lower-arm",
+      "simbolo": "girl-2/left-lower-arm",
+      "tx": -130.6,
+      "ty": -337.55,
+      "a": -1,
+      "b": 0,
+      "c": 0,
+      "d": 1,
+      "pivoX": 16,
+      "pivoY": 11.65,
+      "centerX": -155.15,
+      "centerY": -256.5,
+      "pivoMundo": {
+        "x": -146.6,
+        "y": -325.90000000000003
+      }
+    },
+    {
+      "nome": "left-upper-arm",
+      "simbolo": "girl-2/left-upper-arm",
+      "tx": -7.15,
+      "ty": -469.2,
+      "a": 1,
+      "b": 0,
+      "c": 0,
+      "d": 1,
+      "pivoX": 14.75,
+      "pivoY": 13.75,
+      "centerX": 14.2,
+      "centerY": -387.65,
+      "pivoMundo": {
+        "x": 7.6,
+        "y": -455.45
+      }
+    },
+    {
+      "nome": "left-lower-arm",
+      "simbolo": "girl-2/left-lower-arm",
+      "tx": 3.85,
+      "ty": -337.55,
+      "a": 1,
+      "b": 0,
+      "c": 0,
+      "d": 1,
+      "pivoX": 16,
+      "pivoY": 11.65,
+      "centerX": 28.45,
+      "centerY": -256.5,
+      "pivoMundo": {
+        "x": 19.85,
+        "y": -325.90000000000003
+      }
+    },
+    {
+      "nome": "pussy",
+      "simbolo": "girl-2/pussy",
+      "tx": -127.75,
+      "ty": -236.75,
+      "a": 1,
+      "b": 0,
+      "c": 0,
+      "d": 1,
+      "pivoX": 65,
+      "pivoY": 39,
+      "centerX": -62.75,
+      "centerY": -198,
+      "pivoMundo": {
+        "x": -62.75,
+        "y": -197.75
+      }
+    },
+    {
+      "nome": "torso-center",
+      "simbolo": "girl-2/torso-center",
+      "tx": -117.25,
+      "ty": -326.15,
+      "a": 1,
+      "b": 0,
+      "c": 0,
+      "d": 1,
+      "pivoX": 53.75,
+      "pivoY": 32.95,
+      "centerX": -63.8,
+      "centerY": -307.55,
+      "pivoMundo": {
+        "x": -63.5,
+        "y": -293.2
+      }
+    },
+    {
+      "nome": "torso-bottom",
+      "simbolo": "girl-2/bottom-torso",
+      "tx": -142.95,
+      "ty": -314.8,
+      "a": 1,
+      "b": 0,
+      "c": 0,
+      "d": 1,
+      "pivoX": 79.45,
+      "pivoY": 24.1,
+      "centerX": -65.65,
+      "centerY": -236.9,
+      "pivoMundo": {
+        "x": -63.499999999999986,
+        "y": -290.7
+      }
+    },
+    {
+      "nome": "right-lower-leg",
+      "simbolo": "girl-2/left-lower-leg",
+      "tx": -56.5,
+      "ty": -752,
+      "a": 1,
+      "b": 0,
+      "c": 0,
+      "d": 1,
+      "pivoX": 27.3,
+      "pivoY": 749.45,
+      "centerX": 1062.65,
+      "centerY": -176,
+      "pivoMundo": {
+        "x": -29.2,
+        "y": -2.5499999999999545
+      }
+    },
+    {
+      "nome": "right-lower-leg",
+      "simbolo": "girl-2/left-lower-leg",
+      "tx": -74.4,
+      "ty": -752,
+      "a": -1,
+      "b": 0,
+      "c": 0,
+      "d": 1,
+      "pivoX": 27.3,
+      "pivoY": 749.45,
+      "centerX": -1193.55,
+      "centerY": -176,
+      "pivoMundo": {
+        "x": -101.7,
+        "y": -2.5499999999999545
+      }
+    },
+    {
+      "nome": "right-upper-leg",
+      "simbolo": "girl-2/right-upper-leg",
+      "tx": -154.45,
+      "ty": -268.25,
+      "a": 1,
+      "b": 0,
+      "c": 0,
+      "d": 1,
+      "pivoX": 26.7,
+      "pivoY": 35,
+      "centerX": -111.1,
+      "centerY": -114.55,
+      "pivoMundo": {
+        "x": -127.74999999999999,
+        "y": -233.25
+      }
+    },
+    {
+      "nome": "right-upper-leg",
+      "simbolo": "girl-2/right-upper-leg",
+      "tx": 24.45,
+      "ty": -268.25,
+      "a": -1,
+      "b": 0,
+      "c": 0,
+      "d": 1,
+      "pivoX": 26.7,
+      "pivoY": 35,
+      "centerX": -19.3,
+      "centerY": -114.75,
+      "pivoMundo": {
+        "x": -2.25,
+        "y": -233.25
+      }
+    }
+  ],
+  "compostos": {
+    "eye/left-eye": [],
+    "eye/right-eye": []
+  }
+}

@@ -1,0 +1,285 @@
+.pagina-minigame-cubos {
+  overflow: hidden;
+  background:
+    radial-gradient(
+      90% 60% at 50% 0%,
+      color-mix(in srgb, var(--cor-lua-brilho) 16%, transparent),
+      transparent 55%
+    ),
+    linear-gradient(180deg, var(--cor-ceu), var(--cor-noite) 70%, var(--cor-sombra));
+}
+
+.minigame-cubos {
+  display: grid;
+  grid-template-rows: auto auto auto minmax(0, 1fr) auto;
+  gap: 0.75rem;
+  height: 100dvh;
+  padding:
+    calc(1rem + var(--safe-top))
+    calc(1rem + var(--safe-right))
+    calc(1rem + var(--safe-bottom))
+    calc(1rem + var(--safe-left));
+  max-width: 42rem;
+  margin-inline: auto;
+}
+
+.minigame-cubos__hp {
+  display: grid;
+  gap: 0.35rem;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-sm);
+  background: var(--superficie);
+}
+
+.minigame-cubos__hp-topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.minigame-cubos__hp-rotulo {
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--cor-texto-suave);
+}
+
+.minigame-cubos__hp-valor {
+  font-family: var(--fonte-display);
+  font-size: 1rem;
+  color: var(--cor-destaque-forte);
+}
+
+.minigame-cubos__hp-trilha {
+  height: 0.7rem;
+  border-radius: 999px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--cor-sombra) 55%, transparent);
+  border: 1px solid var(--borda);
+}
+
+.minigame-cubos__hp-barra {
+  height: 100%;
+  width: 100%;
+  border-radius: inherit;
+  background: linear-gradient(
+    90deg,
+    #6a8a9c,
+    #b0c4d4 55%,
+    #dce6f0
+  );
+  transition: width 80ms linear;
+}
+
+.minigame-cubos__hp-barra[data-hard="true"] {
+  background: linear-gradient(
+    90deg,
+    #8aa0b0,
+    #d0dce8 50%,
+    #f2f6fa
+  );
+  box-shadow: 0 0 12px color-mix(in srgb, #d0dce8 45%, transparent);
+}
+
+.minigame-cubos__hp-barra[data-baixo="true"] {
+  background: linear-gradient(90deg, #a05050, #e09090);
+}
+
+.minigame-cubos__cabecalho {
+  text-align: center;
+}
+
+.minigame-cubos__titulo {
+  margin: 0;
+  font-family: var(--fonte-display);
+  font-size: clamp(1.6rem, 4vw, 2.2rem);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--cor-destaque-forte);
+}
+
+.minigame-cubos__instrucao {
+  margin: 0.4rem 0 0;
+  color: var(--cor-texto-suave);
+  font-size: 0.95rem;
+}
+
+.minigame-cubos__instrucao kbd {
+  display: inline-block;
+  padding: 0.1em 0.45em;
+  border: 1px solid var(--borda-forte);
+  border-radius: var(--raio-sm);
+  background: var(--superficie);
+  font-family: var(--fonte-corpo);
+  font-size: 0.85em;
+  color: var(--cor-texto);
+}
+
+.minigame-cubos__hud {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.minigame-cubos__botao:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.minigame-cubos__botao.esta-hard {
+  background: color-mix(in srgb, #c5d0dc 35%, var(--superficie-forte));
+  border-color: color-mix(in srgb, #e8eef5 55%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, #d0dce8 40%, transparent);
+}
+
+.minigame-cubos__stat {
+  display: grid;
+  gap: 0.15rem;
+  padding: 0.55rem 0.65rem;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-sm);
+  background: var(--superficie);
+  text-align: center;
+}
+
+.minigame-cubos__stat-rotulo {
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--cor-texto-suave);
+}
+
+.minigame-cubos__stat-valor {
+  font-family: var(--fonte-display);
+  font-size: 1.15rem;
+  color: var(--cor-destaque-forte);
+}
+
+.minigame-cubos__arena {
+  position: relative;
+  min-height: 0;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  overflow: hidden;
+  background:
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--cor-ceu) 40%, transparent),
+      color-mix(in srgb, var(--cor-floresta) 55%, transparent) 72%,
+      color-mix(in srgb, #1a3a28 80%, transparent)
+    );
+  box-shadow: var(--sombra-hud);
+}
+
+.minigame-cubos__arena canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.minigame-cubos__feedback {
+  position: absolute;
+  top: 18%;
+  left: 50%;
+  margin: 0;
+  transform: translateX(-50%);
+  padding: 0.35rem 0.85rem;
+  border-radius: var(--raio-sm);
+  background: color-mix(in srgb, var(--cor-noite) 72%, transparent);
+  border: 1px solid var(--borda-forte);
+  font-family: var(--fonte-display);
+  font-size: clamp(1rem, 3.5vw, 1.35rem);
+  letter-spacing: 0.05em;
+  color: var(--cor-destaque-forte);
+  pointer-events: none;
+  animation: feedback-impulso 0.7s var(--easing) forwards;
+}
+
+.minigame-cubos__feedback[data-qualidade="perfeito"] {
+  color: #ffe08a;
+  border-color: color-mix(in srgb, #ffe08a 55%, transparent);
+}
+
+.minigame-cubos__feedback[data-qualidade="otimo"] {
+  color: var(--cor-sucesso);
+}
+
+.minigame-cubos__feedback[data-qualidade="bom"] {
+  color: var(--cor-lua);
+}
+
+.minigame-cubos__feedback[data-qualidade="fraco"] {
+  color: var(--cor-texto-suave);
+}
+
+.minigame-cubos__feedback[data-qualidade="erro"] {
+  color: var(--cor-perigo);
+}
+
+@keyframes feedback-impulso {
+  0% {
+    opacity: 0;
+    transform: translateX(-50%) translateY(0.4rem) scale(0.92);
+  }
+  18% {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(-50%) translateY(-1.1rem) scale(1.04);
+  }
+}
+
+.minigame-cubos__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6rem;
+}
+
+.minigame-cubos__botao {
+  min-width: 8.5rem;
+  padding: 0.7rem 1.2rem;
+  border-radius: var(--raio-sm);
+  border: 1px solid var(--borda-forte);
+  background: color-mix(in srgb, var(--cor-destaque) 22%, var(--superficie-forte));
+  color: var(--cor-texto);
+  font-weight: 700;
+  transition:
+    background var(--duracao-rapida) var(--easing),
+    transform var(--duracao-rapida) var(--easing);
+}
+
+.minigame-cubos__botao:hover {
+  background: color-mix(in srgb, var(--cor-destaque) 34%, var(--superficie-forte));
+}
+
+.minigame-cubos__botao:active {
+  transform: translateY(1px);
+}
+
+.minigame-cubos__botao:focus-visible {
+  outline: none;
+  box-shadow: var(--foco-anel);
+}
+
+.minigame-cubos__botao--secundario {
+  background: var(--superficie);
+  border-color: var(--borda);
+  font-weight: 600;
+}
+
+@media (max-width: 640px) {
+  .minigame-cubos__hud {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 480px) {
+  .minigame-cubos__botao {
+    flex: 1 1 auto;
+  }
+}

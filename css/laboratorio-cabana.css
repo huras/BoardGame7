@@ -1,0 +1,204 @@
+.pagina-lab-cabana {
+  min-height: 100vh;
+  background:
+    radial-gradient(1200px 700px at 20% 0%, #1a2a22 0%, transparent 55%),
+    radial-gradient(900px 600px at 90% 80%, #1a1820 0%, transparent 50%),
+    #0b1210;
+  color: #e8e2d6;
+  font-family: "Nunito Sans", system-ui, sans-serif;
+}
+
+.lab-cabana {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-height: 100vh;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 1.25rem 1.25rem 1.75rem;
+  gap: 1rem;
+  box-sizing: border-box;
+}
+
+.lab-cabana__cabecalho h1 {
+  margin: 0;
+  font-family: "Cinzel", serif;
+  font-size: clamp(1.35rem, 2.4vw, 1.85rem);
+  letter-spacing: 0.04em;
+  color: #f0e6d0;
+}
+
+.lab-cabana__sub {
+  margin: 0.35rem 0 0;
+  max-width: 62ch;
+  color: #b8b0a0;
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+
+.lab-cabana__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 320px);
+  gap: 1rem;
+  min-height: 0;
+}
+
+@media (max-width: 900px) {
+  .lab-cabana__layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.lab-cabana__cena {
+  position: relative;
+  min-height: 480px;
+  border: 1px solid rgba(220, 200, 160, 0.18);
+  border-radius: 10px;
+  overflow: hidden;
+  background: linear-gradient(160deg, #152018, #0c1014 70%);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+}
+
+.lab-cabana__cena canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 480px;
+  touch-action: none;
+  cursor: grab;
+}
+
+.lab-cabana__cena canvas:active {
+  cursor: grabbing;
+}
+
+.lab-cabana__dica-orbita {
+  position: absolute;
+  left: 0.75rem;
+  bottom: 0.65rem;
+  margin: 0;
+  padding: 0.35rem 0.55rem;
+  border-radius: 6px;
+  background: rgba(8, 12, 10, 0.72);
+  color: #c8c0b0;
+  font-size: 0.78rem;
+  pointer-events: none;
+}
+
+.lab-cabana__painel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  min-height: 0;
+}
+
+.lab-cabana__grupo {
+  margin: 0;
+  padding: 0.85rem 0.9rem 1rem;
+  border: 1px solid rgba(220, 200, 160, 0.16);
+  border-radius: 10px;
+  background: rgba(16, 20, 18, 0.72);
+}
+
+.lab-cabana__grupo legend {
+  padding: 0 0.35rem;
+  font-family: "Cinzel", serif;
+  font-size: 0.82rem;
+  letter-spacing: 0.06em;
+  color: #d4c4a0;
+}
+
+.lab-cabana__campo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin: 0.45rem 0;
+  font-size: 0.9rem;
+}
+
+.lab-cabana__campo--check {
+  cursor: pointer;
+}
+
+.lab-cabana__lista {
+  list-style: none;
+  margin: 0.35rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+  max-height: min(48vh, 420px);
+  overflow: auto;
+}
+
+.lab-cabana__item {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  padding: 0.45rem 0.55rem;
+  background: rgba(255, 255, 255, 0.03);
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  transition:
+    background 0.12s ease,
+    border-color 0.12s ease,
+    transform 0.12s ease;
+}
+
+.lab-cabana__item:hover,
+.lab-cabana__item.is-hover {
+  background: rgba(255, 170, 60, 0.14);
+  border-color: rgba(255, 180, 80, 0.45);
+}
+
+.lab-cabana__item.is-ativo {
+  background: rgba(80, 180, 255, 0.14);
+  border-color: rgba(120, 190, 255, 0.5);
+}
+
+.lab-cabana__item-titulo {
+  display: block;
+  font-weight: 700;
+  font-size: 0.88rem;
+}
+
+.lab-cabana__item-id {
+  display: block;
+  margin-top: 0.1rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.72rem;
+  color: #9a9284;
+}
+
+.lab-cabana__item-dica {
+  display: block;
+  margin-top: 0.2rem;
+  font-size: 0.78rem;
+  color: #b8b0a0;
+  line-height: 1.35;
+}
+
+.lab-cabana__ajuda {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: #b8b0a0;
+}
+
+.lab-cabana__ajuda code {
+  font-size: 0.78rem;
+  color: #e8d8b0;
+}
+
+.lab-cabana__selecao {
+  margin: 0.55rem 0 0;
+  font-size: 0.85rem;
+  color: #d8d0c0;
+}
+
+.lab-cabana__selecao strong {
+  color: #ffe0a0;
+}

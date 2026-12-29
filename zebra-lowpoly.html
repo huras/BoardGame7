@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#1a140e" />
+    <meta
+      name="description"
+      content="Zebra low-poly procedural em Three.js — órbita e zoom"
+    />
+    <title>Zebra · Low Poly</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/tokens.css" />
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/zebra-lowpoly.css" />
+  </head>
+  <body class="pagina-zebra-lowpoly">
+    <main class="zebra-lp">
+      <header class="zebra-lp__cabecalho">
+        <h1 class="zebra-lp__titulo">Zebra · Low Poly</h1>
+        <p class="zebra-lp__sub">
+          Modelo procedural facetado — arraste para orbitar, scroll para zoom.
+        </p>
+      </header>
+
+      <section class="zebra-lp__cena" aria-label="Zebra 3D">
+        <canvas data-canvas-zebra aria-label="Zebra low-poly"></canvas>
+        <p class="zebra-lp__status" data-status role="status">Carregando…</p>
+      </section>
+    </main>
+
+    <noscript>
+      <p class="zebra-lp__sem-script">Ative o JavaScript para ver a zebra.</p>
+    </noscript>
+    <script type="module" src="js/zebra-lowpoly/main.js"></script>
+  </body>
+</html>

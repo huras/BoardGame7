@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head><meta charset="utf-8" /><title>Inspecionar DAE</title></head>
+  <body>
+    <pre data-saida>carregando…</pre>
+    <script type="module">
+      import * as THREE from "three";
+      import { ColladaLoader } from "three/examples/jsm/loaders/ColladaLoader.js";
+      const url = new URLSearchParams(location.search).get("dae");
+      const colada = await new ColladaLoader().loadAsync(url);
+      colada.scene.updateMatrixWorld(true);
+      const caixa = new THREE.Box3();
+      const malhas = [];
+      colada.scene.traverse((o) => {
+        if (!o.isMesh) return;
+        caixa.setFromObject(o);
+        const g = o.geometry;
+        const ossos = o.skeleton?.bones ?? [];
+        const peso = new Map();
+        const si = g.attributes.skinIndex, sw = g.attributes.skinWeight;
+        if (si) for (let i = 0; i < si.count; i += 1) for (let k = 0; k < 4; k += 1) {
+          const nome = ossos[si.getComponent(i, k)]?.name;
+          peso.set(nome, (peso.get(nome) ?? 0) + sw.getComponent(i, k));
+        }
+        const principais = [...peso].sort((a, b) => b[1] - a[1]).slice(0, 4).map(([n, p]) => `${n}:${Math.round(p)}`);
+        malhas.push({
+          nome: o.name, material: [].concat(o.material).map((m) => m.name).join("+"),
+          vertices: g.attributes.position.count, skinned: Boolean(o.isSkinnedMesh),
+          y: [caixa.min.y, caixa.max.y].map((v) => +v.toFixed(3)), principais,
+        });
+      });
+      const cabeca = colada.scene.getObjectByName("Bip001 Head") ?? colada.scene.getObjectByName("Bip001_Head");
+      const p = new THREE.Vector3();
+      cabeca?.getWorldPosition(p);
+      document.querySelector("[data-saida]").textContent = JSON.stringify({ cabeca: cabeca?.name, posCabeca: p.toArray().map((v) => +v.toFixed(3)), raiz: colada.scene.rotation.toArray(), malhas }, null, 1);
+    </script>
+  </body>
+</html>

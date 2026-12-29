@@ -1,0 +1,103 @@
+/* Minimapa (terceira pessoa): disco no canto superior esquerdo que gira com a câmera. */
+
+.terceira-pessoa__minimapa {
+  position: absolute;
+  top: calc(0.8rem + var(--safe-top, 0px));
+  left: calc(0.9rem + var(--safe-left, 0px));
+  display: grid;
+  justify-items: center;
+  gap: 0.35rem;
+  width: clamp(8.5rem, 15vw, 11.5rem);
+  margin: 0;
+  pointer-events: none;
+  user-select: none;
+}
+
+.terceira-pessoa__minimapa[hidden] {
+  display: none;
+}
+
+.terceira-pessoa__minimapa-disco {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 50% 50%, rgb(28 46 58 / 72%) 0%, rgb(10 16 22 / 82%) 70%, rgb(6 10 14 / 88%) 100%);
+  box-shadow:
+    inset 0 0 0 1px rgb(159 230 255 / 35%),
+    inset 0 0 18px rgb(110 210 255 / 14%),
+    0 0 0 2px rgb(6 10 14 / 55%),
+    0 4px 14px rgb(0 0 0 / 45%);
+  backdrop-filter: blur(3px);
+}
+
+/* Anéis de distância: referência de escala sem custo no canvas. */
+.terceira-pessoa__minimapa-disco::before {
+  content: "";
+  position: absolute;
+  inset: 25%;
+  border-radius: 50%;
+  border: 1px solid rgb(159 230 255 / 8%);
+}
+
+.terceira-pessoa__minimapa-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.terceira-pessoa__minimapa-sala {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  max-width: 100%;
+  margin: 0;
+  padding: 0.15rem 0.3rem 0.15rem 0.65rem;
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+  pointer-events: auto;
+  transition:
+    background-color 0.15s,
+    box-shadow 0.15s;
+  font-family: var(--fonte-display, "Cinzel", serif);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #dff6ff;
+  background: rgb(8 12 16 / 62%);
+  box-shadow: inset 0 0 0 1px rgb(159 230 255 / 22%);
+}
+
+.terceira-pessoa__minimapa-sala[hidden] {
+  display: none;
+}
+
+.terceira-pessoa__minimapa-sala:hover,
+.terceira-pessoa__minimapa-sala:focus-visible {
+  outline: none;
+  background: rgb(20 42 54 / 88%);
+  box-shadow:
+    inset 0 0 0 1px rgb(159 230 255 / 70%),
+    0 0 10px rgb(110 210 255 / 30%);
+}
+
+.terceira-pessoa__minimapa-nome {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.terceira-pessoa__minimapa-tecla {
+  flex: none;
+  padding: 0 0.3rem;
+  border-radius: 0.25rem;
+  font-family: var(--fonte-corpo, "Nunito Sans", sans-serif);
+  font-size: 0.62rem;
+  letter-spacing: 0;
+  color: #8fd6ef;
+  background: rgb(159 230 255 / 14%);
+}

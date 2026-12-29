@@ -1,0 +1,108 @@
+/* Complementa vitrine-tabuleiro.css: controles de tamanho e legenda dos anéis */
+
+.aneis__jogo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem 0.9rem;
+  width: min(100%, 36rem);
+  padding: 0.55rem 0.85rem;
+  border: 1px solid color-mix(in srgb, var(--cor-destaque) 28%, transparent);
+  border-radius: var(--raio-sm);
+  background: color-mix(in srgb, var(--cor-noite) 70%, transparent);
+}
+
+.aneis__botao--dado {
+  min-width: 7.5rem;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, #c9a45c 45%, var(--cor-noite)),
+    color-mix(in srgb, #8a6a30 30%, var(--cor-sombra))
+  );
+  border-color: color-mix(in srgb, #e8c878 55%, transparent);
+  color: #f2e6c8;
+}
+
+.aneis__dado {
+  margin: 0;
+  min-width: 2.4rem;
+  padding: 0.25rem 0.55rem;
+  border-radius: 0.35rem;
+  font-family: var(--fonte-display);
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-align: center;
+  color: #f0e0b0;
+  background: color-mix(in srgb, #1a1410 80%, transparent);
+  border: 1px solid color-mix(in srgb, #c9a45c 35%, transparent);
+  font-variant-numeric: tabular-nums;
+}
+
+.aneis__status {
+  margin: 0;
+  flex: 1 1 12rem;
+  font-size: 0.88rem;
+  color: var(--cor-texto-suave);
+  text-align: center;
+}
+
+.aneis__controles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem 0.75rem;
+}
+
+.aneis__botao {
+  padding: 0.5rem 1.2rem;
+  font-size: 0.85rem;
+}
+
+.aneis__tamanho {
+  min-width: 3.5rem;
+  text-align: center;
+  font-family: var(--fonte-display);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--cor-destaque-forte);
+  font-variant-numeric: tabular-nums;
+}
+
+.aneis__legenda {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.25rem 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.8rem;
+  color: var(--cor-texto-suave);
+}
+
+.aneis__legenda-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.aneis__legenda-item strong {
+  color: var(--cor-texto);
+  font-variant-numeric: tabular-nums;
+}
+
+.aneis__legenda-cor {
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 0.2rem;
+  background: var(--cor-area, var(--cor-destaque));
+  box-shadow: 0 0 0 1px color-mix(in srgb, #000 55%, transparent);
+}
+
+.aneis__sep {
+  margin: 0 0.35rem;
+  opacity: 0.45;
+}

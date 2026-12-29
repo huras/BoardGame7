@@ -1,0 +1,22 @@
+export const PARAMS_LABIRINTO = {
+  aneis: 5,
+  /** Setores constantes → paredes radiais alinhadas e passagens largas. */
+  setoresBase: 10,
+  crescimentoSetores: 0,
+  raioMapa: 1,
+  raioCentroMeta: 0.1,
+  raioJogador: 0.02,
+  raioInicioExtra: 0.055,
+  espessuraParede: 0.012,
+  gravidade: 0.58,
+  aceleracaoAngular: 4.8,
+  atritoAngular: 2.2,
+  atritoRadial: 0.2,
+  velocidadeRadialMax: 1.0,
+  velocidadeAngularMax: 5.2,
+  restituicao: 0.04,
+  atritoParede: 0.04,
+  passoFixo: 1 / 120,
+  passosMaxPorFrame: 8,
+  chaveMelhor: "breasts-minigames:labirinto-circular:melhor",
+};

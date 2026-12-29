@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-3.65 -2 153.25 197.9" width="153.25" height="197.9" shape-rendering="geometricPrecision" data-simbolo="girl-2/torso-upper">
+<path fill="#FCCFB2" fill-opacity="1" fill-rule="nonzero" stroke="none" d="M 146.85 19.75 Q 143.9 18.3 140.25 18.1 Q 136.7 17.9 137.6 18.5 Q 118.6 17.4 105 8.6 Q 98.15 4.2 95.6 0 Q 82.35 9.8 67 6.3 Q 59.35 4.55 54.35 1 Q 46.6 11.7 24.4 16.5 Q 13.35 18.9 4.35 19.25 Q -1.65 25.55 0.6 42.05 Q 1.35 47.4 2.8 52.8 Q 4.05 57.35 4.35 57.5 Q 5.15 64.5 6.85 69.65 Q 8.15 73.5 8.6 73.5 Q 4.55 106.45 12.05 138.2 Q 14.4 148.1 17.6 156.7 L 20.35 163.3 Q 22.25 184.6 48.1 188.15 Q 56.2 189.3 65.7 188.5 L 73.6 187.5 Q 107.5 193.9 121.05 179.25 Q 127.85 171.9 127.85 163.3 Q 139.4 136.05 141.45 102.85 Q 142.5 86.3 141.35 75 Q 144.75 66.5 146.35 55.65 L 147.6 40.55 Q 146.7 20 146.85 19.75 Z"/>
+<path fill="none" stroke="#000000" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" d="M 95.6 0 Q 98.15 4.2 105 8.6 Q 118.6 17.4 137.6 18.5 Q 136.7 17.9 140.25 18.1 Q 143.9 18.3 146.85 19.75"/>
+<path fill="none" stroke="#000000" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" d="M 146.35 55.65 Q 144.75 66.5 141.35 75 Q 142.5 86.3 141.45 102.85 Q 139.4 136.05 127.85 163.3"/>
+<path fill="none" stroke="#000000" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" d="M 20.35 163.3 L 17.6 156.7 Q 14.4 148.1 12.05 138.2 Q 4.55 106.45 8.6 73.5 Q 8.15 73.5 6.85 69.65 Q 5.15 64.5 4.35 57.5"/>
+<path fill="none" stroke="#000000" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" d="M 4.35 19.25 Q 13.35 18.9 24.4 16.5 Q 46.6 11.7 54.35 1"/>
+</svg>

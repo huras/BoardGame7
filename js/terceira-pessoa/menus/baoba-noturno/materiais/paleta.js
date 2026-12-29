@@ -1,0 +1,22 @@
+/** Cores-guia do baobá noturno, tiradas da referência. */
+export const PALETA = Object.freeze({
+  ceuTopo: 0x030820,
+  ceuMeio: 0x0a1a48,
+  ceuHorizonte: 0x2a4a90,
+  viaLactea: 0x7a60e0,
+  nuvemSombra: 0x101c48,
+  nuvemLuz: 0x4a6ac0,
+  luzLua: 0xa8c0ff,
+  luzCeu: 0x3a58b0,
+  luzChao: 0x0c1028,
+  nevoaPerto: 0x14224a,
+  nevoaLonge: 0x223a7a,
+  folha: 0x2a3a58,
+  capim: 0x4a6498,
+  rocha: 0x4a5478,
+  casca: 0x5a5468,
+  barro: 0x7a6458,
+  palha: 0x7a7466,
+  madeira: 0x5a4838,
+  fogo: 0xff9a40,
+});

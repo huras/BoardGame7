@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2.05 -4.4 110.95 153.1" width="110.95" height="153.1" shape-rendering="geometricPrecision" data-simbolo="girl-2/head">
+<defs>
+<radialGradient id="g1" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="819.2" gradientTransform="matrix(0 0 0 0 113.9 650.4)"><stop offset="0.0274509803921569" stop-color="#FCCFB3"/><stop offset="0.235294117647059" stop-color="#FCD7C0"/><stop offset="0.388235294117647" stop-color="#FCCFB2"/><stop offset="0.745098039215686" stop-color="#FCD8C2"/><stop offset="0.925490196078431" stop-color="#FCCFB2"/></radialGradient>
+</defs>
+<path fill="url(#g1)" fill-opacity="1" fill-rule="nonzero" stroke="none" d="M 103.25 30.4 Q 100.1 18.8 91.15 11.7 Q 80.15 2.95 62.55 0.6 Q 40.05 -2.4 22.9 9.95 Q 6 22.1 1.8 38.1 Q 0.15 44.2 0 52.4 Q -0.05 52.85 0.15 66.95 Q 0.3 79 5.7 97.45 Q 10.9 113.2 10.65 112.95 Q 16.3 125.65 23.4 132 Q 25.65 134.05 27.75 135.1 Q 29.4 135.95 29.4 135.7 Q 40.2 141.65 46.85 144.75 L 51.4 146.7 Q 57.15 144.45 66.55 139.05 Q 71.15 136.4 74.9 134.2 Q 87.7 127.25 94.75 108.8 Q 100.25 94.25 103.9 66.7 Q 106.9 43.9 103.25 30.4 Z"/>
+<path fill="none" stroke="#000000" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" d="M 103.25 30.4 Q 106.9 43.9 103.9 66.7 Q 100.25 94.25 94.75 108.8 Q 87.7 127.25 74.9 134.2 Q 71.15 136.4 66.55 139.05 Q 57.15 144.45 51.4 146.7 L 46.85 144.75 Q 40.2 141.65 29.4 135.7 Q 29.4 135.95 27.75 135.1 Q 25.65 134.05 23.4 132 Q 16.3 125.65 10.65 112.95 Q 10.9 113.2 5.7 97.45 Q 0.3 79 0.15 66.95 Q -0.05 52.85 0 52.4 Q 0.15 44.2 1.8 38.1 Q 6 22.1 22.9 9.95 Q 40.05 -2.4 62.55 0.6 Q 80.15 2.95 91.15 11.7 Q 100.1 18.8 103.25 30.4 Z"/>
+</svg>

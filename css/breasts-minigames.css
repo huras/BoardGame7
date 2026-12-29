@@ -1,0 +1,251 @@
+.pagina-breasts-minigames {
+  --peito-pele: #e8b4a8;
+  --peito-pele-profunda: #c4786e;
+  --peito-sombra: #5a2030;
+  --peito-areola: #b86a62;
+  --peito-mamilo: #8f3d48;
+  --peito-destaque: #ffd6cc;
+  --peito-brilho: #fff0ea;
+
+  overflow: hidden;
+  background:
+    radial-gradient(
+      70% 55% at 50% 18%,
+      color-mix(in srgb, var(--peito-destaque) 22%, transparent),
+      transparent 58%
+    ),
+    radial-gradient(
+      90% 80% at 50% 100%,
+      color-mix(in srgb, var(--peito-sombra) 55%, transparent),
+      transparent 62%
+    ),
+    linear-gradient(180deg, #3a1822 0%, #1a0a10 55%, #0c0508 100%);
+}
+
+.breasts-hub {
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  gap: 0.75rem;
+  height: 100dvh;
+  padding:
+    calc(0.85rem + var(--safe-top))
+    calc(0.85rem + var(--safe-right))
+    calc(0.85rem + var(--safe-bottom))
+    calc(0.85rem + var(--safe-left));
+  max-width: 48rem;
+  margin-inline: auto;
+}
+
+.breasts-hub__cabecalho {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+}
+
+.breasts-hub__titulo-bloco {
+  min-width: min(100%, 16rem);
+}
+
+.breasts-hub__titulo {
+  margin: 0;
+  font-family: var(--fonte-display);
+  font-size: clamp(1.45rem, 3.8vw, 2rem);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--peito-brilho);
+  text-shadow: 0 0.15rem 1.2rem color-mix(in srgb, var(--peito-areola) 45%, transparent);
+}
+
+.breasts-hub__subtitulo {
+  margin: 0.25rem 0 0;
+  font-size: 0.88rem;
+  color: color-mix(in srgb, var(--peito-destaque) 70%, var(--cor-texto-suave));
+}
+
+.breasts-hub__seletor {
+  display: grid;
+  gap: 0.28rem;
+  min-width: 12rem;
+}
+
+.breasts-hub__seletor-rotulo {
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--peito-destaque) 55%, transparent);
+}
+
+.breasts-hub__seletor select {
+  appearance: none;
+  font: inherit;
+  color: var(--peito-brilho);
+  background:
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--peito-sombra) 35%, transparent),
+      color-mix(in srgb, #0c0508 70%, transparent)
+    );
+  border: 1px solid color-mix(in srgb, var(--peito-areola) 45%, transparent);
+  border-radius: var(--raio-sm);
+  padding: 0.55rem 2rem 0.55rem 0.75rem;
+  background-image:
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--peito-sombra) 35%, transparent),
+      color-mix(in srgb, #0c0508 70%, transparent)
+    ),
+    linear-gradient(45deg, transparent 50%, var(--peito-destaque) 50%),
+    linear-gradient(135deg, var(--peito-destaque) 50%, transparent 50%);
+  background-position:
+    0 0,
+    calc(100% - 14px) calc(50% - 2px),
+    calc(100% - 9px) calc(50% - 2px);
+  background-size:
+    auto,
+    5px 5px,
+    5px 5px;
+  background-repeat: no-repeat;
+  cursor: pointer;
+}
+
+.breasts-hub__seletor select:focus-visible {
+  outline: none;
+  box-shadow: var(--foco-anel);
+}
+
+.breasts-hub__hud {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.breasts-hub__stat {
+  display: grid;
+  gap: 0.15rem;
+  padding: 0.45rem 0.65rem;
+  border: 1px solid color-mix(in srgb, var(--peito-areola) 35%, transparent);
+  border-radius: var(--raio-sm);
+  background: color-mix(in srgb, #1a0a10 78%, transparent);
+}
+
+.breasts-hub__stat-rotulo {
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--peito-destaque) 55%, transparent);
+}
+
+.breasts-hub__stat-valor {
+  font-family: var(--fonte-display);
+  font-size: 1.05rem;
+  color: var(--peito-brilho);
+}
+
+.breasts-hub__arena {
+  position: relative;
+  min-height: 0;
+  border-radius: calc(var(--raio) + 0.15rem);
+  border: 1px solid color-mix(in srgb, var(--peito-areola) 40%, transparent);
+  background:
+    radial-gradient(
+      circle at 50% 45%,
+      color-mix(in srgb, var(--peito-pele) 18%, transparent),
+      transparent 55%
+    ),
+    color-mix(in srgb, #12060a 88%, transparent);
+  overflow: hidden;
+  box-shadow:
+    inset 0 0 2.5rem color-mix(in srgb, var(--peito-sombra) 55%, transparent),
+    0 0.6rem 2rem color-mix(in srgb, #000 45%, transparent);
+}
+
+.breasts-hub__arena canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
+.breasts-hub__feedback {
+  position: absolute;
+  inset: auto 1rem 1rem;
+  margin: 0;
+  text-align: center;
+  font-family: var(--fonte-display);
+  font-size: clamp(1.1rem, 3vw, 1.5rem);
+  color: var(--peito-brilho);
+  text-shadow: 0 0.2rem 1rem color-mix(in srgb, var(--peito-mamilo) 70%, transparent);
+  pointer-events: none;
+  animation: breasts-hub-feedback-entra 420ms var(--easing) both;
+}
+
+.breasts-hub__feedback[hidden] {
+  display: none;
+}
+
+@keyframes breasts-hub-feedback-entra {
+  from {
+    opacity: 0;
+    transform: translateY(0.6rem) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.breasts-hub__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  justify-content: center;
+}
+
+.breasts-hub__botao {
+  min-width: 8.5rem;
+  padding: 0.7rem 1.1rem;
+  border-radius: var(--raio-sm);
+  border: 1px solid color-mix(in srgb, var(--peito-areola) 55%, transparent);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--peito-pele) 35%, #4a2030),
+    color-mix(in srgb, var(--peito-mamilo) 70%, #1a0a10)
+  );
+  color: var(--peito-brilho);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  transition:
+    transform var(--duracao-rapida) var(--easing),
+    filter var(--duracao-rapida) var(--easing);
+}
+
+.breasts-hub__botao:hover {
+  filter: brightness(1.08);
+}
+
+.breasts-hub__botao:active {
+  transform: translateY(1px) scale(0.98);
+}
+
+.breasts-hub__botao:focus-visible {
+  outline: none;
+  box-shadow: var(--foco-anel);
+}
+
+.breasts-hub__botao--secundario {
+  background: color-mix(in srgb, #1a0a10 70%, transparent);
+  border-color: color-mix(in srgb, var(--peito-areola) 35%, transparent);
+  font-weight: 600;
+}
+
+@media (max-width: 520px) {
+  .breasts-hub__cabecalho {
+    align-items: stretch;
+  }
+
+  .breasts-hub__seletor {
+    width: 100%;
+  }
+}

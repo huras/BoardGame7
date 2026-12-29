@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#061018" />
+    <meta
+      name="description"
+      content="Protótipo de camadas: cena, pênis, máscara, mulher com IK"
+    />
+    <title>Minigame · Penetração</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/tokens.css" />
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/minigame-penetracao.css" />
+  </head>
+  <body class="pagina-minigame-penetracao">
+    <main class="minigame-penetracao">
+      <header class="minigame-penetracao__cabecalho">
+        <h1 class="minigame-penetracao__titulo">Ajuste de penetração</h1>
+        <button
+          type="button"
+          class="minigame-penetracao__ajuda-botao"
+          data-abrir-ajuda
+          aria-haspopup="dialog"
+          aria-controls="ajuda-penetracao"
+          aria-label="Abrir ajuda"
+          title="Ajuda"
+        >
+          ?
+        </button>
+      </header>
+
+      <dialog
+        id="ajuda-penetracao"
+        class="minigame-penetracao__ajuda-modal"
+        data-ajuda-modal
+        aria-labelledby="ajuda-penetracao-titulo"
+      >
+        <form method="dialog" class="minigame-penetracao__ajuda-conteudo">
+          <header class="minigame-penetracao__ajuda-cabecalho">
+            <h2 id="ajuda-penetracao-titulo">Ajuda</h2>
+            <button
+              type="submit"
+              class="minigame-penetracao__ajuda-fechar"
+              value="fechar"
+              aria-label="Fechar ajuda"
+            >
+              ×
+            </button>
+          </header>
+          <div class="minigame-penetracao__ajuda-corpo">
+            <p>
+              Camadas: cena → mulheres (z) → pênis+máscara → splash → alvo.
+            </p>
+            <p>
+              Cada mulher tem esqueleto e pose próprios. Selecione a ativa no
+              painel para editar ossos; o alvo é automático (buceta mais próxima
+              do pênis).
+            </p>
+            <p>
+              Splash proporcional ao pico de profundidade de cada estocada.
+              Layer <code>*_idle</code> enquanto o pau não penetra o bastante
+              pra gerar partículas.
+            </p>
+            <p>
+              Pan: scrollbar sob a cena ou no painel; selecionar uma mulher faz
+              a câmera segui-la. Pad inferior corta a base da arte sem pan
+              vertical.
+            </p>
+          </div>
+          <button type="submit" class="minigame-penetracao__ajuda-ok" value="ok">
+            Entendi
+          </button>
+        </form>
+      </dialog>
+
+      <div class="minigame-penetracao__layout">
+        <section class="minigame-penetracao__cena" aria-label="Cena">
+          <canvas
+            data-canvas-penetracao
+            aria-label="Cena com camadas de penetração"
+          ></canvas>
+          <label class="minigame-penetracao__pan">
+            <span class="minigame-penetracao__pan-rotulo">Pan</span>
+            <input
+              type="range"
+              data-pan-camera
+              min="0"
+              max="1000"
+              step="1"
+              value="0"
+              aria-label="Pan horizontal da cena"
+              title="Arraste para panorâmica; selecione uma mulher no painel para seguir"
+            />
+          </label>
+          <button
+            type="button"
+            class="minigame-penetracao__ost-mudo"
+            data-ost-mudo
+            aria-pressed="false"
+            aria-label="Silenciar OST"
+            title="Beco Quente — mute"
+          >
+            <span data-ost-mudo-rotulo>♪</span>
+          </button>
+          <p class="minigame-penetracao__aviso" data-aviso>
+            Carregando camadas de
+            <code>assets/minigame-penetracao/</code>…
+            Se ficar parado, abra com <code>npm run dev</code>
+            (não use file://).
+          </p>
+        </section>
+
+        <aside class="minigame-penetracao__painel">
+          <fieldset class="minigame-penetracao__grupo">
+            <legend>Cenários</legend>
+            <label class="minigame-penetracao__campo minigame-penetracao__campo--select">
+              <span>Ativo</span>
+              <select data-cenario aria-label="Cenário ativo"></select>
+            </label>
+            <label class="minigame-penetracao__campo">
+              <span>Pad inferior (câmera)</span>
+              <input
+                type="range"
+                data-padding-inferior-pct
+                min="0"
+                max="50"
+                step="1"
+                title="Percentual da altura da imagem cortado na base (câmera não desce)"
+                aria-label="Padding inferior da câmera em porcentagem da altura da imagem"
+              />
+              <output data-padding-inferior-pct-valor>5%</output>
+            </label>
+            <label class="minigame-penetracao__campo">
+              <span>Pan horizontal</span>
+              <input
+                type="range"
+                data-pan-camera
+                min="0"
+                max="1000"
+                step="1"
+                value="0"
+                title="Panorâmica manual; selecionar mulher volta a seguir ela"
+                aria-label="Pan horizontal da cena"
+              />
+            </label>
+          </fieldset>
+
+          <fieldset class="minigame-penetracao__grupo">
+            <legend>Personagens</legend>
+            <label class="minigame-penetracao__campo minigame-penetracao__campo--select">
+              <span>Mulher ativa (editor)</span>
+              <select data-personagem-mulher aria-label="Mulher ativa no editor"></select>
+            </label>
+            <label class="minigame-penetracao__campo">
+              <span>Tamanho da layer</span>
+              <input
+                type="range"
+                data-mulher-escala
+                min="25"
+                max="250"
+                step="1"
+                title="100% = tamanho natural da PNG (largura × altura máximas)"
+                aria-label="Tamanho da layer em porcentagem do tamanho natural da imagem"
+              />
+              <output data-mulher-escala-valor>100%</output>
+            </label>
+            <label class="minigame-penetracao__campo minigame-penetracao__campo--select">
+              <span>Alvo (auto · mais próxima)</span>
+              <select
+                data-alvo-penetracao
+                aria-label="Alvo automático: mulher mais próxima"
+                disabled
+                title="Automático: mulher com a buceta mais próxima do pênis"
+              ></select>
+            </label>
+          </fieldset>
+
+          <fieldset class="minigame-penetracao__grupo">
+            <legend>Estocada</legend>
+            <label class="minigame-penetracao__campo minigame-penetracao__campo--select">
+              <span>Preset</span>
+              <select data-preset-estocada aria-label="Preset de estocada"></select>
+            </label>
+          </fieldset>
+
+          <fieldset class="minigame-penetracao__grupo">
+            <legend>Layer 2 · Máscara (remoção)</legend>
+            <label class="minigame-penetracao__campo minigame-penetracao__campo--check">
+              <span>Ativa</span>
+              <input type="checkbox" data-mascara-ativa checked />
+            </label>
+            <label class="minigame-penetracao__campo minigame-penetracao__campo--select">
+              <span>Preset</span>
+              <select data-mascara-preset aria-label="Preset da máscara"></select>
+            </label>
+            <label class="minigame-penetracao__campo">
+              <span>Raiz X</span>
+              <input type="number" data-mascara-x step="1" />
+            </label>
+            <label class="minigame-penetracao__campo">
+              <span>Raiz Y</span>
+              <input type="number" data-mascara-y step="1" />
+            </label>
+            <label
+              class="minigame-penetracao__campo"
+              data-mascara-campo="circulo"
+            >
+              <span>Raio</span>
+              <input type="range" data-mascara-raio min="8" max="400" />
+              <output data-mascara-raio-valor></output>
+            </label>
+            <label
+              class="minigame-penetracao__campo"
+              data-mascara-campo="doisCirculos"
+              hidden
+            >
+              <span>Raio A</span>
+              <input type="range" data-mascara-raio-a min="8" max="400" />
+              <output data-mascara-raio-a-valor></output>
+            </label>
+            <label
+              class="minigame-penetracao__campo"
+              data-mascara-campo="doisCirculos"
+              hidden
+            >
+              <span>Raio B</span>
+              <input type="range" data-mascara-raio-b min="8" max="400" />
+              <output data-mascara-raio-b-valor></output>
+            </label>
+            <label
+              class="minigame-penetracao__campo"
+              data-mascara-campo="doisCirculos"
+              hidden
+            >
+              <span>Distância</span>
+              <input type="range" data-mascara-distancia min="0" max="400" />
+              <output data-mascara-distancia-valor></output>
+            </label>
+            <label
+              class="minigame-penetracao__campo"
+              data-mascara-campo="doisCirculos"
+              hidden
+            >
+              <span>Rotação raiz (°)</span>
+              <input type="range" data-mascara-rotacao min="-180" max="180" />
+              <output data-mascara-rotacao-valor></output>
+            </label>
+          </fieldset>
+
+          <fieldset class="minigame-penetracao__grupo">
+            <legend>Layer 1 · Pênis</legend>
+            <label class="minigame-penetracao__campo">
+              <span>Base X</span>
+              <input type="number" data-penis-x step="1" />
+            </label>
+            <label class="minigame-penetracao__campo">
+              <span>Base Y</span>
+              <input type="number" data-penis-y step="1" />
+            </label>
+            <label class="minigame-penetracao__campo">
+              <span>Largura</span>
+              <input type="range" data-penis-largura min="8" max="200" />
+              <output data-penis-largura-valor></output>
+            </label>
+            <label class="minigame-penetracao__campo">
+              <span>Comprimento</span>
+              <input type="range" data-penis-comprimento min="20" max="600" />
+              <output data-penis-comprimento-valor></output>
+            </label>
+            <label class="minigame-penetracao__campo">
+              <span>Rotação (°)</span>
+              <input type="range" data-penis-rotacao min="-180" max="180" />
+              <output data-penis-rotacao-valor></output>
+            </label>
+            <label class="minigame-penetracao__campo">
+              <span>Pump máx.</span>
+              <input type="range" data-penis-avanco-max min="0" max="400" />
+              <output data-penis-avanco-max-valor></output>
+            </label>
+            <label class="minigame-penetracao__campo">
+              <span>Vel. base</span>
+              <input
+                type="range"
+                data-penis-velocidade
+                min="0.2"
+                max="4"
+                step="0.1"
+              />
+              <output data-penis-velocidade-valor></output>
+            </label>
+          </fieldset>
+
+          <fieldset class="minigame-penetracao__grupo">
+            <legend>Layer · Mulher ativa</legend>
+            <label class="minigame-penetracao__campo">
+              <span>X</span>
+              <input type="number" data-mulher-x step="1" />
+            </label>
+            <label class="minigame-penetracao__campo">
+              <span>Y</span>
+              <input type="number" data-mulher-y step="1" />
+            </label>
+          </fieldset>
+
+          <fieldset class="minigame-penetracao__grupo">
+            <legend>Pose da mulher</legend>
+            <label class="minigame-penetracao__campo minigame-penetracao__campo--select">
+              <span>Modo</span>
+              <select data-modo-pose aria-label="Modo de pose da mulher"></select>
+            </label>
+          </fieldset>
+
+          <fieldset class="minigame-penetracao__grupo">
+            <legend>Esqueleto / pivô</legend>
+            <label class="minigame-penetracao__campo">
+              <span>Pivô X</span>
+              <input type="number" data-pivo-x step="1" />
+            </label>
+            <label class="minigame-penetracao__campo">
+              <span>Pivô Y</span>
+              <input type="number" data-pivo-y step="1" />
+            </label>
+            <label class="minigame-penetracao__campo">
+              <span>Coluna X</span>
+              <input type="number" data-coluna-x step="1" />
+            </label>
+            <label class="minigame-penetracao__campo">
+              <span>Coluna Y</span>
+              <input type="number" data-coluna-y step="1" />
+            </label>
+            <label class="minigame-penetracao__campo">
+              <span>Pescoço X</span>
+              <input type="number" data-pescoco-x step="1" />
+            </label>
+            <label class="minigame-penetracao__campo">
+              <span>Pescoço Y</span>
+              <input type="number" data-pescoco-y step="1" />
+            </label>
+            <label class="minigame-penetracao__campo">
+              <span>Cintura X</span>
+              <input type="number" data-cintura-x step="1" />
+            </label>
+            <label class="minigame-penetracao__campo">
+              <span>Cintura Y</span>
+              <input type="number" data-cintura-y step="1" />
+            </label>
+            <label class="minigame-penetracao__campo">
+              <span>Buceta X</span>
+              <input type="number" data-buceta-x step="1" />
+            </label>
+            <label class="minigame-penetracao__campo">
+              <span>Buceta Y</span>
+              <input type="number" data-buceta-y step="1" />
+            </label>
+            <label class="minigame-penetracao__campo">
+              <span>Raio buceta</span>
+              <input type="range" data-raio-buceta min="8" max="240" />
+              <output data-raio-buceta-valor></output>
+            </label>
+            <label class="minigame-penetracao__campo">
+              <span>Profundidade (% pau)</span>
+              <input
+                type="range"
+                data-profundidade-pct
+                min="0"
+                max="100"
+                step="1"
+              />
+              <output data-profundidade-pct-valor>0</output>
+            </label>
+            <label class="minigame-penetracao__campo">
+              <span>Entrada (°)</span>
+              <input type="range" data-entrada-graus min="-180" max="180" />
+              <output data-entrada-graus-valor></output>
+            </label>
+            <label class="minigame-penetracao__campo">
+              <span>Aceitação (±°)</span>
+              <input type="range" data-aceitacao-graus min="5" max="90" />
+              <output data-aceitacao-graus-valor></output>
+            </label>
+            <label class="minigame-penetracao__campo">
+              <span>Joelho E X</span>
+              <input type="number" data-joelho-e-x step="1" />
+            </label>
+            <label class="minigame-penetracao__campo">
+              <span>Joelho E Y</span>
+              <input type="number" data-joelho-e-y step="1" />
+            </label>
+            <label class="minigame-penetracao__campo">
+              <span>Joelho D X</span>
+              <input type="number" data-joelho-d-x step="1" />
+            </label>
+            <label class="minigame-penetracao__campo">
+              <span>Joelho D Y</span>
+              <input type="number" data-joelho-d-y step="1" />
+            </label>
+            <label class="minigame-penetracao__campo">
+              <span>Pé E X</span>
+              <input type="number" data-pe-e-x step="1" />
+            </label>
+            <label class="minigame-penetracao__campo">
+              <span>Pé E Y</span>
+              <input type="number" data-pe-e-y step="1" />
+            </label>
+            <label class="minigame-penetracao__campo">
+              <span>Pé D X</span>
+              <input type="number" data-pe-d-x step="1" />
+            </label>
+            <label class="minigame-penetracao__campo">
+              <span>Pé D Y</span>
+              <input type="number" data-pe-d-y step="1" />
+            </label>
+          </fieldset>
+
+          <div class="minigame-penetracao__acoes">
+            <button type="button" class="minigame-penetracao__botao" data-alternar-estocada>
+              Pausar estocada
+            </button>
+            <button
+              type="button"
+              class="minigame-penetracao__botao minigame-penetracao__botao--secundario"
+              data-alternar-guias
+            >
+              Ocultar guias
+            </button>
+            <button
+              type="button"
+              class="minigame-penetracao__botao minigame-penetracao__botao--secundario"
+              data-copiar-config
+            >
+              Copiar posição
+            </button>
+          </div>
+
+          <pre class="minigame-penetracao__config" data-config aria-live="polite"></pre>
+        </aside>
+      </div>
+    </main>
+    <script type="module" src="js/minigame-penetracao.js"></script>
+  </body>
+</html>

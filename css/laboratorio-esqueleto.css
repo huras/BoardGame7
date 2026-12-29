@@ -1,0 +1,260 @@
+.pagina-laboratorio-esqueleto {
+  overflow: hidden;
+  height: 100dvh;
+  background:
+    radial-gradient(
+      90% 60% at 50% 0%,
+      color-mix(in srgb, var(--cor-lua-brilho) 14%, transparent),
+      transparent 55%
+    ),
+    linear-gradient(180deg, var(--cor-ceu), var(--cor-noite) 70%, var(--cor-sombra));
+}
+
+.laboratorio-esqueleto {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  width: 100%;
+  height: 100dvh;
+  max-height: 100dvh;
+  box-sizing: border-box;
+  overflow: hidden;
+  padding:
+    calc(0.55rem + var(--safe-top))
+    calc(1rem + var(--safe-right))
+    calc(0.55rem + var(--safe-bottom))
+    calc(1rem + var(--safe-left));
+}
+
+.laboratorio-esqueleto__cabecalho {
+  flex: 0 0 auto;
+  text-align: center;
+}
+
+.laboratorio-esqueleto__titulo {
+  margin: 0;
+  font-family: var(--fonte-display);
+  font-size: clamp(1.05rem, 2.2vw, 1.35rem);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--cor-destaque-forte);
+  line-height: 1.15;
+}
+
+.laboratorio-esqueleto__sub {
+  margin: 0.25rem 0 0;
+  color: var(--cor-texto-suave);
+  font-size: 0.88rem;
+}
+
+.laboratorio-esqueleto__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(16rem, 20rem);
+  grid-template-areas: "cena painel";
+  gap: 1rem;
+  align-items: stretch;
+  min-height: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+}
+
+.laboratorio-esqueleto__cena {
+  grid-area: cena;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-md);
+  background: color-mix(in srgb, var(--cor-noite) 70%, #000);
+  overflow: hidden;
+}
+
+.laboratorio-esqueleto__cena canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+}
+
+.laboratorio-esqueleto__cena canvas.arrastando {
+  cursor: grabbing;
+}
+
+.laboratorio-esqueleto__aviso {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 1rem;
+  color: var(--cor-texto-suave);
+  pointer-events: none;
+  text-align: center;
+}
+
+.laboratorio-esqueleto__aviso[hidden] {
+  display: none;
+}
+
+.laboratorio-esqueleto__painel {
+  grid-area: painel;
+  display: grid;
+  gap: 0.75rem;
+  padding: 0.85rem;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-md);
+  background: var(--superficie);
+  min-height: 0;
+  height: 100%;
+  max-height: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  align-content: start;
+  scrollbar-gutter: stable;
+}
+
+.laboratorio-esqueleto__grupo {
+  display: grid;
+  gap: 0.55rem;
+  margin: 0;
+  padding: 0.65rem 0.7rem 0.75rem;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-sm);
+}
+
+.laboratorio-esqueleto__grupo legend {
+  padding-inline: 0.35rem;
+  color: var(--cor-destaque-forte);
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+
+.laboratorio-esqueleto__modos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.4rem;
+}
+
+.laboratorio-esqueleto__chip {
+  appearance: none;
+  padding: 0.45rem 0.5rem;
+  border-radius: var(--raio-sm);
+  border: 1px solid var(--borda);
+  background: transparent;
+  color: var(--cor-texto);
+  font: inherit;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+.laboratorio-esqueleto__chip.esta-ativo {
+  border-color: var(--borda-forte);
+  background: color-mix(in srgb, var(--cor-destaque) 22%, var(--cor-noite));
+  font-weight: 700;
+}
+
+.laboratorio-esqueleto__dica {
+  margin: 0;
+  color: var(--cor-texto-suave);
+  font-size: 0.8rem;
+  line-height: 1.35;
+}
+
+.laboratorio-esqueleto__campo {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.35rem 0.55rem;
+  align-items: center;
+  font-size: 0.85rem;
+}
+
+.laboratorio-esqueleto__campo > span {
+  grid-column: 1 / -1;
+  color: var(--cor-texto-suave);
+}
+
+.laboratorio-esqueleto__campo input[type="range"] {
+  width: 100%;
+  accent-color: var(--cor-destaque);
+}
+
+.laboratorio-esqueleto__campo--select {
+  grid-template-columns: 1fr;
+}
+
+.laboratorio-esqueleto__campo--select select {
+  width: 100%;
+  font: inherit;
+  padding: 0.35rem 0.45rem;
+  border-radius: var(--raio-sm);
+  border: 1px solid var(--borda);
+  background: color-mix(in srgb, var(--cor-noite) 55%, transparent);
+  color: var(--cor-texto);
+}
+
+.laboratorio-esqueleto__campo--check {
+  grid-template-columns: 1fr auto;
+}
+
+.laboratorio-esqueleto__campo--check > span {
+  grid-column: auto;
+}
+
+.laboratorio-esqueleto__acoes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.4rem;
+}
+
+.laboratorio-esqueleto__botao {
+  appearance: none;
+  padding: 0.5rem 0.65rem;
+  border-radius: var(--raio-sm);
+  border: 1px solid var(--borda-forte);
+  background: color-mix(in srgb, var(--cor-destaque) 22%, var(--cor-noite));
+  color: var(--cor-texto);
+  font: inherit;
+  font-weight: 600;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.laboratorio-esqueleto__botao--secundario {
+  background: transparent;
+  border-color: var(--borda);
+  font-weight: 500;
+}
+
+.laboratorio-esqueleto__botao:hover,
+.laboratorio-esqueleto__botao:focus-visible {
+  background: color-mix(in srgb, var(--cor-destaque) 34%, var(--cor-noite));
+  outline: none;
+}
+
+.laboratorio-esqueleto__json {
+  margin: 0;
+  max-height: 12rem;
+  overflow: auto;
+  padding: 0.5rem;
+  border-radius: var(--raio-sm);
+  border: 1px solid var(--borda);
+  background: color-mix(in srgb, #000 35%, transparent);
+  color: var(--cor-texto-suave);
+  font-size: 0.7rem;
+  line-height: 1.35;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+@media (max-width: 860px) {
+  .laboratorio-esqueleto__layout {
+    grid-template-columns: minmax(0, 1fr) minmax(13rem, 15rem);
+  }
+
+  .laboratorio-esqueleto__sub {
+    display: none;
+  }
+}

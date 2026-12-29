@@ -1,0 +1,215 @@
+/* Teste de habilidade estilo BG3 — sobrepõe o diálogo (z-index 75) */
+.dado-teste {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: grid;
+  place-items: center;
+  padding: 1.5rem;
+  background: color-mix(in srgb, var(--cor-sombra) 78%, transparent);
+  backdrop-filter: blur(3px);
+  opacity: 0;
+  transition: opacity var(--duracao-media) var(--easing);
+}
+
+.dado-teste[hidden] {
+  display: none;
+}
+
+.dado-teste.esta-visivel {
+  opacity: 1;
+}
+
+.dado-teste__painel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  width: min(22rem, 100%);
+  padding: 1.5rem;
+  border-radius: var(--raio);
+  border: 1px solid var(--borda);
+  background: var(--superficie-forte);
+  box-shadow: var(--sombra-hud);
+  transform: translateY(0.75rem);
+  transition: transform var(--duracao-media) var(--easing);
+}
+
+.dado-teste.esta-visivel .dado-teste__painel {
+  transform: translateY(0);
+}
+
+.dado-teste__cd {
+  margin: 0;
+  font-family: var(--fonte-corpo);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--cor-texto-suave);
+}
+
+.dado-teste__rotulo {
+  margin: 0;
+  font-family: var(--fonte-display);
+  font-size: 1.35rem;
+  color: var(--cor-texto);
+}
+
+/* O d20: silhueta hexagonal via clip-path, número sempre na horizontal */
+.dado-teste__face {
+  display: grid;
+  place-items: center;
+  width: 6.5rem;
+  height: 6.5rem;
+  margin: 0.25rem 0;
+  padding: 0;
+  font-family: var(--fonte-display);
+  font-size: 2.25rem;
+  font-weight: 700;
+  color: var(--cor-destaque-forte);
+  background: color-mix(in srgb, var(--cor-destaque) 16%, var(--cor-noite));
+  border: 2px solid var(--borda-forte);
+  clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+  cursor: pointer;
+  transition:
+    border-color var(--duracao-media) var(--easing),
+    background-color var(--duracao-media) var(--easing),
+    color var(--duracao-media) var(--easing),
+    transform var(--duracao-media) var(--easing);
+}
+
+.dado-teste[data-estado="pronto"] .dado-teste__face:hover,
+.dado-teste[data-estado="pronto"] .dado-teste__face:focus-visible {
+  transform: scale(1.06);
+}
+
+.dado-teste[data-estado="girando"] .dado-teste__face {
+  animation: dado-teste-tremer 0.18s linear infinite;
+  cursor: default;
+}
+
+.dado-teste[data-estado="revelado"] .dado-teste__face {
+  animation: dado-teste-parar var(--duracao-lenta) var(--easing);
+  cursor: default;
+}
+
+.dado-teste[data-tom="sucesso"] .dado-teste__face,
+.dado-teste[data-tom="critico"] .dado-teste__face {
+  border-color: var(--cor-sucesso);
+  color: var(--cor-sucesso);
+  background: color-mix(in srgb, var(--cor-sucesso) 18%, var(--cor-noite));
+}
+
+.dado-teste[data-tom="falha"] .dado-teste__face,
+.dado-teste[data-tom="falha-critica"] .dado-teste__face {
+  border-color: var(--cor-perigo);
+  color: var(--cor-perigo);
+  background: color-mix(in srgb, var(--cor-perigo) 18%, var(--cor-noite));
+}
+
+.dado-teste__conta {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  font-family: var(--fonte-corpo);
+  color: var(--cor-texto-suave);
+}
+
+.dado-teste__modificador {
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.dado-teste__total {
+  font-family: var(--fonte-display);
+  font-size: 1.6rem;
+  color: var(--cor-texto);
+}
+
+.dado-teste__resultado {
+  min-height: 1.4rem;
+  margin: 0;
+  font-family: var(--fonte-corpo);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.dado-teste__resultado[data-tom="sucesso"],
+.dado-teste__resultado[data-tom="critico"] {
+  color: var(--cor-sucesso);
+}
+
+.dado-teste__resultado[data-tom="falha"],
+.dado-teste__resultado[data-tom="falha-critica"] {
+  color: var(--cor-perigo);
+}
+
+.dado-teste__acao {
+  width: 100%;
+  padding: 0.65rem 1rem;
+  font-family: var(--fonte-corpo);
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--cor-noite);
+  background: var(--cor-destaque-forte);
+  border: none;
+  border-radius: var(--raio-sm);
+  cursor: pointer;
+  transition: filter var(--duracao-rapida) var(--easing);
+}
+
+.dado-teste__acao:hover {
+  filter: brightness(1.1);
+}
+
+.dado-teste__acao:focus-visible {
+  outline: none;
+  box-shadow: var(--foco-anel);
+}
+
+.dado-teste__acao--secundaria {
+  color: var(--cor-texto);
+  background: transparent;
+  border: 1px solid var(--borda-forte);
+}
+
+.dado-teste__acao[hidden] {
+  display: none;
+}
+
+@keyframes dado-teste-tremer {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1.04);
+  }
+  25% {
+    transform: translate(-2px, 1px) scale(1.04);
+  }
+  50% {
+    transform: translate(2px, -1px) scale(1.04);
+  }
+  75% {
+    transform: translate(1px, 2px) scale(1.04);
+  }
+}
+
+@keyframes dado-teste-parar {
+  0% {
+    transform: scale(1.2);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dado-teste,
+  .dado-teste__painel,
+  .dado-teste__face {
+    transition: none;
+    animation: none;
+  }
+}

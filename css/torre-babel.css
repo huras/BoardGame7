@@ -1,0 +1,317 @@
+/* Cobre a câmera quando um voo atravessa parede; a opacidade vem do JS a cada quadro. */
+.torre-inf__veu {
+  position: absolute;
+  inset: 0;
+  background: #070605;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.torre-inf__lista {
+  position: absolute;
+  top: calc(0.8rem + var(--safe-top, 0px));
+  right: calc(1rem + var(--safe-right, 0px));
+  display: flex;
+  flex-direction: column;
+  width: min(17rem, calc(100% - 2rem));
+  max-height: calc(100dvh - 13rem);
+  border-radius: var(--raio, 12px);
+  background: color-mix(in srgb, #0e1210 62%, transparent);
+  border: 1px solid color-mix(in srgb, #e8c878 26%, transparent);
+  backdrop-filter: blur(6px);
+  color: #f5ebe0;
+  font: 0.82rem "Nunito Sans", sans-serif;
+}
+
+.torre-inf__lista-titulo {
+  padding: 0.55rem 0.8rem;
+  border: 0;
+  background: none;
+  color: #f0d9a0;
+  font-family: var(--fonte-display, "Cinzel", serif);
+  font-size: 0.95rem;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+
+.torre-inf__lista-titulo::after {
+  content: " ▾";
+}
+
+.torre-inf__lista-titulo[aria-expanded="false"]::after {
+  content: " ▸";
+}
+
+.torre-inf__lista-corpo {
+  overflow-y: auto;
+  padding: 0 0.5rem 0.5rem;
+}
+
+.torre-inf__lista-titulo[aria-expanded="false"] + .torre-inf__lista-corpo {
+  display: none;
+}
+
+.torre-inf__lista-subtitulo {
+  margin: 0.5rem 0.3rem 0.2rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, #f5ebe0 55%, transparent);
+}
+
+.torre-inf__grupo {
+  border-radius: 8px;
+}
+
+.torre-inf__grupo > summary {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.3rem 0.45rem;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  list-style: none;
+}
+
+.torre-inf__grupo > summary::-webkit-details-marker {
+  display: none;
+}
+
+.torre-inf__grupo > summary:hover {
+  background: color-mix(in srgb, #4a3624 70%, transparent);
+}
+
+.torre-inf__grupo[open] > summary {
+  color: #f0d9a0;
+}
+
+.torre-inf__grupo-total {
+  color: color-mix(in srgb, #f5ebe0 60%, transparent);
+  font-variant-numeric: tabular-nums;
+}
+
+.torre-inf__grupo--vazio > summary {
+  color: color-mix(in srgb, #f5ebe0 45%, transparent);
+}
+
+.torre-inf__grupo-itens {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  padding: 0.25rem 0.3rem 0.45rem;
+}
+
+.torre-inf__pessoa,
+.torre-inf__ir {
+  padding: 0.2rem 0.45rem;
+  border-radius: 6px;
+  border: 1px solid color-mix(in srgb, #e8c878 30%, transparent);
+  background: color-mix(in srgb, #2c2118 85%, transparent);
+  color: #f5ebe0;
+  font: 600 0.74rem "Nunito Sans", sans-serif;
+  cursor: pointer;
+}
+
+.torre-inf__pessoa:hover,
+.torre-inf__ir:hover {
+  background: color-mix(in srgb, #b8862e 60%, #2c2118);
+}
+
+.torre-inf__ir {
+  width: 100%;
+  border-style: dashed;
+}
+
+.torre-inf__grupo-mais {
+  width: 100%;
+  margin: 0;
+  color: color-mix(in srgb, #f5ebe0 55%, transparent);
+  font-size: 0.72rem;
+}
+
+/* HUD do personagem controlado */
+.torre-inf__hud {
+  position: absolute;
+  left: calc(1rem + var(--safe-left, 0px));
+  bottom: calc(3.4rem + var(--safe-bottom, 0px));
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 0.55rem 0.75rem;
+  border-radius: var(--raio, 12px);
+  background: color-mix(in srgb, #0e1210 62%, transparent);
+  border: 1px solid color-mix(in srgb, #e8c878 26%, transparent);
+  backdrop-filter: blur(6px);
+  color: #f5ebe0;
+  font: 0.8rem "Nunito Sans", sans-serif;
+  pointer-events: none;
+}
+
+.torre-inf__hud[hidden],
+.torre-inf__alvo[hidden],
+.torre-inf__mira[hidden],
+.torre-inf__dica[hidden] {
+  display: none;
+}
+
+.torre-inf__vida {
+  display: flex;
+  gap: 0.15rem;
+  font-size: 1.35rem;
+  line-height: 1;
+}
+
+.torre-inf__coracao {
+  --cheio: 100%;
+  background: conic-gradient(#e2553c var(--cheio), color-mix(in srgb, #4a3a30 85%, transparent) 0);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.6));
+}
+
+.torre-inf__coracao[data-quartos="3"] {
+  --cheio: 75%;
+}
+
+.torre-inf__coracao[data-quartos="2"] {
+  --cheio: 50%;
+}
+
+.torre-inf__coracao[data-quartos="1"] {
+  --cheio: 25%;
+}
+
+.torre-inf__coracao[data-quartos="0"] {
+  --cheio: 0%;
+}
+
+.torre-inf__maos {
+  display: flex;
+  gap: 0.9rem;
+  margin: 0;
+}
+
+.torre-inf__mao dt {
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, #f5ebe0 55%, transparent);
+}
+
+.torre-inf__mao dd {
+  margin: 0;
+  font-weight: 700;
+  color: #f0d9a0;
+}
+
+.torre-inf__dica {
+  margin: 0;
+  font-weight: 600;
+  color: #f5ebe0;
+}
+
+/* Marcador do alvo travado: o JS move o canto superior esquerdo até a cabeça do alvo. */
+.torre-inf__alvo {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.torre-inf__alvo::before {
+  content: "";
+  position: absolute;
+  left: -0.55rem;
+  top: -1.1rem;
+  width: 1.1rem;
+  height: 1.1rem;
+  border: 2px solid #f0a040;
+  transform: rotate(45deg);
+  box-shadow: 0 0 6px rgb(240 160 64 / 0.7);
+  animation: torre-inf-alvo 0.9s ease-in-out infinite alternate;
+}
+
+@keyframes torre-inf-alvo {
+  to {
+    transform: rotate(45deg) scale(0.75);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .torre-inf__alvo::before {
+    animation: none;
+  }
+}
+
+/* Barras de vida acima da cabeça: o JS move o canto de cada uma até o ponto acima do alvo. */
+.torre-inf__barras {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.torre-inf__barra-vida {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+}
+
+.torre-inf__barra-vida[hidden] {
+  display: none;
+}
+
+/* Acima do losango do alvo travado, que ocupa até 1,1rem acima do ponto. */
+.torre-inf__barra-vida::before,
+.torre-inf__barra-vida-cheia {
+  position: absolute;
+  left: -1.4rem;
+  top: -1.85rem;
+  height: 0.32rem;
+  border-radius: 2px;
+}
+
+.torre-inf__barra-vida::before {
+  content: "";
+  width: 2.8rem;
+  background: color-mix(in srgb, #0e1210 75%, transparent);
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.55);
+}
+
+.torre-inf__barra-vida-cheia {
+  display: block;
+  width: calc(2.8rem * var(--vida, 1));
+  background: #e2553c;
+  transition: width 0.2s ease-out;
+}
+
+.torre-inf__barra-vida[data-critica="1"] .torre-inf__barra-vida-cheia {
+  background: #f0a040;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .torre-inf__barra-vida-cheia {
+    transition: none;
+  }
+}
+
+.torre-inf__mira {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
+  border-radius: 50%;
+  background: color-mix(in srgb, #f5ebe0 75%, transparent);
+  pointer-events: none;
+}

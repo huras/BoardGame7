@@ -1,0 +1,265 @@
+.pagina-minigame-relogio {
+  --oficina-latão: #c9a46a;
+  --oficina-latão-claro: #e8c98a;
+  --oficina-aço: #8a9aaa;
+  --oficina-madeira: #3a2418;
+  --oficina-sombra: #120c08;
+  --oficina-brilho: #f2e6c8;
+  --oficina-alerta: #e87878;
+  --oficina-ok: #78c8a0;
+
+  overflow: hidden;
+  background:
+    radial-gradient(
+      65% 50% at 50% 12%,
+      color-mix(in srgb, var(--oficina-latão) 18%, transparent),
+      transparent 55%
+    ),
+    radial-gradient(
+      90% 70% at 50% 100%,
+      color-mix(in srgb, var(--oficina-sombra) 80%, transparent),
+      transparent 60%
+    ),
+    linear-gradient(180deg, #2a1c12 0%, #16100c 50%, #0a0806 100%);
+}
+
+.oficina-relogio {
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  gap: 0.75rem;
+  height: 100dvh;
+  padding:
+    calc(0.85rem + var(--safe-top))
+    calc(0.85rem + var(--safe-right))
+    calc(0.85rem + var(--safe-bottom))
+    calc(0.85rem + var(--safe-left));
+  max-width: 64rem;
+  margin-inline: auto;
+}
+
+.oficina-relogio__cabecalho {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+}
+
+.oficina-relogio__titulo-bloco {
+  min-width: min(100%, 16rem);
+}
+
+.oficina-relogio__titulo {
+  margin: 0;
+  font-family: var(--fonte-display);
+  font-size: clamp(1.45rem, 3.8vw, 2rem);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--oficina-brilho);
+  text-shadow: 0 0.15rem 1.2rem color-mix(in srgb, var(--oficina-latão) 40%, transparent);
+}
+
+.oficina-relogio__subtitulo {
+  margin: 0.25rem 0 0;
+  font-size: 0.88rem;
+  color: color-mix(in srgb, var(--oficina-latão-claro) 65%, var(--cor-texto-suave));
+}
+
+.oficina-relogio__seletor {
+  display: grid;
+  gap: 0.28rem;
+  min-width: 12rem;
+}
+
+.oficina-relogio__seletor-rotulo {
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--oficina-latão) 55%, transparent);
+}
+
+.oficina-relogio__seletor select {
+  appearance: none;
+  font: inherit;
+  color: var(--oficina-brilho);
+  border: 1px solid color-mix(in srgb, var(--oficina-latão) 45%, transparent);
+  border-radius: var(--raio-sm);
+  padding: 0.55rem 2rem 0.55rem 0.75rem;
+  background-color: color-mix(in srgb, var(--oficina-sombra) 70%, transparent);
+  background-image:
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--oficina-madeira) 35%, transparent),
+      color-mix(in srgb, #0a0806 70%, transparent)
+    ),
+    linear-gradient(45deg, transparent 50%, var(--oficina-latão) 50%),
+    linear-gradient(135deg, var(--oficina-latão) 50%, transparent 50%);
+  background-position:
+    0 0,
+    calc(100% - 14px) calc(50% - 2px),
+    calc(100% - 9px) calc(50% - 2px);
+  background-size:
+    auto,
+    5px 5px,
+    5px 5px;
+  background-repeat: no-repeat;
+  cursor: pointer;
+}
+
+.oficina-relogio__seletor select:focus-visible {
+  outline: none;
+  box-shadow: var(--foco-anel);
+}
+
+.oficina-relogio__hud {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.oficina-relogio__stat {
+  display: grid;
+  gap: 0.15rem;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid color-mix(in srgb, var(--oficina-latão) 22%, transparent);
+  border-radius: var(--raio-sm);
+  background: color-mix(in srgb, var(--oficina-sombra) 55%, transparent);
+}
+
+.oficina-relogio__stat-rotulo {
+  font-size: 0.65rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--oficina-latão) 50%, transparent);
+}
+
+.oficina-relogio__stat-valor {
+  font-family: var(--fonte-display);
+  font-size: 1.05rem;
+  color: var(--oficina-brilho);
+  font-variant-numeric: tabular-nums;
+}
+
+.oficina-relogio__arena {
+  position: relative;
+  min-height: 0;
+  border: 1px solid color-mix(in srgb, var(--oficina-latão) 28%, transparent);
+  border-radius: var(--raio);
+  overflow: hidden;
+  background: #0e0a08;
+  box-shadow: var(--sombra-hud);
+}
+
+.oficina-relogio__canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+}
+
+.oficina-relogio__canvas.esta-arrastando {
+  cursor: grabbing;
+}
+
+.oficina-relogio__vinheta {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(
+      70% 65% at 50% 45%,
+      transparent 45%,
+      color-mix(in srgb, var(--oficina-sombra) 55%, transparent) 100%
+    );
+}
+
+.oficina-relogio__feedback {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  margin: 0;
+  padding: 0.85rem 1.25rem;
+  max-width: min(90%, 22rem);
+  text-align: center;
+  font-family: var(--fonte-display);
+  font-size: clamp(1.1rem, 3vw, 1.45rem);
+  color: var(--oficina-brilho);
+  background: color-mix(in srgb, var(--oficina-sombra) 78%, transparent);
+  border: 1px solid color-mix(in srgb, var(--oficina-latão) 45%, transparent);
+  border-radius: var(--raio);
+  backdrop-filter: blur(6px);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.oficina-relogio__feedback[data-tipo="sucesso"] {
+  border-color: color-mix(in srgb, var(--oficina-ok) 55%, transparent);
+  color: var(--oficina-ok);
+}
+
+.oficina-relogio__feedback[data-tipo="erro"] {
+  border-color: color-mix(in srgb, var(--oficina-alerta) 55%, transparent);
+  color: var(--oficina-alerta);
+}
+
+.oficina-relogio__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  justify-content: center;
+}
+
+.oficina-relogio__botao {
+  font: inherit;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--oficina-sombra);
+  background: linear-gradient(180deg, var(--oficina-latão-claro), var(--oficina-latão));
+  border: 1px solid color-mix(in srgb, var(--oficina-brilho) 35%, transparent);
+  border-radius: var(--raio-sm);
+  padding: 0.65rem 1.15rem;
+  cursor: pointer;
+  transition:
+    transform var(--duracao-rapida) var(--easing),
+    filter var(--duracao-rapida) var(--easing);
+}
+
+.oficina-relogio__botao:hover {
+  filter: brightness(1.08);
+}
+
+.oficina-relogio__botao:active {
+  transform: translateY(1px);
+}
+
+.oficina-relogio__botao:focus-visible {
+  outline: none;
+  box-shadow: var(--foco-anel);
+}
+
+.oficina-relogio__botao:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  filter: none;
+  transform: none;
+}
+
+.oficina-relogio__botao--secundario {
+  color: var(--oficina-brilho);
+  background: color-mix(in srgb, var(--oficina-madeira) 70%, transparent);
+  border-color: color-mix(in srgb, var(--oficina-latão) 35%, transparent);
+}
+
+@media (max-width: 640px) {
+  .oficina-relogio__hud {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .oficina-relogio__botao {
+    transition: none;
+  }
+}

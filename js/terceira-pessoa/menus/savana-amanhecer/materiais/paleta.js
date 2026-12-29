@@ -1,0 +1,22 @@
+/** Cores-guia da savana ao amanhecer, tiradas da referência. */
+export const PALETA = Object.freeze({
+  ceuTopo: 0x7a78b0,
+  ceuMeio: 0xe08a90,
+  ceuHorizonte: 0xffb878,
+  sol: 0xffc890,
+  nuvemSombra: 0x9a6a88,
+  nuvemLuz: 0xffa080,
+  luzSol: 0xffb070,
+  luzCeu: 0xb898b8,
+  luzChao: 0x3a2a18,
+  nevoaPerto: 0x8a6850,
+  nevoaMeio: 0xc88870,
+  nevoaLonge: 0xe0a090,
+  folha: 0x4a5a24,
+  capim: 0x7c7040,
+  capimVerde: 0x4a5a22,
+  rocha: 0x8a6a5c,
+  musgo: 0x4a5a20,
+  casca: 0x4a3428,
+  flor: 0xd8b0d0,
+});

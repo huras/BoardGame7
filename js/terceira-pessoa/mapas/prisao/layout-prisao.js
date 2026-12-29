@@ -1,0 +1,81 @@
+/** Planta da prisão de segurança máxima. A fuga segue para o norte (−Z). */
+
+export const ALTURA = 4.6;
+export const ESPESSURA = 0.5;
+export const PORTA = { largura: 2.4, altura: 3.0 };
+
+export const SALAS = [
+  { id: "cela-gelo", nome: "Cela de contenção térmica", x: [-5, 5], z: [0, 8] },
+  { id: "corredor", nome: "Corredor de contenção", x: [-4, 4], z: [-30, 0] },
+  { id: "cela-fogo", nome: "Cela antifogo", x: [-12, -4], z: [-14, -3] },
+  { id: "cela-eletricidade", nome: "Cela isolante", x: [4, 12], z: [-14, -3] },
+  { id: "cela-forca", nome: "Cela reforçada", x: [-12, -4], z: [-27, -16] },
+  { id: "cela-teleporte", nome: "Cela de supressão", x: [4, 12], z: [-27, -16] },
+  { id: "pertences", nome: "Sala de pertences", x: [-7, 7], z: [-42, -30] },
+  { id: "controle", nome: "Sala de controle", x: [-8, 8], z: [-56, -42] },
+  { id: "eclusa", nome: "Eclusa de segurança", x: [-3, 3], z: [-64, -56] },
+  { id: "patio", nome: "Pátio externo", x: [-18, 18], z: [-104, -64] },
+];
+
+export const SALA = Object.fromEntries(SALAS.map((s) => [s.id, s]));
+
+/** Celas especiais vistas do corredor. `lado` é o lado do corredor em que ficam. */
+export const CELAS_ESPECIAIS = [
+  { id: "cela-fogo", lado: -1, titulo: "CONTENÇÃO · FOGO", detalhe: "OXIGÊNIO 12% · SUPRESSÃO A GÁS", cor: "#ff8a4a" },
+  { id: "cela-eletricidade", lado: 1, titulo: "CONTENÇÃO · ELETRICIDADE", detalhe: "GAIOLA DE FARADAY ATIVA", cor: "#ffe04a" },
+  { id: "cela-forca", lado: -1, titulo: "CONTENÇÃO · SUPERFORÇA", detalhe: "ESCORAS HIDRÁULICAS 400 BAR", cor: "#ff5a5a" },
+  { id: "cela-teleporte", lado: 1, titulo: "CONTENÇÃO · TELETRANSPORTE", detalhe: "CAMPO SUPRESSOR ESTÁVEL", cor: "#c08aff" },
+];
+
+/** Portas de segurança no eixo da fuga. `etapa` é a etapa da fuga que destranca a porta. */
+export const PORTAS = [
+  { id: "porta-cela", a: "cela-gelo", b: "corredor", z: 0, etapa: "corredor" },
+  { id: "porta-pertences", a: "corredor", b: "pertences", z: -30, etapa: null },
+  { id: "porta-controle", a: "pertences", b: "controle", z: -42, etapa: "console" },
+  { id: "porta-eclusa", a: "controle", b: "eclusa", z: -56, etapa: "saida" },
+  { id: "porta-patio", a: "eclusa", b: "patio", z: -64, etapa: "saida" },
+];
+
+export const PONTO_INICIAL = [0, 0, 4.5];
+export const RUMO_INICIAL = Math.PI;
+
+export const ALVOS = {
+  grade: { x: 4.6, y: 0.7, z: 4.5 },
+  trava: { x: 0, y: 1.2, z: 0.45 },
+  pertences: { x: -5.9, y: 1.1, z: -36 },
+  console: { x: 5.6, y: 1.1, z: -49 },
+  saida: { x: 0, y: 0, z: -101 },
+};
+
+export const FIM_CORREDOR = -27.5;
+export const RAIO_SAIDA = 3.5;
+
+/** Pontos de retorno por etapa. */
+export const RETORNOS = {
+  aquecimento: { x: 0, z: 4.5 },
+  trava: { x: 0, z: 4.5 },
+  corredor: { x: 0, z: -2.5 },
+  pertences: { x: 0, z: -32.5 },
+  console: { x: 0, z: -39.5 },
+  saida: { x: 0, z: -53.5 },
+  livre: { x: 0, z: -99 },
+};
+
+export const GUARDAS = [
+  { posto: { x: 3.5, z: -38, rumo: 0 } },
+  { posto: { x: -1.5, z: -50, rumo: 0 }, rota: [{ x: -2, z: -45, espera: 2 }, { x: 2, z: -52, espera: 2 }] },
+  { posto: { x: -7, z: -80, rumo: 0 }, rota: [{ x: -10, z: -76, espera: 2 }, { x: 8, z: -84, espera: 2 }] },
+  { posto: { x: 6, z: -94, rumo: 0 } },
+];
+
+export const REFORCOS = [
+  { x: -14, z: -100, rumo: 0 },
+  { x: 14, z: -100, rumo: 0 },
+];
+
+export const LIMITES = { x: [-18, 18], z: [-104, 8] };
+
+export function salaEm(x, z) {
+  for (const s of SALAS) if (x >= s.x[0] && x < s.x[1] && z >= s.z[0] && z < s.z[1]) return s.id;
+  return null;
+}

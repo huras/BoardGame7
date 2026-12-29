@@ -1,0 +1,854 @@
+.pagina-terceira-pessoa {
+  overflow: hidden;
+  height: 100dvh;
+  margin: 0;
+  background: #1a140e;
+}
+
+.terceira-pessoa {
+  position: relative;
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+.terceira-pessoa__canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+}
+
+.terceira-pessoa__painel {
+  position: absolute;
+  top: calc(0.6rem + var(--safe-top, 0px));
+  right: calc(1rem + var(--safe-right, 0px));
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.terceira-pessoa__seletor {
+  padding: 0.3rem 0.6rem;
+  border: 1px solid #b9a78f;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 0.85rem;
+  color: #2c2118;
+  background: rgb(255 255 255 / 80%);
+}
+
+.terceira-pessoa__seletor optgroup {
+  color: #7a5a36;
+  font-style: normal;
+  font-weight: 700;
+}
+
+.terceira-pessoa__seletor option {
+  color: #2c2118;
+  font-weight: 400;
+}
+
+.terceira-pessoa__opcao {
+  margin-right: 0.6rem;
+  font-size: 0.85rem;
+  color: #2c2118;
+}
+
+.terceira-pessoa__ajuda {
+  position: absolute;
+  left: calc(1rem + var(--safe-left, 0px));
+  bottom: calc(0.8rem + var(--safe-bottom, 0px));
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: flex-start;
+  gap: 0.45rem;
+}
+
+.terceira-pessoa__ajuda-botao {
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 1px solid rgb(245 235 224 / 35%);
+  border-radius: 50%;
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1;
+  color: #f5ebe0;
+  background: rgb(20 16 12 / 62%);
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s;
+}
+
+.terceira-pessoa__ajuda-botao:hover,
+.terceira-pessoa__ajuda-botao[aria-expanded="true"] {
+  border-color: rgb(245 235 224 / 70%);
+  background: rgb(60 44 30 / 80%);
+}
+
+.terceira-pessoa__ajuda-botao:focus-visible {
+  outline: 2px solid #ffd23f;
+  outline-offset: 2px;
+}
+
+.terceira-pessoa__dica {
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  max-width: min(36rem, 90vw);
+  border-radius: 0.6rem;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: #f5ebe0;
+  background: rgb(20 16 12 / 62%);
+  pointer-events: none;
+}
+
+.terceira-pessoa__dica[hidden] {
+  display: none;
+}
+
+.terceira-pessoa__dica kbd {
+  padding: 0 0.3rem;
+  border: 1px solid rgb(245 235 224 / 35%);
+  border-radius: 0.25rem;
+  font-family: inherit;
+  font-size: 0.75rem;
+}
+
+.terceira-pessoa__mira {
+  --carga: 0;
+  --giro: 0deg;
+  --cor-nivel: #ffd23f;
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: 3rem;
+  height: 3rem;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  transition:
+    opacity 0.15s,
+    scale 0.15s;
+}
+
+/* Fora da mira a retícula continua na tela (tiro do quadril), só mais apagada. */
+.terceira-pessoa__mira[data-repouso] {
+  opacity: 0.85;
+  scale: 0.88;
+}
+
+/* Formato próprio de cada arma; só o da arma na mão aparece. */
+.terceira-pessoa__mira-forma {
+  display: none;
+  transform-box: view-box;
+  transform-origin: 24px 24px;
+  filter: drop-shadow(0 0 0.8px rgb(0 0 0 / 95%)) drop-shadow(0 0 2px rgb(0 0 0 / 55%));
+}
+
+.terceira-pessoa__mira[data-arma="canhao"] [data-forma="canhao"],
+.terceira-pessoa__mira[data-arma="missil"] [data-forma="missil"],
+.terceira-pessoa__mira[data-arma="granada"] [data-forma="granada"],
+.terceira-pessoa__mira[data-arma="metralhadora"] [data-forma="metralhadora"],
+.terceira-pessoa__mira[data-arma="laser"] [data-forma="laser"] {
+  display: inline;
+}
+
+.terceira-pessoa__mira-traco {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Canhão: os quatro traços fecham sobre o centro conforme carrega. */
+[data-forma="canhao"] {
+  transform: scale(calc(1.1 - var(--carga) * 0.0026));
+}
+
+/* Mísseis: os colchetes apertam durante a trava e giram 45° quando trava. */
+[data-forma="missil"] {
+  transform: scale(calc(1.12 - var(--carga) * 0.0032));
+  transition: rotate 0.12s;
+}
+
+.terceira-pessoa__mira[data-pulsando][data-arma="missil"] [data-forma="missil"] {
+  rotate: 45deg;
+}
+
+.terceira-pessoa__mira[data-pulsando][data-arma="missil"] .terceira-pessoa__mira-traco {
+  stroke: var(--cor-nivel);
+}
+
+/* Metralhadora: três dentes que giram com o rotor e abrem com o calor (espalhamento). */
+[data-forma="metralhadora"] {
+  transform: rotate(var(--giro));
+}
+
+.terceira-pessoa__mira-dente {
+  transform: translateY(calc(var(--carga) * -0.05px));
+}
+
+/* Laser: fios finos de luneta e três garras que fecham sobre o centro com a carga. */
+.terceira-pessoa__mira-fio {
+  stroke-width: 1.2;
+}
+
+.terceira-pessoa__mira-garra {
+  transform: translateY(calc(var(--carga) * 0.06px));
+}
+
+.terceira-pessoa__mira[data-arma="laser"] .terceira-pessoa__mira-garra {
+  stroke: color-mix(in srgb, #fff calc(100% - var(--carga) * 0.6%), var(--cor-nivel));
+}
+
+/* Carga quase cheia: as garras tremem como as do braço. */
+.terceira-pessoa__mira[data-pulsando] .terceira-pessoa__mira-garras {
+  transform-box: view-box;
+  transform-origin: 24px 24px;
+  animation: terceira-pessoa-garras 0.06s steps(2) infinite;
+}
+
+@keyframes terceira-pessoa-garras {
+  to {
+    transform: rotate(4deg) scale(0.96);
+  }
+}
+
+.terceira-pessoa__mira[hidden] {
+  display: none;
+}
+
+.terceira-pessoa__mira-svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.terceira-pessoa__mira-trilho,
+.terceira-pessoa__mira-carga {
+  fill: none;
+  stroke-width: 2.5;
+}
+
+.terceira-pessoa__mira-trilho {
+  stroke: rgb(255 255 255 / 45%);
+  filter: drop-shadow(0 0 0.8px rgb(0 0 0 / 60%));
+  stroke-dasharray: 6 6.5;
+}
+
+.terceira-pessoa__mira-carga {
+  stroke: var(--cor-nivel);
+  stroke-linecap: round;
+  stroke-dasharray: calc(var(--carga) * 1px) 100px;
+  filter: drop-shadow(0 0 3px var(--cor-nivel));
+  transition: stroke 0.12s;
+}
+
+.terceira-pessoa__mira[data-pulsando] .terceira-pessoa__mira-carga {
+  animation: terceira-pessoa-carga-cheia 0.16s ease-in-out infinite alternate;
+}
+
+/* Retícula por arma: mísseis com trilho em colchetes e ponto em losango vazado. */
+.terceira-pessoa__mira[data-arma="missil"] .terceira-pessoa__mira-trilho {
+  stroke-dasharray: 16 9;
+}
+
+.terceira-pessoa__mira[data-arma="missil"] .terceira-pessoa__mira-ponto {
+  width: 0.55rem;
+  height: 0.55rem;
+  border: 2px solid #fff;
+  border-radius: 1px;
+  background: transparent;
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+
+/* Granadas: quatro marcas no trilho e ponto em anel (o arco mostra onde cai). */
+.terceira-pessoa__mira[data-arma="granada"] .terceira-pessoa__mira-trilho {
+  stroke-dasharray: 3 22;
+  stroke-width: 4;
+}
+
+.terceira-pessoa__mira[data-arma="granada"] .terceira-pessoa__mira-ponto {
+  width: 0.6rem;
+  height: 0.6rem;
+  border: 2px solid #fff;
+  background: transparent;
+}
+
+/* Metralhadora: anel maior e fino (barra de calor) com ponto mínimo. */
+.terceira-pessoa__mira[data-arma="metralhadora"] {
+  width: 3.8rem;
+  height: 3.8rem;
+}
+
+.terceira-pessoa__mira[data-arma="metralhadora"] .terceira-pessoa__mira-trilho {
+  stroke-dasharray: 2 3;
+}
+
+.terceira-pessoa__mira[data-arma="metralhadora"] .terceira-pessoa__mira-ponto {
+  width: 0.22rem;
+  height: 0.22rem;
+}
+
+.terceira-pessoa__arma-status {
+  position: absolute;
+  inset: calc(50% + 2.3rem) auto auto 50%;
+  margin: 0;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: #fff;
+  text-shadow:
+    0 0 3px rgb(0 0 0 / 85%),
+    0 1px 1px rgb(0 0 0 / 70%);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.terceira-pessoa__arma-status[hidden] {
+  display: none;
+}
+
+.terceira-pessoa__arma-status[data-alerta] {
+  color: #ff6a3d;
+  animation: terceira-pessoa-alerta 0.22s steps(2, jump-none) infinite;
+}
+
+@keyframes terceira-pessoa-alerta {
+  to {
+    opacity: 0.35;
+  }
+}
+
+/* Colchete de trava sobre o alvo: fecha conforme a trava forma e gira 45° quando trava. */
+.terceira-pessoa__trava {
+  --fracao: 0;
+  --cor-trava: #ffb02e;
+  --canto: 0.7rem;
+  position: absolute;
+  width: 2.6rem;
+  height: 2.6rem;
+  background:
+    linear-gradient(var(--cor-trava) 0 0) top left / var(--canto) 2px no-repeat,
+    linear-gradient(var(--cor-trava) 0 0) top left / 2px var(--canto) no-repeat,
+    linear-gradient(var(--cor-trava) 0 0) top right / var(--canto) 2px no-repeat,
+    linear-gradient(var(--cor-trava) 0 0) top right / 2px var(--canto) no-repeat,
+    linear-gradient(var(--cor-trava) 0 0) bottom left / var(--canto) 2px no-repeat,
+    linear-gradient(var(--cor-trava) 0 0) bottom left / 2px var(--canto) no-repeat,
+    linear-gradient(var(--cor-trava) 0 0) bottom right / var(--canto) 2px no-repeat,
+    linear-gradient(var(--cor-trava) 0 0) bottom right / 2px var(--canto) no-repeat;
+  filter: drop-shadow(0 0 2px rgb(0 0 0 / 80%));
+  transform: translate(-50%, -50%) scale(calc(2.1 - var(--fracao) * 1.1));
+  transition: transform 0.08s linear;
+  pointer-events: none;
+}
+
+.terceira-pessoa__trava[hidden] {
+  display: none;
+}
+
+.terceira-pessoa__trava[data-estado="travado"] {
+  --cor-trava: #ff3030;
+  transform: translate(-50%, -50%) rotate(45deg) scale(0.9);
+  animation: terceira-pessoa-travado 0.18s ease-in-out infinite alternate;
+}
+
+@keyframes terceira-pessoa-travado {
+  to {
+    opacity: 0.6;
+  }
+}
+
+/* Auto-mira do tiro do quadril: losango discreto no peito do alvo; fecha ao adquirir e acende atirando. */
+.terceira-pessoa__auto-mira {
+  --cor-auto-mira: #7ff3ff;
+  position: absolute;
+  width: 0.9rem;
+  height: 0.9rem;
+  border: 2px solid var(--cor-auto-mira);
+  border-radius: 2px;
+  opacity: 0.55;
+  filter: drop-shadow(0 0 2px rgb(0 0 0 / 85%));
+  transform: translate(-50%, -50%) rotate(45deg);
+  transition: opacity 0.1s linear;
+  pointer-events: none;
+}
+
+.terceira-pessoa__auto-mira[hidden] {
+  display: none;
+}
+
+.terceira-pessoa__auto-mira[data-troca] {
+  animation: terceira-pessoa-auto-mira 0.16s ease-out;
+}
+
+.terceira-pessoa__auto-mira[data-disparando] {
+  --cor-auto-mira: #ff5a4a;
+  opacity: 0.95;
+}
+
+@keyframes terceira-pessoa-auto-mira {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) rotate(45deg) scale(2.4);
+  }
+}
+
+/* Painel das armas: tecla, nome e a cor de cada uma; a ativa acende. */
+.terceira-pessoa__armas {
+  position: absolute;
+  right: calc(1rem + var(--safe-right, 0px));
+  bottom: calc(0.8rem + var(--safe-bottom, 0px));
+  display: flex;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  pointer-events: none;
+}
+
+.terceira-pessoa__armas[hidden] {
+  display: none;
+}
+
+.terceira-pessoa__arma {
+  --cor-arma: #fff;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.55rem;
+  border-bottom: 3px solid color-mix(in srgb, var(--cor-arma) 45%, transparent);
+  border-radius: 0.45rem;
+  font-size: 0.75rem;
+  color: rgb(245 235 224 / 70%);
+  background: rgb(20 16 12 / 55%);
+  transition:
+    transform 0.12s ease-out,
+    background 0.12s;
+}
+
+.terceira-pessoa__arma kbd {
+  padding: 0 0.3rem;
+  border: 1px solid rgb(245 235 224 / 35%);
+  border-radius: 0.25rem;
+  font-family: inherit;
+  font-size: 0.7rem;
+}
+
+.terceira-pessoa__arma[data-ativa] {
+  border-bottom-color: var(--cor-arma);
+  color: #fff;
+  background: rgb(20 16 12 / 82%);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--cor-arma) 55%, transparent);
+  transform: translateY(-3px);
+}
+
+.terceira-pessoa__armas[data-trocando] .terceira-pessoa__arma[data-ativa] {
+  animation: terceira-pessoa-trocando 0.12s ease-in-out infinite alternate;
+}
+
+@keyframes terceira-pessoa-trocando {
+  to {
+    opacity: 0.55;
+  }
+}
+
+.terceira-pessoa__mira-ponto {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: 0.3rem;
+  height: 0.3rem;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: #fff;
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 45%),
+    0 0 6px var(--cor-nivel);
+}
+
+@keyframes terceira-pessoa-carga-cheia {
+  to {
+    stroke-width: 4;
+    opacity: 0.7;
+  }
+}
+
+/* Marcador de acerto: um "X" com o miolo vazado que abre um pouco enquanto some. */
+.terceira-pessoa__acerto {
+  --acerto: 0;
+  --cor-acerto: #fff;
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: 1.7rem;
+  height: 1.7rem;
+  opacity: var(--acerto);
+  transform: translate(-50%, -50%) scale(calc(1.35 - var(--acerto) * 0.35));
+  pointer-events: none;
+}
+
+.terceira-pessoa__acerto[hidden] {
+  display: none;
+}
+
+.terceira-pessoa__acerto[data-tipo="critico"] {
+  --cor-acerto: #ffd23f;
+  width: 2.2rem;
+  height: 2.2rem;
+}
+
+.terceira-pessoa__acerto[data-tipo="ricochete"] {
+  --cor-acerto: #9fb3c8;
+}
+
+.terceira-pessoa__acerto::before,
+.terceira-pessoa__acerto::after {
+  content: "";
+  position: absolute;
+  inset: 50% 0 auto;
+  height: 2.5px;
+  margin-top: -1.25px;
+  background: linear-gradient(
+    to right,
+    var(--cor-acerto) 0 34%,
+    transparent 34% 66%,
+    var(--cor-acerto) 66% 100%
+  );
+  filter: drop-shadow(0 0 1px rgb(0 0 0 / 80%));
+}
+
+.terceira-pessoa__acerto::before {
+  transform: rotate(45deg);
+}
+
+.terceira-pessoa__acerto::after {
+  transform: rotate(-45deg);
+}
+
+.terceira-pessoa__placar {
+  position: absolute;
+  top: calc(0.6rem + var(--safe-top, 0px));
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0.35rem 1rem 0.45rem;
+  border-radius: 0.7rem;
+  color: #f5ebe0;
+  background: rgb(20 16 12 / 62%);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.terceira-pessoa__placar[hidden] {
+  display: none;
+}
+
+.terceira-pessoa__placar-pontos {
+  font-family: var(--fonte-display, "Cinzel", serif);
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.terceira-pessoa__placar-pontos::after {
+  content: attr(data-multiplicador);
+  margin-left: 0.4rem;
+  font-size: 0.95rem;
+  color: #ffd23f;
+}
+
+.terceira-pessoa__placar-detalhe {
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.85;
+}
+
+.terceira-pessoa__status {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  margin: 0;
+  transform: translate(-50%, -50%);
+  font-size: 0.95rem;
+  color: #3a2c1e;
+  pointer-events: none;
+}
+
+.terceira-pessoa__status:empty {
+  display: none;
+}
+
+.terceira-pessoa__hud {
+  position: absolute;
+  /* Abaixo do minimapa (mesma largura de terceira-pessoa-minimapa.css). */
+  top: calc(2.8rem + clamp(8.5rem, 15vw, 11.5rem) + var(--safe-top, 0px));
+  left: calc(1rem + var(--safe-left, 0px));
+  margin: 0;
+  padding: 0.6rem 0.8rem;
+  border-radius: 0.5rem;
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-size: 0.72rem;
+  line-height: 1.4;
+  white-space: pre;
+  color: #e9f2ff;
+  background: rgb(10 16 24 / 72%);
+  pointer-events: none;
+}
+
+/* Combustível da flutuação (corpos com botas-foguete): barra curta abaixo da mira. */
+.terceira-pessoa__combustivel {
+  --nivel: 1;
+  --cor-combustivel: #3fe0e8;
+  position: absolute;
+  inset: calc(50% + 4rem) auto auto 50%;
+  width: 4.5rem;
+  height: 0.32rem;
+  border-radius: 999px;
+  background: rgb(10 16 24 / 55%);
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 35%);
+  opacity: 0;
+  transform: translateX(-50%);
+  transition: opacity 0.25s ease;
+  pointer-events: none;
+}
+
+.terceira-pessoa__combustivel[hidden] {
+  display: none;
+}
+
+.terceira-pessoa__combustivel[data-visivel] {
+  opacity: 1;
+}
+
+.terceira-pessoa__combustivel-nivel {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--cor-combustivel);
+  transform: scaleX(var(--nivel));
+  transform-origin: left center;
+}
+
+.terceira-pessoa__combustivel[data-ativo] {
+  --cor-combustivel: #ff9a3d;
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 55%),
+    0 0 8px rgb(255 154 61 / 70%);
+}
+
+.terceira-pessoa__combustivel[data-vazio] {
+  box-shadow: 0 0 0 1px #ff6a3d;
+  animation: terceira-pessoa-alerta 0.22s steps(2, jump-none) infinite;
+}
+
+/* Aviso de interação: "[E] Hackear painel", embaixo da mira. */
+.terceira-pessoa__interacao {
+  position: absolute;
+  inset: calc(50% + 5.2rem) auto auto 50%;
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  padding: 0.35rem 0.75rem 0.35rem 0.4rem;
+  border-radius: 0.4rem;
+  background: rgb(8 14 22 / 62%);
+  box-shadow:
+    0 0 0 1px rgb(120 230 255 / 35%),
+    0 0 14px rgb(63 224 232 / 18%);
+  color: #eaf9ff;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  pointer-events: none;
+  animation: terceira-pessoa-interacao-entrar 0.16s ease-out;
+}
+
+.terceira-pessoa__interacao[hidden] {
+  display: none;
+}
+
+.terceira-pessoa__interacao-tecla {
+  display: grid;
+  place-items: center;
+  min-width: 1.5rem;
+  height: 1.5rem;
+  padding: 0 0.3rem;
+  border-radius: 0.3rem;
+  background: #eaf9ff;
+  color: #0a1620;
+  font: inherit;
+  box-shadow: 0 2px 0 rgb(120 230 255 / 70%);
+}
+
+.terceira-pessoa__interacao-tecla[hidden] {
+  display: none;
+}
+
+.terceira-pessoa__interacao[data-bloqueado] {
+  padding-left: 0.75rem;
+  color: #ffb3a3;
+  box-shadow: 0 0 0 1px rgb(255 106 61 / 55%);
+}
+
+@keyframes terceira-pessoa-interacao-entrar {
+  from {
+    opacity: 0;
+    translate: 0 0.3rem;
+  }
+}
+
+/* Pilotagem da nave: tela preta do embarque, leituras e dicas na base da tela. */
+.terceira-pessoa__pilotagem-escuro {
+  --escuro: 0;
+  position: absolute;
+  inset: 0;
+  background: #000;
+  opacity: var(--escuro);
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.terceira-pessoa__pilotagem-escuro[data-ativo] {
+  visibility: visible;
+}
+
+/* Tarjas de cinema da chegada: entram e saem deslizando. */
+.terceira-pessoa__cinema {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.terceira-pessoa__cinema::before,
+.terceira-pessoa__cinema::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 11%;
+  background: #000;
+  transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.terceira-pessoa__cinema::before {
+  top: 0;
+  transform: translateY(-100%);
+}
+
+.terceira-pessoa__cinema::after {
+  bottom: 0;
+  transform: translateY(100%);
+}
+
+.terceira-pessoa__cinema[data-ativo]::before,
+.terceira-pessoa__cinema[data-ativo]::after {
+  transform: translateY(0);
+}
+
+.terceira-pessoa__cinema-dica {
+  position: absolute;
+  right: 1.6rem;
+  bottom: calc(5.5% - 0.7rem);
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: rgb(255 255 255 / 70%);
+  font-size: 0.85rem;
+  letter-spacing: 0.04em;
+  opacity: 0;
+  transition: opacity 0.5s;
+}
+
+.terceira-pessoa__cinema[data-ativo] .terceira-pessoa__cinema-dica:not([hidden]) {
+  opacity: 1;
+}
+
+.terceira-pessoa__pilotagem {
+  position: absolute;
+  inset: auto auto 1.4rem 50%;
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 0.45rem 1.6rem;
+  justify-items: center;
+  padding: 0.6rem 1.1rem 0.55rem;
+  border-radius: 0.5rem;
+  background: rgb(8 14 22 / 58%);
+  box-shadow:
+    0 0 0 1px rgb(120 230 255 / 30%),
+    0 0 18px rgb(63 224 232 / 14%);
+  color: #eaf9ff;
+  transform: translateX(-50%);
+  pointer-events: none;
+  animation: terceira-pessoa-interacao-entrar 0.2s ease-out;
+}
+
+.terceira-pessoa__pilotagem[hidden] {
+  display: none;
+}
+
+.terceira-pessoa__pilotagem-leitura {
+  display: grid;
+  justify-items: center;
+  line-height: 1.05;
+}
+
+.terceira-pessoa__pilotagem-valor {
+  font-size: 1.35rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+
+.terceira-pessoa__pilotagem-legenda {
+  color: rgb(180 225 240 / 75%);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.terceira-pessoa__pilotagem-turbo {
+  --nivel: 0;
+  grid-column: 1 / -1;
+  width: 100%;
+  height: 0.28rem;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 12%);
+  overflow: hidden;
+}
+
+.terceira-pessoa__pilotagem-turbo-nivel {
+  width: 100%;
+  height: 100%;
+  background: #3fe0e8;
+  transform: scaleX(var(--nivel));
+  transform-origin: left center;
+}
+
+.terceira-pessoa__pilotagem-turbo[data-ativo] .terceira-pessoa__pilotagem-turbo-nivel {
+  background: #ff9a3d;
+  box-shadow: 0 0 8px rgb(255 154 61 / 70%);
+}
+
+.terceira-pessoa__pilotagem-dicas {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 0.9rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.terceira-pessoa__pilotagem-dica {
+  display: flex;
+  gap: 0.35rem;
+  align-items: center;
+}

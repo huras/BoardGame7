@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#2a1218" />
+    <meta
+      name="description"
+      content="Hub de minigames — labirinto circular polar"
+    />
+    <title>Breasts Minigames</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/tokens.css" />
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/breasts-minigames.css" />
+  </head>
+  <body class="pagina-breasts-minigames">
+    <main class="breasts-hub">
+      <header class="breasts-hub__cabecalho">
+        <div class="breasts-hub__titulo-bloco">
+          <h1 class="breasts-hub__titulo">Breasts Minigames</h1>
+          <p class="breasts-hub__subtitulo" data-instrucao>
+            Desça até o centro. Setas / A D para girar.
+          </p>
+        </div>
+        <label class="breasts-hub__seletor">
+          <span class="breasts-hub__seletor-rotulo">Jogo</span>
+          <select data-seletor-jogo aria-label="Selecionar minigame"></select>
+        </label>
+      </header>
+
+      <div class="breasts-hub__hud" aria-live="polite">
+        <div class="breasts-hub__stat">
+          <span class="breasts-hub__stat-rotulo">Tempo</span>
+          <span class="breasts-hub__stat-valor" data-tempo>0.00</span>
+        </div>
+        <div class="breasts-hub__stat">
+          <span class="breasts-hub__stat-rotulo">Melhor</span>
+          <span class="breasts-hub__stat-valor" data-melhor>—</span>
+        </div>
+        <div class="breasts-hub__stat">
+          <span class="breasts-hub__stat-rotulo">Seed</span>
+          <span class="breasts-hub__stat-valor" data-seed>—</span>
+        </div>
+      </div>
+
+      <div class="breasts-hub__arena">
+        <canvas data-canvas-jogo aria-label="Arena do minigame"></canvas>
+        <p class="breasts-hub__feedback" data-feedback hidden></p>
+      </div>
+
+      <div class="breasts-hub__acoes">
+        <button type="button" class="breasts-hub__botao" data-reiniciar>
+          Reiniciar
+        </button>
+        <button
+          type="button"
+          class="breasts-hub__botao breasts-hub__botao--secundario"
+          data-nova-seed
+        >
+          Novo labirinto
+        </button>
+      </div>
+    </main>
+    <script type="module" src="js/breasts-minigames.js"></script>
+  </body>
+</html>

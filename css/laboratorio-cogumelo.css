@@ -1,0 +1,272 @@
+.pagina-lab-cogumelo {
+  min-height: 100vh;
+  background:
+    radial-gradient(1100px 640px at 18% -10%, #2a1810 0%, transparent 55%),
+    radial-gradient(900px 520px at 95% 90%, #1a1018 0%, transparent 50%),
+    #120c08;
+  color: #f0e6d4;
+  font-family: var(--fonte-corpo, "Nunito Sans", system-ui, sans-serif);
+}
+
+.lab-cogumelo {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-height: 100vh;
+  max-width: 1480px;
+  margin: 0 auto;
+  padding:
+    calc(1.1rem + var(--safe-top, 0px))
+    calc(1.1rem + var(--safe-right, 0px))
+    calc(1.35rem + var(--safe-bottom, 0px))
+    calc(1.1rem + var(--safe-left, 0px));
+  gap: 1rem;
+  box-sizing: border-box;
+}
+
+.lab-cogumelo__titulo {
+  margin: 0;
+  font-family: var(--fonte-display, "Cinzel", serif);
+  font-size: clamp(1.35rem, 2.5vw, 1.9rem);
+  letter-spacing: 0.04em;
+  color: #f4e8d0;
+}
+
+.lab-cogumelo__sub {
+  margin: 0.4rem 0 0;
+  max-width: 58ch;
+  color: #b8a890;
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+
+.lab-cogumelo__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(240px, 300px);
+  gap: 1rem;
+  min-height: 0;
+}
+
+@media (max-width: 900px) {
+  .lab-cogumelo__layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.lab-cogumelo__cena {
+  position: relative;
+  min-height: min(78vh, 720px);
+  border: 1px solid rgba(220, 180, 120, 0.2);
+  border-radius: 12px;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 50% 40%, #1a1410 0%, #0a0806 70%),
+    #080604;
+  box-shadow:
+    0 20px 48px rgba(0, 0, 0, 0.45),
+    inset 0 0 80px rgba(255, 160, 60, 0.04);
+}
+
+.lab-cogumelo__canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: min(78vh, 720px);
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.lab-cogumelo__dica {
+  position: absolute;
+  left: 0.75rem;
+  bottom: 0.65rem;
+  margin: 0;
+  padding: 0.35rem 0.6rem;
+  border-radius: 6px;
+  background: rgba(8, 6, 4, 0.72);
+  color: #c8b8a0;
+  font-size: 0.78rem;
+  pointer-events: none;
+  letter-spacing: 0.02em;
+}
+
+.lab-cogumelo__stick {
+  position: absolute;
+  right: 1rem;
+  bottom: 1rem;
+  width: 7.5rem;
+  height: 7.5rem;
+  border-radius: 50%;
+  border: 1px solid rgba(220, 180, 120, 0.28);
+  background: rgba(12, 8, 6, 0.55);
+  touch-action: none;
+  user-select: none;
+}
+
+.lab-cogumelo__stick[hidden] {
+  display: none !important;
+}
+
+.lab-cogumelo__stick-knob {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 2.6rem;
+  height: 2.6rem;
+  margin: -1.3rem 0 0 -1.3rem;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #f0c080, #a06030 70%);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+  pointer-events: none;
+  will-change: transform;
+}
+
+.lab-cogumelo__painel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  min-height: 0;
+}
+
+.lab-cogumelo__grupo {
+  margin: 0;
+  padding: 0.85rem 0.95rem 1rem;
+  border: 1px solid rgba(220, 180, 120, 0.16);
+  border-radius: 10px;
+  background: rgba(18, 14, 10, 0.78);
+}
+
+.lab-cogumelo__grupo legend {
+  padding: 0 0.35rem;
+  font-family: var(--fonte-display, "Cinzel", serif);
+  font-size: 0.82rem;
+  letter-spacing: 0.06em;
+  color: #d8c4a0;
+}
+
+.lab-cogumelo__stats {
+  margin: 0;
+  display: grid;
+  gap: 0.55rem;
+}
+
+.lab-cogumelo__stats > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  align-items: baseline;
+}
+
+.lab-cogumelo__stats dt {
+  margin: 0;
+  color: #a89880;
+  font-size: 0.82rem;
+}
+
+.lab-cogumelo__stats dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.88rem;
+  color: #f0e4cc;
+}
+
+.lab-cogumelo__barra-stat {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.lab-cogumelo__barra-stat-topo {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  align-items: baseline;
+}
+
+.lab-cogumelo__barra-stat-trilho {
+  height: 0.55rem;
+  border-radius: 4px;
+  overflow: hidden;
+  background: rgba(40, 22, 18, 0.95);
+  border: 1px solid rgba(220, 180, 120, 0.22);
+}
+
+.lab-cogumelo__barra-stat-fill {
+  height: 100%;
+  width: 100%;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 120ms ease, background 120ms ease;
+}
+
+.lab-cogumelo__barra-stat-fill--hp {
+  transform: scaleX(1);
+  background: linear-gradient(90deg, #5aaa70, #8fd89a);
+}
+
+.lab-cogumelo__barra-stat-fill--sp {
+  background: linear-gradient(90deg, #3a7aaa, #5aa8d8);
+}
+
+.lab-cogumelo__campo {
+  display: grid;
+  gap: 0.35rem;
+  margin-top: 0.7rem;
+  font-size: 0.85rem;
+  color: #c8b8a0;
+}
+
+.lab-cogumelo__campo:first-of-type {
+  margin-top: 0.25rem;
+}
+
+.lab-cogumelo__campo input[type="range"] {
+  width: 100%;
+  accent-color: #d09048;
+}
+
+.lab-cogumelo__campo--check {
+  grid-template-columns: 1fr auto;
+  align-items: center;
+}
+
+.lab-cogumelo__campo--check input {
+  width: 1.05rem;
+  height: 1.05rem;
+  accent-color: #d09048;
+}
+
+.lab-cogumelo__botao {
+  width: 100%;
+  margin-top: 0.15rem;
+  padding: 0.65rem 0.9rem;
+  border-radius: 8px;
+  border: 1px solid rgba(220, 180, 120, 0.35);
+  background: linear-gradient(180deg, #3a2818, #241810);
+  color: #f4e8d0;
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    border-color var(--duracao-rapida, 120ms) var(--easing, ease),
+    background var(--duracao-rapida, 120ms) var(--easing, ease);
+}
+
+.lab-cogumelo__botao:hover {
+  border-color: rgba(240, 200, 140, 0.55);
+  background: linear-gradient(180deg, #4a3420, #2c1c12);
+}
+
+.lab-cogumelo__botao:focus-visible {
+  outline: none;
+  box-shadow: var(--foco-anel, 0 0 0 2px #120c08, 0 0 0 4px #e8c080);
+}
+
+@media (pointer: coarse) {
+  .lab-cogumelo__stick {
+    display: block;
+  }
+
+  .lab-cogumelo__stick[hidden] {
+    display: block !important;
+  }
+}

@@ -1,0 +1,129 @@
+.acampamento {
+  position: fixed;
+  inset: 0;
+  z-index: 48;
+  display: grid;
+  place-items: center;
+  padding:
+    calc(1rem + var(--safe-top))
+    calc(1rem + var(--safe-right))
+    calc(1rem + var(--safe-bottom))
+    calc(1rem + var(--safe-left));
+  background: color-mix(in srgb, var(--cor-sombra) 78%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--duracao-media) var(--easing);
+}
+
+.acampamento.esta-visivel {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.acampamento[hidden] {
+  display: none !important;
+  pointer-events: none !important;
+}
+
+.acampamento__caixa {
+  width: min(100%, 22rem);
+  display: grid;
+  gap: 0.85rem;
+  padding: 1.1rem;
+  border-radius: var(--raio);
+  background: var(--superficie-forte);
+  border: 1px solid var(--borda-forte);
+  box-shadow: var(--sombra-hud);
+}
+
+.acampamento__titulo {
+  margin: 0;
+  font-family: var(--fonte-display);
+  font-size: 1.25rem;
+  font-weight: 700;
+  text-align: center;
+  color: var(--cor-texto);
+}
+
+.acampamento__texto {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.4;
+  text-align: center;
+  color: var(--cor-texto-suave);
+}
+
+.acampamento__lista {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.acampamento__opcao {
+  display: grid;
+  grid-template-columns: 2.75rem 1fr;
+  align-items: center;
+  gap: 0.65rem;
+  margin: 0;
+  min-height: 3rem;
+  padding: 0.45rem 0.75rem 0.45rem 0.45rem;
+  border-radius: var(--raio-sm);
+  border: 1px solid color-mix(in srgb, #c4a06a 55%, transparent);
+  background: color-mix(in srgb, #2a1c10 70%, transparent);
+  color: #e8d0a8;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.acampamento__opcao:hover,
+.acampamento__opcao:focus-visible {
+  outline: none;
+  background: color-mix(in srgb, #c4a06a 28%, transparent);
+  box-shadow: var(--foco-anel);
+}
+
+.acampamento__opcao-arte {
+  width: 2.75rem;
+  height: 2.75rem;
+  object-fit: contain;
+  border-radius: calc(var(--raio-sm) - 2px);
+  background: color-mix(in srgb, var(--cor-noite) 55%, transparent);
+}
+
+.acampamento__opcao-nome {
+  letter-spacing: 0.02em;
+}
+
+.acampamento__acoes {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.acampamento__acao {
+  margin: 0;
+  min-height: 2.5rem;
+  padding: 0.55rem 1rem;
+  border-radius: var(--raio-sm);
+  border: 1px solid color-mix(in srgb, var(--cor-texto-suave) 40%, transparent);
+  background: transparent;
+  color: var(--cor-texto-suave);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.acampamento__acao:hover,
+.acampamento__acao:focus-visible {
+  outline: none;
+  color: var(--cor-texto);
+  box-shadow: var(--foco-anel);
+}

@@ -1,0 +1,407 @@
+/* Talk: mergulho no tile + cena de visual novel */
+
+/* Vinheta sobre o canvas durante o dolly (foco no tile) */
+.mergulho-vinheta {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: var(--intensidade, 0);
+  background: radial-gradient(
+    ellipse at center,
+    transparent 38%,
+    color-mix(in srgb, #000 55%, transparent) 78%,
+    #000 118%
+  );
+}
+
+/* HUD sai de cena sem mudar o layout (o retângulo do canvas precisa ficar fixo) */
+.vitrine--cena-vn .mapa-hud,
+.vitrine--cena-vn .vitrine__rodape,
+.vitrine--cena-vn .acao-dado,
+.vitrine--cena-vn .skills-botao,
+.vitrine--cena-vn .items-botao {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity var(--duracao-lenta) var(--easing),
+    visibility 0s linear var(--duracao-lenta);
+}
+
+.cena-vn {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  overflow: hidden;
+  outline: none;
+  color: #f4ecdc;
+  font-family: var(--fonte-corpo);
+  --vn-ouro: #e0c078;
+  --vn-ouro-suave: color-mix(in srgb, #c4a35a 55%, transparent);
+  --vn-vidro: color-mix(in srgb, #0c0a08 74%, transparent);
+}
+
+.cena-vn__palco {
+  position: absolute;
+  overflow: hidden;
+  background: #000;
+  contain: layout paint;
+}
+
+/* Mesmo enquadramento do último quadro 3D: cover, centrado */
+.cena-vn__fundo,
+.cena-vn__fundo-nitido {
+  position: absolute;
+  inset: 0;
+  background-image: var(--vn-fundo);
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+  transform-origin: center;
+}
+
+.cena-vn__fundo {
+  transition: filter var(--vn-transicao) var(--easing);
+}
+
+.cena-vn__fundo-nitido {
+  display: none;
+}
+
+/* Sem arte 16:9: quadrado nítido sobre o mesmo quadrado desfocado */
+.cena-vn--quadrado .cena-vn__fundo-nitido {
+  display: block;
+  background-size: contain;
+  opacity: 0;
+  transition: opacity var(--vn-transicao) var(--easing);
+}
+
+.cena-vn--quadrado.cena-vn--aberta .cena-vn__fundo {
+  filter: blur(22px) brightness(0.62) saturate(1.1);
+}
+
+.cena-vn--quadrado.cena-vn--aberta .cena-vn__fundo-nitido {
+  opacity: 1;
+}
+
+.cena-vn__vinheta {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background:
+    linear-gradient(to top, color-mix(in srgb, #000 62%, transparent) 0%, transparent 42%),
+    radial-gradient(ellipse at 50% 40%, transparent 55%, color-mix(in srgb, #000 45%, transparent) 100%);
+  transition: opacity var(--vn-transicao) var(--easing);
+}
+
+.cena-vn--aberta .cena-vn__vinheta {
+  opacity: 1;
+}
+
+/* Personagem: entra deslizando; respiração sutil ancorada nos pés */
+.cena-vn__personagem {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  height: min(92%, 62rem);
+  aspect-ratio: 3 / 4;
+  display: grid;
+  place-items: end center;
+  opacity: 0;
+  transform: translate(calc(-50% + 5vw), 1.5%);
+  transition:
+    opacity var(--vn-transicao) var(--easing),
+    transform calc(var(--vn-transicao) * 1.6) var(--easing);
+  pointer-events: none;
+}
+
+.cena-vn--aberta .cena-vn__personagem {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.cena-vn__personagem-img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  object-position: bottom center;
+  transform-origin: 50% 100%;
+  filter: drop-shadow(0 1.2rem 2.4rem color-mix(in srgb, #000 55%, transparent));
+  animation: cena-vn-respirar 4.6s ease-in-out infinite;
+}
+
+@keyframes cena-vn-respirar {
+  0%,
+  100% {
+    transform: scale(1, 1);
+  }
+  50% {
+    transform: scale(1.004, 1.011);
+  }
+}
+
+/* Interface */
+.cena-vn__interface {
+  position: absolute;
+  inset: auto 0 0;
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+  padding: 0 1rem calc(1rem + var(--safe-bottom));
+  opacity: 0;
+  transform: translateY(1.2rem);
+  transition:
+    opacity var(--vn-transicao) var(--easing),
+    transform var(--vn-transicao) var(--easing);
+  pointer-events: none;
+}
+
+.cena-vn--aberta .cena-vn__interface {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+
+.cena-vn__caixa {
+  position: relative;
+  width: min(62rem, 100%);
+  min-height: 8.5rem;
+  padding: 1.6rem 1.8rem 1.4rem;
+  border-radius: var(--raio);
+  border: 1px solid var(--vn-ouro-suave);
+  background:
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, #1c1610 80%, transparent),
+      var(--vn-vidro)
+    );
+  box-shadow:
+    0 1.2rem 3rem color-mix(in srgb, #000 55%, transparent),
+    inset 0 1px 0 color-mix(in srgb, #fff 8%, transparent);
+  backdrop-filter: blur(10px) saturate(1.2);
+  cursor: pointer;
+}
+
+.cena-vn__nome {
+  position: absolute;
+  top: 0;
+  left: 1.4rem;
+  transform: translateY(-55%);
+  margin: 0;
+  padding: 0.32rem 1.1rem 0.36rem;
+  border-radius: var(--raio-sm);
+  border: 1px solid var(--vn-ouro-suave);
+  background: linear-gradient(180deg, #2a2014, #17110b);
+  color: var(--vn-ouro);
+  font-family: var(--fonte-display);
+  font-size: 1.05rem;
+  letter-spacing: 0.04em;
+  box-shadow: 0 0.4rem 1rem color-mix(in srgb, #000 50%, transparent);
+}
+
+.cena-vn__nome[hidden] {
+  display: none;
+}
+
+.cena-vn__texto {
+  margin: 0;
+  font-size: clamp(1rem, 0.9rem + 0.45vw, 1.28rem);
+  line-height: 1.6;
+  text-wrap: pretty;
+  text-shadow: 0 1px 2px color-mix(in srgb, #000 60%, transparent);
+}
+
+.cena-vn__indicador {
+  position: absolute;
+  right: 1.3rem;
+  bottom: 0.9rem;
+  width: 0.7rem;
+  height: 0.7rem;
+  border-right: 2px solid var(--vn-ouro);
+  border-bottom: 2px solid var(--vn-ouro);
+  transform: rotate(45deg);
+  opacity: 0;
+}
+
+.cena-vn__caixa--pronta .cena-vn__indicador {
+  opacity: 1;
+  animation: cena-vn-indicador 1s ease-in-out infinite;
+}
+
+/* Última fala: o indicador vira um quadrado (fim da conversa) */
+.cena-vn__caixa--fim .cena-vn__indicador {
+  border: 2px solid var(--vn-ouro);
+  transform: none;
+  border-radius: 2px;
+}
+
+@keyframes cena-vn-indicador {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 0.25rem;
+  }
+}
+
+.cena-vn__controles {
+  display: flex;
+  gap: 0.4rem;
+  justify-self: end;
+  width: min(62rem, 100%);
+  justify-content: flex-end;
+}
+
+.cena-vn__controle {
+  appearance: none;
+  border: 1px solid color-mix(in srgb, #c4a35a 35%, transparent);
+  background: color-mix(in srgb, #0c0a08 60%, transparent);
+  color: color-mix(in srgb, #f4ecdc 80%, transparent);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 0.3rem 0.8rem;
+  border-radius: 999px;
+  cursor: pointer;
+  transition:
+    border-color var(--duracao-rapida) var(--easing),
+    color var(--duracao-rapida) var(--easing),
+    background var(--duracao-rapida) var(--easing);
+}
+
+.cena-vn__controle:hover,
+.cena-vn__controle:focus-visible {
+  border-color: var(--vn-ouro);
+  color: #fff;
+  outline: none;
+}
+
+.cena-vn__controle--ativo {
+  border-color: var(--vn-ouro);
+  background: color-mix(in srgb, #c4a35a 28%, #0c0a08);
+  color: #fff;
+}
+
+/* Recompensa/missão na última fala */
+.cena-vn__rodape {
+  position: absolute;
+  top: calc(1.2rem + var(--safe-top));
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 0.55rem 1.3rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, #b08ad0 60%, transparent);
+  background: color-mix(in srgb, #1e1428 82%, transparent);
+  color: #eedcf8;
+  font-weight: 700;
+  font-size: 0.92rem;
+  box-shadow: 0 0.6rem 1.6rem color-mix(in srgb, #000 50%, transparent);
+  animation: cena-vn-rodape var(--vn-transicao) var(--easing) both;
+}
+
+.cena-vn__rodape[hidden] {
+  display: none;
+}
+
+@keyframes cena-vn-rodape {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -0.8rem);
+  }
+}
+
+/* Log */
+.cena-vn__historico {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  padding: calc(1.2rem + var(--safe-top)) 1rem calc(1rem + var(--safe-bottom));
+  background: color-mix(in srgb, #060504 86%, transparent);
+  backdrop-filter: blur(6px);
+  z-index: 2;
+}
+
+.cena-vn__historico[hidden] {
+  display: none;
+}
+
+.cena-vn__historico-cabeca {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: min(52rem, 100%);
+  margin: 0 auto 0.8rem;
+}
+
+.cena-vn__historico-titulo {
+  margin: 0;
+  font-family: var(--fonte-display);
+  color: var(--vn-ouro);
+  font-size: 1.2rem;
+  letter-spacing: 0.08em;
+}
+
+.cena-vn__historico-fechar {
+  appearance: none;
+  border: 1px solid var(--vn-ouro-suave);
+  background: transparent;
+  color: #f4ecdc;
+  font: inherit;
+  font-weight: 700;
+  padding: 0.35rem 0.9rem;
+  border-radius: var(--raio-sm);
+  cursor: pointer;
+}
+
+.cena-vn__historico-fechar:hover,
+.cena-vn__historico-fechar:focus-visible {
+  border-color: var(--vn-ouro);
+  outline: none;
+}
+
+.cena-vn__historico-lista {
+  width: min(52rem, 100%);
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+  overflow-y: auto;
+  display: grid;
+  align-content: start;
+  gap: 0.9rem;
+}
+
+.cena-vn__historico-nome {
+  margin: 0 0 0.15rem;
+  font-family: var(--fonte-display);
+  color: var(--vn-ouro);
+  font-size: 0.9rem;
+}
+
+.cena-vn__historico-texto {
+  margin: 0;
+  line-height: 1.5;
+}
+
+@media (max-width: 640px) {
+  .cena-vn__personagem {
+    height: 78%;
+  }
+
+  .cena-vn__caixa {
+    min-height: 7rem;
+    padding: 1.4rem 1.1rem 1.2rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cena-vn__personagem-img,
+  .cena-vn__caixa--pronta .cena-vn__indicador {
+    animation: none;
+  }
+}

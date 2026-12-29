@@ -1,0 +1,502 @@
+.topo {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 70;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding:
+    calc(0.75rem + var(--safe-top))
+    calc(0.75rem + var(--safe-right))
+    0.75rem
+    calc(0.75rem + var(--safe-left));
+  pointer-events: none;
+}
+
+.topo__direita {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.45rem;
+  pointer-events: auto;
+  max-width: min(100%, 22rem);
+}
+
+.marca {
+  pointer-events: none;
+  max-width: min(70vw, 18rem);
+}
+
+.marca__titulo {
+  margin: 0;
+  font-family: var(--fonte-display);
+  font-size: clamp(1rem, 4.2vw, 1.35rem);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--cor-texto);
+  text-shadow:
+    0 0 1.5rem color-mix(in srgb, var(--cor-lua-brilho) 40%, transparent),
+    0 2px 8px var(--cor-sombra);
+}
+
+.marca__subtitulo {
+  margin: 0.15rem 0 0;
+  font-size: clamp(0.7rem, 2.8vw, 0.85rem);
+  color: var(--cor-texto-suave);
+  text-shadow: 0 1px 4px var(--cor-sombra);
+}
+
+.controles {
+  display: flex;
+  gap: 0.4rem;
+  pointer-events: auto;
+}
+
+.controle {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: var(--raio-sm);
+  background: var(--superficie);
+  border: 1px solid var(--borda);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: var(--sombra-hud);
+  transition:
+    background var(--duracao-rapida) var(--easing),
+    border-color var(--duracao-rapida) var(--easing),
+    transform var(--duracao-rapida) var(--easing);
+}
+
+.controle:hover {
+  background: color-mix(in srgb, var(--cor-destaque) 18%, var(--superficie));
+  border-color: var(--borda-forte);
+}
+
+.controle:active {
+  transform: scale(0.96);
+}
+
+.controle svg {
+  width: 1.15rem;
+  height: 1.15rem;
+  stroke: var(--cor-lua);
+  fill: none;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.controle .icone-musica {
+  fill: var(--cor-lua);
+  stroke: var(--cor-lua);
+  color: var(--cor-lua);
+}
+
+.controle[aria-pressed="true"] {
+  border-color: color-mix(in srgb, var(--cor-perigo) 55%, var(--borda));
+  background: color-mix(in srgb, var(--cor-perigo) 16%, var(--superficie));
+}
+
+.controles--musica {
+  align-items: center;
+}
+
+.musica-nivel {
+  min-width: 2.6rem;
+  padding: 0 0.15rem;
+  text-align: center;
+  font-size: 0.72rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+  color: var(--cor-texto-suave);
+  text-shadow: 0 1px 4px var(--cor-sombra);
+  user-select: none;
+}
+
+@media (max-width: 480px) {
+  .topo__direita {
+    max-width: min(100%, 14rem);
+  }
+
+  .controles--musica .controle {
+    width: 2.45rem;
+    height: 2.45rem;
+    min-width: 40px;
+    min-height: 40px;
+  }
+
+  .musica-nivel {
+    min-width: 2.2rem;
+    font-size: 0.66rem;
+  }
+}
+
+.hud {
+  position: relative;
+  z-index: 10;
+  padding:
+    0.65rem
+    calc(0.75rem + var(--safe-right))
+    calc(0.65rem + var(--safe-bottom))
+    calc(0.75rem + var(--safe-left));
+  background: var(--superficie-forte);
+  border-top: 1px solid var(--borda);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 -0.5rem 2rem color-mix(in srgb, var(--cor-sombra) 45%, transparent);
+}
+
+.hud__interno {
+  display: grid;
+  gap: 0.35rem;
+  max-width: 42rem;
+  margin-inline: auto;
+}
+
+.jogador-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.45rem;
+  margin-bottom: 0.45rem;
+}
+
+.jogador-stats__item--xp {
+  grid-column: 1 / -1;
+}
+
+.jogador-stats__xp {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.45rem;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+}
+
+.jogador-stats__xp-trilho {
+  height: 0.45rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--cor-noite) 65%, transparent);
+  overflow: hidden;
+  border: 1px solid var(--borda);
+}
+
+.jogador-stats__xp-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #c4a06a, #e8d0a8);
+  transition: width var(--duracao-rapida) var(--easing);
+}
+
+.equipe {
+  display: grid;
+  gap: 0.35rem;
+  margin-bottom: 0.45rem;
+  padding: 0.45rem 0.5rem;
+  border-radius: var(--raio-sm);
+  border: 1px solid var(--borda);
+  background: color-mix(in srgb, var(--cor-destaque) 8%, transparent);
+}
+
+.equipe[hidden] {
+  display: none !important;
+}
+
+.equipe__rotulo {
+  margin: 0;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--cor-texto-suave);
+}
+
+.equipe__lista {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.equipe__membro {
+  display: grid;
+  justify-items: center;
+  gap: 0.2rem;
+  min-width: 3.2rem;
+}
+
+.equipe__retrato {
+  display: block;
+  width: 2.4rem;
+  height: 2.4rem;
+  object-fit: cover;
+  object-position: top center;
+  border-radius: 0.35rem;
+  border: 1px solid var(--borda-forte);
+  background: color-mix(in srgb, var(--cor-noite) 55%, transparent);
+}
+
+.equipe__nome {
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: var(--cor-texto-suave);
+  max-width: 3.4rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: center;
+}
+
+.jogador-stats__item {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.4rem 0.55rem;
+  border-radius: var(--raio-sm);
+  background: color-mix(in srgb, var(--cor-sucesso) 12%, transparent);
+  border: 1px solid var(--borda);
+}
+
+.jogador-stats__rotulo {
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--cor-texto-suave);
+}
+
+.jogador-stats__valor {
+  font-size: 0.95rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--cor-destaque-forte);
+}
+
+.hud__rotulo {
+  margin: 0;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--cor-texto-suave);
+}
+
+.hud__titulo {
+  margin: 0;
+  font-size: clamp(1rem, 4vw, 1.2rem);
+  font-weight: 700;
+  color: var(--cor-texto);
+}
+
+.hud__descricao {
+  margin: 0;
+  font-size: clamp(0.85rem, 3.4vw, 0.95rem);
+  color: var(--cor-texto-suave);
+}
+
+.hud__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.25rem;
+}
+
+.turno {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.45rem;
+  margin-bottom: 0.35rem;
+}
+
+.turno__item {
+  display: grid;
+  gap: 0.15rem;
+  justify-items: center;
+  padding: 0.45rem 0.35rem;
+  border-radius: var(--raio-sm);
+  background: color-mix(in srgb, var(--cor-destaque) 10%, transparent);
+  border: 1px solid var(--borda);
+}
+
+.turno__rotulo {
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--cor-texto-suave);
+}
+
+.turno__valor,
+.turno__dado {
+  font-size: 1.15rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--cor-destaque-forte);
+  line-height: 1;
+}
+
+.turno__valor--fase {
+  font-size: 0.78rem;
+  letter-spacing: 0.02em;
+}
+
+.turno__dado {
+  display: grid;
+  place-items: center;
+  width: 1.85rem;
+  height: 1.85rem;
+  border-radius: 0.35rem;
+  background: color-mix(in srgb, var(--cor-destaque) 22%, var(--cor-noite));
+  border: 1px solid var(--borda-forte);
+  box-shadow: 0 0 0.75rem color-mix(in srgb, var(--cor-lua-brilho) 22%, transparent);
+}
+
+.turno__dado.esta-rolando {
+  animation: dado-pop var(--duracao-lenta) var(--easing);
+}
+
+@keyframes dado-pop {
+  0% {
+    transform: scale(0.7) rotate(-12deg);
+    opacity: 0.4;
+  }
+  55% {
+    transform: scale(1.12) rotate(6deg);
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+    opacity: 1;
+  }
+}
+
+.hud__acoes {
+  display: grid;
+  gap: 0.45rem;
+  margin-top: 0.45rem;
+}
+
+.hud__acao {
+  min-height: 44px;
+  padding: 0.65rem 1rem;
+  border-radius: var(--raio-sm);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  font-size: 0.8rem;
+  color: var(--cor-noite);
+  background: linear-gradient(
+    180deg,
+    var(--cor-destaque-forte),
+    var(--cor-destaque)
+  );
+  border: 1px solid color-mix(in srgb, var(--cor-lua) 45%, transparent);
+  box-shadow: 0 0.35rem 1rem color-mix(in srgb, var(--cor-lua-brilho) 28%, transparent);
+  transition:
+    transform var(--duracao-rapida) var(--easing),
+    filter var(--duracao-rapida) var(--easing),
+    opacity var(--duracao-rapida) var(--easing);
+}
+
+.hud__acao--secundaria {
+  color: var(--cor-texto);
+  background: var(--superficie);
+  border-color: var(--borda-forte);
+  box-shadow: none;
+}
+
+.hud__acao:hover:not(:disabled) {
+  filter: brightness(1.06);
+}
+
+.hud__acao:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.hud__acao:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .turno__dado.esta-rolando {
+    animation: none;
+  }
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.25rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: var(--cor-destaque-forte);
+  background: color-mix(in srgb, var(--cor-destaque) 14%, transparent);
+  border: 1px solid var(--borda);
+}
+
+.dica {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--hud-altura) + 0.75rem + var(--safe-bottom));
+  z-index: 9;
+  transform: translateX(-50%);
+  padding: 0.4rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  color: var(--cor-texto-suave);
+  background: var(--superficie);
+  border: 1px solid var(--borda);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  white-space: normal;
+  text-align: center;
+  max-width: min(92vw, 22rem);
+  pointer-events: none;
+  opacity: 0.9;
+  transition: opacity var(--duracao-lenta) var(--easing);
+}
+
+.dica.esta-oculta {
+  opacity: 0;
+}
+
+@media (min-width: 768px) {
+  .app {
+    grid-template-rows: 1fr;
+  }
+
+  .hud {
+    position: absolute;
+    left: calc(1rem + var(--safe-left));
+    bottom: calc(1rem + var(--safe-bottom));
+    right: auto;
+    width: min(22rem, calc(100vw - 2rem));
+    padding: 1rem 1.1rem;
+    border: 1px solid var(--borda);
+    border-radius: var(--raio);
+    box-shadow: var(--sombra-hud);
+  }
+
+  .dica {
+    bottom: 1.25rem;
+    left: auto;
+    right: calc(1rem + var(--safe-right));
+    transform: none;
+  }
+}

@@ -1,0 +1,203 @@
+.peca {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.peca__corpo {
+  position: relative;
+  width: min(58%, 1.35rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 32% 28%, #f2fbff 0%, var(--cor-destaque-forte) 28%, var(--cor-destaque) 62%, #1a4a68 100%);
+  box-shadow:
+    0 0 0 2px color-mix(in srgb, var(--cor-noite) 75%, transparent),
+    0 0 0 3px color-mix(in srgb, var(--cor-lua) 55%, transparent),
+    0 0.35rem 0.85rem color-mix(in srgb, var(--cor-sombra) 70%, transparent),
+    0 0 1.1rem color-mix(in srgb, var(--cor-lua-brilho) 45%, transparent);
+  transform: translateY(0) scale(1);
+  transition: transform var(--duracao-media) var(--easing);
+}
+
+.peca--inimigo .peca__corpo {
+  background:
+    radial-gradient(circle at 32% 28%, #ffe8e0 0%, #e87878 35%, #a03838 70%, #3a1010 100%);
+  box-shadow:
+    0 0 0 2px color-mix(in srgb, var(--cor-noite) 75%, transparent),
+    0 0 0 3px color-mix(in srgb, var(--cor-perigo) 70%, transparent),
+    0 0.35rem 0.85rem color-mix(in srgb, var(--cor-sombra) 70%, transparent),
+    0 0 1rem color-mix(in srgb, var(--cor-perigo) 40%, transparent);
+  border-radius: 0.35rem;
+}
+
+/* Tamasheq — sand / ember red */
+.peca__corpo--tamasheq {
+  background:
+    radial-gradient(circle at 32% 28%, #ffe8d0 0%, #e09050 35%, #a04820 70%, #301008 100%) !important;
+  box-shadow:
+    0 0 0 2px color-mix(in srgb, var(--cor-noite) 75%, transparent),
+    0 0 0 3px color-mix(in srgb, #e09050 70%, transparent),
+    0 0.35rem 0.85rem color-mix(in srgb, var(--cor-sombra) 70%, transparent) !important;
+}
+
+/* Fulbe — wind / grass gold-green */
+.peca__corpo--fulbe {
+  background:
+    radial-gradient(circle at 32% 28%, #f0ffe0 0%, #c8d060 35%, #687828 70%, #202810 100%) !important;
+  box-shadow:
+    0 0 0 2px color-mix(in srgb, var(--cor-noite) 75%, transparent),
+    0 0 0 3px color-mix(in srgb, #c8d060 70%, transparent),
+    0 0.35rem 0.85rem color-mix(in srgb, var(--cor-sombra) 70%, transparent) !important;
+}
+
+/* Ambermane — blonde / honey gold */
+.peca__corpo--ambermane {
+  background:
+    radial-gradient(circle at 32% 28%, #fff6e0 0%, #f0c878 32%, #d49848 68%, #6a4018 100%) !important;
+  box-shadow:
+    0 0 0 2px color-mix(in srgb, var(--cor-noite) 75%, transparent),
+    0 0 0 3px color-mix(in srgb, #f0c878 75%, transparent),
+    0 0.35rem 0.85rem color-mix(in srgb, var(--cor-sombra) 70%, transparent) !important;
+}
+
+.peca--inimigo.esta-alerta .peca__corpo {
+  box-shadow:
+    0 0 0 2px color-mix(in srgb, var(--cor-noite) 75%, transparent),
+    0 0 0 3px #ffd080,
+    0 0 0.85rem color-mix(in srgb, #ffd080 55%, transparent),
+    0 0 1.2rem color-mix(in srgb, var(--cor-perigo) 45%, transparent);
+}
+
+/* Group piece — three sisters share one tile */
+.peca--grupo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4%;
+  padding-inline: 6%;
+}
+
+.peca--inimigo.peca--grupo {
+  pointer-events: auto;
+  cursor: help;
+  z-index: 4;
+}
+
+.peca--encontro.peca--grupo {
+  pointer-events: auto;
+  cursor: help;
+  z-index: 4;
+}
+
+.peca--encontro .peca__corpo {
+  background:
+    radial-gradient(circle at 32% 28%, #ffe8c8 0%, #c87848 35%, #784028 70%, #281408 100%);
+  box-shadow:
+    0 0 0 2px color-mix(in srgb, var(--cor-noite) 75%, transparent),
+    0 0 0 3px color-mix(in srgb, #e8a860 70%, transparent),
+    0 0.35rem 0.85rem color-mix(in srgb, var(--cor-sombra) 70%, transparent),
+    0 0 1rem color-mix(in srgb, #e8a860 35%, transparent);
+  border-radius: 0.35rem;
+}
+
+.peca--grupo .peca__corpo {
+  width: min(28%, 0.85rem);
+  flex-shrink: 0;
+}
+
+.peca--grupo .peca__corpo:nth-child(2) {
+  translate: 0 -12%;
+  z-index: 1;
+}
+
+.peca__corpo::before {
+  content: "";
+  position: absolute;
+  inset: 18% 22% auto;
+  height: 28%;
+  border-radius: 50%;
+  background: color-mix(in srgb, #ffffff 55%, transparent);
+  pointer-events: none;
+}
+
+.peca__corpo::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -18%;
+  width: 70%;
+  height: 28%;
+  translate: -50% 0;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--cor-sombra) 45%, transparent);
+  filter: blur(0.15rem);
+  pointer-events: none;
+}
+
+.peca.esta-movendo .peca__corpo {
+  animation: peca-salto var(--duracao-lenta) var(--easing);
+}
+
+.peca.esta-selecionada .peca__corpo {
+  box-shadow:
+    0 0 0 2px color-mix(in srgb, var(--cor-noite) 75%, transparent),
+    0 0 0 3px var(--cor-destaque-forte),
+    0 0.35rem 0.85rem color-mix(in srgb, var(--cor-sombra) 70%, transparent),
+    0 0 1.4rem color-mix(in srgb, var(--cor-lua-brilho) 65%, transparent);
+}
+
+@keyframes peca-salto {
+  0% {
+    transform: translateY(0) scale(1);
+  }
+  40% {
+    transform: translateY(-18%) scale(1.1);
+  }
+  100% {
+    transform: translateY(0) scale(1);
+  }
+}
+
+.espaco.esta-ocupado {
+  z-index: 2;
+}
+
+.espaco.esta-ocupado-inimigo {
+  z-index: 2;
+}
+
+.espaco.esta-visao-inimigo {
+  background: color-mix(in srgb, var(--cor-perigo) 14%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cor-perigo) 38%, transparent);
+}
+
+.espaco.esta-visao-alerta {
+  background: color-mix(in srgb, #ffd080 18%, transparent);
+  box-shadow:
+    inset 0 0 0 1.5px color-mix(in srgb, #ffd080 65%, transparent),
+    0 0 0.55rem color-mix(in srgb, #ffd080 22%, transparent);
+}
+
+.espaco.esta-alcancavel {
+  background: color-mix(in srgb, var(--cor-sucesso) 22%, transparent);
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--cor-sucesso) 70%, transparent);
+}
+
+.espaco.esta-alcancavel:hover,
+.espaco.esta-alcancavel:focus-visible {
+  background: color-mix(in srgb, var(--cor-sucesso) 34%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .peca__corpo {
+    transition: none;
+  }
+
+  .peca.esta-movendo .peca__corpo {
+    animation: none;
+  }
+}

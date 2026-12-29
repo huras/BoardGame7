@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#1a140e" />
+    <meta
+      name="description"
+      content="Controle em terceira pessoa com o Female Basic Locomotion Pack do Mixamo — teclado, mouse e gamepad"
+    />
+    <title>Terceira Pessoa · Locomoção</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/tokens.css" />
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/terceira-pessoa.css" />
+    <link rel="stylesheet" href="css/terceira-pessoa-vida.css" />
+    <link rel="stylesheet" href="css/terceira-pessoa-inimigos.css" />
+    <link rel="stylesheet" href="css/terceira-pessoa-etiquetas.css" />
+    <link rel="stylesheet" href="css/terceira-pessoa-hack.css" />
+    <link rel="stylesheet" href="css/terceira-pessoa-minimapa.css" />
+    <link rel="stylesheet" href="css/terceira-pessoa-mapa.css" />
+    <link rel="stylesheet" href="css/terceira-pessoa-inventario.css" />
+    <link rel="stylesheet" href="css/terceira-pessoa-ponte.css" />
+    <link rel="stylesheet" href="css/terceira-pessoa-prisao.css" />
+    <link rel="stylesheet" href="css/terceira-pessoa-cacada.css" />
+  </head>
+  <body class="pagina-terceira-pessoa">
+    <main class="terceira-pessoa">
+      <canvas class="terceira-pessoa__canvas" data-canvas-jogo aria-label="Pátio de teste em terceira pessoa"></canvas>
+      <h1 class="visually-hidden">Terceira Pessoa · Locomoção</h1>
+      <div class="terceira-pessoa__painel">
+        <select class="terceira-pessoa__seletor" data-mapa aria-label="Mapa"></select>
+        <select class="terceira-pessoa__seletor" data-corpo aria-label="Corpo"></select>
+      </div>
+      <div class="terceira-pessoa__placar" data-placar hidden aria-live="off">
+        <span class="terceira-pessoa__placar-pontos" data-placar-pontos>0</span>
+        <span class="terceira-pessoa__placar-detalhe" data-placar-detalhe></span>
+      </div>
+      <div class="terceira-pessoa__mira" data-mira hidden aria-hidden="true">
+        <svg class="terceira-pessoa__mira-svg" viewBox="0 0 48 48">
+          <g transform="rotate(-90 24 24)">
+            <circle class="terceira-pessoa__mira-trilho" cx="24" cy="24" r="19" pathLength="100" />
+            <circle class="terceira-pessoa__mira-carga" cx="24" cy="24" r="19" pathLength="100" />
+          </g>
+          <g class="terceira-pessoa__mira-forma" data-forma="canhao">
+            <path class="terceira-pessoa__mira-traco" d="M24 9.5 V15 M24 33 V38.5 M9.5 24 H15 M33 24 H38.5" />
+          </g>
+          <g class="terceira-pessoa__mira-forma" data-forma="missil">
+            <path
+              class="terceira-pessoa__mira-traco"
+              d="M11.5 17.5 V11.5 H17.5 M30.5 11.5 H36.5 V17.5 M36.5 30.5 V36.5 H30.5 M17.5 36.5 H11.5 V30.5"
+            />
+          </g>
+          <g class="terceira-pessoa__mira-forma" data-forma="granada">
+            <path
+              class="terceira-pessoa__mira-traco"
+              d="M8.5 24 H16.5 M31.5 24 H39.5 M24 11 V16.5 M19.5 29.5 H28.5 M21 33.5 H27 M22.5 37.5 H25.5"
+            />
+          </g>
+          <g class="terceira-pessoa__mira-forma" data-forma="metralhadora">
+            <g><path class="terceira-pessoa__mira-traco terceira-pessoa__mira-dente" d="M24 17.5 V11" /></g>
+            <g transform="rotate(120 24 24)">
+              <path class="terceira-pessoa__mira-traco terceira-pessoa__mira-dente" d="M24 17.5 V11" />
+            </g>
+            <g transform="rotate(240 24 24)">
+              <path class="terceira-pessoa__mira-traco terceira-pessoa__mira-dente" d="M24 17.5 V11" />
+            </g>
+          </g>
+          <g class="terceira-pessoa__mira-forma" data-forma="laser">
+            <path class="terceira-pessoa__mira-traco terceira-pessoa__mira-fio" d="M3 24 H13 M35 24 H45" />
+            <g class="terceira-pessoa__mira-garras">
+              <g><path class="terceira-pessoa__mira-traco terceira-pessoa__mira-garra" d="M21 9.5 L24 15 L27 9.5" /></g>
+              <g transform="rotate(120 24 24)">
+                <path class="terceira-pessoa__mira-traco terceira-pessoa__mira-garra" d="M21 9.5 L24 15 L27 9.5" />
+              </g>
+              <g transform="rotate(240 24 24)">
+                <path class="terceira-pessoa__mira-traco terceira-pessoa__mira-garra" d="M21 9.5 L24 15 L27 9.5" />
+              </g>
+            </g>
+          </g>
+        </svg>
+        <span class="terceira-pessoa__mira-ponto"></span>
+      </div>
+      <p class="terceira-pessoa__arma-status" data-arma-status hidden aria-live="off"></p>
+      <div class="terceira-pessoa__trava" data-trava hidden aria-hidden="true"></div>
+      <div class="terceira-pessoa__auto-mira" data-auto-mira hidden aria-hidden="true"></div>
+      <div class="terceira-pessoa__acerto" data-acerto hidden aria-hidden="true"></div>
+      <ol class="terceira-pessoa__armas" data-armas hidden aria-label="Armas"></ol>
+      <p class="terceira-pessoa__status" data-status role="status">Carregando…</p>
+      <pre class="terceira-pessoa__hud" data-hud hidden></pre>
+      <div class="terceira-pessoa__ajuda">
+        <button
+          type="button"
+          class="terceira-pessoa__ajuda-botao"
+          data-ajuda-botao
+          aria-expanded="false"
+          aria-controls="terceira-pessoa-dica"
+          aria-label="Mostrar controles"
+          title="Controles"
+        >?</button>
+        <p class="terceira-pessoa__dica" id="terceira-pessoa-dica" data-dica hidden>
+          Clique para travar o mouse · <kbd>WASD</kbd> correr · <kbd>Shift</kbd> esquerdo disparada · <kbd>Espaço</kbd> pular ·
+          <kbd>C</kbd> agachar (controle: toque no direcional para baixo) ·
+          botão direito mira (estrafe) · roda zoom · <kbd>Esc</kbd> solta o mouse · <kbd>F1</kbd> depuração ·
+          <kbd>N</kbd> espectador (voo livre: <kbd>Espaço</kbd> sobe, <kbd>C</kbd> desce) ·
+          <kbd>M</kbd> mapa (ou clique no nome sob o minimapa) ·
+          <kbd>I</kbd> inventário (Princesa: equipa e desequipa a tiara, a armadura e a calça; Anime e Anime Base: o peitoral dourado e a calça)<br />
+          Androide: <kbd>1</kbd>–<kbd>5</kbd> ou <kbd>Q</kbd> trocam a arma · clique atira (canhão: segure
+          para carregar; um tiro rápido que alcança o carregado o reforça · mísseis: segure com um drone na mira para
+          travar · metralhadora: segure · laser: segure 1 s, soltar antes cancela) · sem mirar, o tiro procura sozinho o
+          peito da inimiga mais próxima à frente (o direcional ajuda a escolher) · <kbd>F</kbd> ou clique do meio detona as granadas · <kbd>R</kbd> zera o placar<br />
+          Androide Foguete: segure <kbd>Espaço</kbd> no ar para flutuar (segurando desde o pulo, flutua no ápice) · <kbd>Alt</kbd> esquerdo (controle:
+          <kbd>X</kbd>) dá o dash, um no ar por voo<br />
+          Caverna de Magma (<code>?mapa=caverna</code>, feita para a Androide Foguete): escotilhas abrem ao chegar perto e
+          trancam nas arenas em combate · encostar na lava volta à última estação de salvamento (anel que acende ao passar)
+          · no poço, a quarta laje abre um ramal até as botas de foguete pairante: quem ainda não tem o foguete passa a
+          flutuar e a dar dash; a Foguete só recolhe o par<br />
+          Escadas de marinheiro (galeria da caverna, torre do pátio): ande para a escada (ou pule nela, ou ande para a
+          borda de cima; <kbd>E</kbd> no aviso também agarra) · <kbd>W</kbd>/<kbd>S</kbd> sobe e desce · segure <kbd>C</kbd>
+          para escorregar · <kbd>Espaço</kbd> pula para trás · subir até o fim sai no piso de cima<br />
+          Bordas (plataformas, caixas, passarelas sem guarda-corpo): pule para a borda para pendurar ·
+          <kbd>Espaço</kbd> sobe · <kbd>A</kbd>/<kbd>D</kbd> desloca pela quina e contorna o canto ·
+          <kbd>S</kbd> ou <kbd>C</kbd> desce e cai · <kbd>Espaço</kbd> com <kbd>S</kbd> pula para trás<br />
+          Androide Hacker: o drone atira (botão direito traz ele ao ombro) · <kbd>E</kbd> manda o drone invadir o painel
+          (minigame: clique gira a peça, <kbd>Esc</kbd> aborta) · <kbd>T</kbd> varredura · <kbd>V</kbd> lanterna · o corredor
+          do laboratório sai da sala de controle<br />
+          Androide Escarlate: botão direito arqueia a cauda por cima do ombro · clique dispara uma rajada verde da ponta ·
+          segure para carregar o feixe e solte com a carga cheia (soltar antes cancela) · rajadas e feixe esquentam e travam ·
+          sem mirar, o tiro procura sozinho o peito da inimiga mais próxima à frente (o direcional ajuda a escolher)<br />
+          Guerreira da Savana: clique dá uma estocada · botão direito ergue a lança em guarda · <kbd>F</kbd>, clique do meio
+          ou <kbd>B</kbd> arremessa a lança · de novo (ou clique) chama a lança de volta<br />
+          Ponte da Selva: recolha 10 moedas de prata para pagar o pedágio da Naya ou lute com ela · corpos sem arma
+          golpeiam no clique e erguem a guarda no botão direito · <kbd>E</kbd> chama a Naya de novo<br />
+          Controle: analógico esquerdo anda (<kbd>L3</kbd>/<kbd>RB</kbd> disparada) · direito gira a câmera · <kbd>A</kbd> pula ·
+          <kbd>LT</kbd> mira · <kbd>RT</kbd> atira · direcional ←→ troca a arma, ↑↓ zoom · <kbd>B</kbd> detona ·
+          <kbd>Y</kbd> interage · <kbd>LB</kbd> varredura · <kbd>R3</kbd> lanterna · <kbd>View</kbd> zera o placar
+        </p>
+      </div>
+    </main>
+
+    <noscript>
+      <p>Ative o JavaScript para jogar.</p>
+    </noscript>
+    <script type="module" src="js/terceira-pessoa/main.js"></script>
+  </body>
+</html>

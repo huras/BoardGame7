@@ -1,0 +1,1170 @@
+.dialogo {
+  --dialogo-barra-altura: clamp(9rem, 24dvh, 13rem);
+  --dialogo-retrato-altura: calc(100dvh - var(--safe-top) - 0.35rem);
+  --dialogo-gap: clamp(0.35rem, 1.2vw, 0.75rem);
+
+  position: fixed;
+  inset: 0;
+  z-index: 75;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  max-height: 100svh;
+  padding:
+    calc(0.35rem + var(--safe-top))
+    calc(0.35rem + var(--safe-right))
+    0
+    calc(0.35rem + var(--safe-left));
+  background: #120c06;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--duracao-media) var(--easing);
+  cursor: pointer;
+  overflow: hidden;
+}
+
+/* Location art — full-bleed behind cast (no dark fade) */
+.dialogo__cenario {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: #120c06;
+}
+
+.dialogo__cenario-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 42%;
+  transform: none;
+  opacity: 1;
+  filter: none;
+  user-select: none;
+  -webkit-user-drag: none;
+  will-change: object-position;
+}
+
+.dialogo__cenario-img:not([src]),
+.dialogo__cenario-img[src=""] {
+  opacity: 0;
+}
+
+/* Vinheta desligada — fundo da cena fica nítido */
+.dialogo__vinheta {
+  display: none;
+}
+
+.dialogo.esta-visivel {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.dialogo[hidden] {
+  display: none !important;
+  pointer-events: none !important;
+}
+
+.dialogo__palco {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  pointer-events: none;
+}
+
+.dialogo__meta {
+  position: absolute;
+  top: calc(0.45rem + var(--safe-top));
+  right: calc(0.45rem + var(--safe-right));
+  z-index: 9;
+  min-width: 8.5rem;
+  max-width: min(18rem, 42vw);
+  padding: 0.45rem 0.65rem;
+  border-radius: var(--raio-sm);
+  border: 1px solid color-mix(in srgb, #c4a06a 55%, transparent);
+  background: color-mix(in srgb, var(--cor-noite) 78%, transparent);
+  box-shadow: 0 0.35rem 1rem color-mix(in srgb, var(--cor-sombra) 65%, transparent);
+  pointer-events: none;
+  text-align: right;
+}
+
+.dialogo__meta-local {
+  margin: 0;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, #e8d0a8 75%, transparent);
+  line-height: 1.3;
+}
+
+.dialogo__meta-dia {
+  margin: 0.15rem 0 0;
+  font-family: var(--fonte-display);
+  font-size: clamp(0.85rem, 2.2vw, 1rem);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #fff4dc;
+  line-height: 1.25;
+}
+
+.dialogo__barra-inferior {
+  --balao-seta-x: 50%;
+
+  position: absolute;
+  z-index: 6;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding-bottom: var(--safe-bottom);
+  border-top: 1px solid color-mix(in srgb, #c4a06a 55%, transparent);
+  border-inline: 1px solid color-mix(in srgb, #c4a06a 35%, transparent);
+  background: color-mix(in srgb, var(--cor-noite) 72%, transparent);
+  box-shadow:
+    0 -0.5rem 1.75rem color-mix(in srgb, var(--cor-sombra) 70%, transparent),
+    inset 0 1px 0 color-mix(in srgb, #e8d0a8 12%, transparent);
+  cursor: default;
+  pointer-events: auto;
+}
+
+.dialogo__barra-corpo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: stretch;
+  gap: clamp(0.5rem, 2vw, 1rem);
+  min-height: var(--dialogo-barra-altura);
+  max-height: min(52dvh, 22rem);
+  padding:
+    clamp(0.65rem, 1.6dvh, 0.9rem)
+    clamp(0.65rem, 2.5vw, 1.15rem)
+    clamp(0.55rem, 1.2dvh, 0.75rem);
+}
+
+.dialogo__conteudo {
+  display: grid;
+  align-content: start;
+  gap: 0.45rem;
+  min-width: 0;
+  overflow: hidden auto;
+}
+
+.dialogo__controles-u {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-areas:
+    "topo topo"
+    "audio skip"
+    "sys sys"
+    "next next";
+  gap: 0.35rem;
+  align-content: end;
+  width: clamp(6.5rem, 18vw, 8rem);
+  min-width: 6.5rem;
+  padding:
+    0.45rem 0.45rem 0.35rem
+    0.55rem;
+  border-radius: var(--raio-sm) var(--raio-sm) 0 0;
+  border: 1px solid color-mix(in srgb, #c4a06a 45%, transparent);
+  border-bottom: none;
+  background:
+    linear-gradient(
+      165deg,
+      color-mix(in srgb, #2a1c10 88%, transparent) 0%,
+      color-mix(in srgb, var(--cor-noite) 92%, transparent) 100%
+    );
+  box-shadow: inset 0 1px 0 color-mix(in srgb, #e8d0a8 14%, transparent);
+}
+
+.dialogo__controles-u::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, #c4a06a 18%, transparent);
+}
+
+.dialogo__u-topo {
+  grid-area: topo;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.35rem;
+}
+
+.dialogo__u-btn {
+  margin: 0;
+  min-height: 2rem;
+  padding: 0.35rem 0.45rem;
+  border: 1px solid color-mix(in srgb, #c4a06a 42%, transparent);
+  border-radius: var(--raio-sm);
+  background: color-mix(in srgb, var(--cor-sombra) 62%, transparent);
+  color: #e8d0a8;
+  font: inherit;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    opacity var(--duracao-rapida) var(--easing),
+    color var(--duracao-rapida) var(--easing),
+    background var(--duracao-rapida) var(--easing);
+}
+
+.dialogo__u-btn:hover,
+.dialogo__u-btn:focus-visible {
+  outline: none;
+  color: #fff4dc;
+  background: color-mix(in srgb, #c4a06a 24%, transparent);
+}
+
+.dialogo__u-btn:focus-visible {
+  box-shadow: var(--foco-anel);
+}
+
+.dialogo__u-btn--sys {
+  grid-area: sys;
+  min-height: 2.35rem;
+  font-family: var(--fonte-display);
+  font-size: 0.78rem;
+  letter-spacing: 0.14em;
+  color: #1a1208;
+  background: linear-gradient(180deg, #e8d0a8 0%, #c4a06a 100%);
+  border-color: color-mix(in srgb, #e8d0a8 60%, #c4a06a);
+}
+
+.dialogo__u-btn--sys:hover,
+.dialogo__u-btn--sys:focus-visible {
+  color: #1a1208;
+  filter: brightness(1.06);
+}
+
+.dialogo__u-btn--next {
+  grid-area: next;
+  min-height: 2.35rem;
+  font-size: 0.72rem;
+}
+
+.dialogo__controles-u .dialogo__audio {
+  grid-area: audio;
+  display: inline-grid;
+  place-items: center;
+  min-width: 0;
+  padding: 0.35rem;
+}
+
+.dialogo__controles-u .dialogo__pular {
+  grid-area: skip;
+}
+
+.dialogo__controles-u .dialogo__log,
+.dialogo__controles-u .dialogo__ocultar,
+.dialogo__controles-u .dialogo__pular,
+.dialogo__controles-u .dialogo__avancar {
+  position: static;
+  opacity: 1;
+}
+
+/* Cena full-bleed: cobre fundo + elenco */
+.dialogo__cg {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: block;
+  pointer-events: none;
+  margin: 0;
+  padding: 0;
+  background: #120c06;
+  overflow: hidden;
+}
+
+.dialogo__cg[hidden] {
+  display: none !important;
+}
+
+.dialogo__cg-placeholder,
+.dialogo__cg-img,
+.dialogo__cg-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.dialogo__cg-placeholder {
+  display: grid;
+  place-items: center;
+  color: #f0dcc0;
+  font-family: var(--fonte-display);
+  font-size: clamp(0.95rem, 2.4vw, 1.25rem);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-align: center;
+  padding: 1rem;
+  text-shadow: 0 1px 2px #000;
+}
+
+.dialogo__cg-placeholder[hidden] {
+  display: none !important;
+}
+
+.dialogo__cg-img {
+  object-fit: cover;
+  object-position: 50% 50%;
+  background: #120c06;
+  user-select: none;
+  -webkit-user-drag: none;
+  will-change: object-position;
+}
+
+.dialogo__cg-img[hidden] {
+  display: none !important;
+}
+
+.dialogo__cg-video {
+  object-fit: cover;
+  object-position: 50% 50%;
+  background: #120c06;
+}
+
+.dialogo__cg-video[hidden] {
+  display: none !important;
+}
+
+.dialogo.esta-com-video .dialogo__barra-inferior {
+  opacity: 0.55;
+}
+
+.dialogo.esta-com-video .dialogo__nome {
+  visibility: hidden;
+}
+
+/* Cena full-bleed: esconde o elenco — exceto quando a linha traz personagens sobre a CG */
+.dialogo.esta-com-cg:not(.esta-elenco-sobre-cg) .dialogo__elencos {
+  display: none;
+}
+
+.dialogo.esta-com-cg .dialogo__cenario {
+  visibility: hidden;
+}
+
+.dialogo__pular,
+.dialogo__ocultar,
+.dialogo__audio,
+.dialogo__mostrar,
+.dialogo__log,
+.dialogo__avancar {
+  margin: 0;
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: manipulation;
+}
+
+.dialogo__icone-audio {
+  width: 1rem;
+  height: 1rem;
+  fill: currentColor;
+  stroke: currentColor;
+}
+
+.dialogo__audio[aria-pressed="true"] {
+  opacity: 0.78;
+  color: color-mix(in srgb, #e8d0a8 70%, #c4a06a);
+}
+
+.dialogo__mostrar {
+  position: absolute;
+  left: 50%;
+  bottom: calc(1rem + var(--safe-bottom));
+  z-index: 9;
+  transform: translateX(-50%);
+  min-width: 8rem;
+  padding: 0.65rem 1.1rem;
+  border: 1px solid color-mix(in srgb, #c4a06a 40%, transparent);
+  border-radius: var(--raio-sm);
+  background: color-mix(in srgb, var(--cor-sombra) 72%, transparent);
+  color: #e8d0a8;
+  font: inherit;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  box-shadow: var(--sombra-hud);
+}
+
+.dialogo__mostrar[hidden] {
+  display: none !important;
+}
+
+.dialogo.esta-caixa-oculta .dialogo__barra-inferior,
+.dialogo.esta-caixa-oculta [data-dialogo-caixa] {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* Balão de fala — barra inferior com estilo branco + seta para a boca */
+.dialogo.esta-balao-ativo .dialogo__barra-inferior {
+  border-top: 1px solid color-mix(in srgb, #ffffff 55%, transparent);
+  border-inline: 1px solid color-mix(in srgb, #ffffff 40%, transparent);
+  border-radius: 1.1rem 1.1rem 0 0;
+  background: color-mix(in srgb, #ffffff 78%, transparent);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow:
+    0 -0.45rem 1.35rem color-mix(in srgb, #1a1208 22%, transparent),
+    inset 0 1px 0 color-mix(in srgb, #ffffff 70%, transparent);
+  color: #1c140c;
+}
+
+.dialogo.esta-balao-ativo .dialogo__nome {
+  color: #3a2814;
+}
+
+.dialogo.esta-balao-ativo .dialogo__texto {
+  color: #22180e;
+}
+
+.dialogo.esta-balao-ativo .dialogo__controles-u {
+  border-color: color-mix(in srgb, #8a6a3a 40%, transparent);
+  background:
+    linear-gradient(
+      165deg,
+      color-mix(in srgb, #fff8ec 82%, transparent) 0%,
+      color-mix(in srgb, #f0e2c8 88%, transparent) 100%
+    );
+  color: #3a2814;
+  box-shadow: inset 0 1px 0 color-mix(in srgb, #ffffff 70%, transparent);
+}
+
+.dialogo.esta-balao-ativo .dialogo__controles-u::before {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, #c4a06a 22%, transparent);
+}
+
+.dialogo.esta-balao-ativo .dialogo__u-btn {
+  color: #3a2814;
+}
+
+/* Haste do balão: ponta na boca → base no topo da barra */
+.dialogo > .dialogo__balao-seta {
+  position: fixed;
+  z-index: 8;
+  left: 50%;
+  top: 0;
+  width: clamp(1.35rem, 3.2vw, 2.1rem);
+  height: 4rem;
+  margin: 0;
+  border: none;
+  transform: translateX(-50%);
+  background: color-mix(in srgb, #ffffff 78%, transparent);
+  clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+  filter: drop-shadow(0 1px 1px color-mix(in srgb, #1a1208 16%, transparent));
+  pointer-events: none;
+  opacity: 0;
+}
+
+.dialogo.esta-balao-ativo > .dialogo__balao-seta:not([hidden]) {
+  opacity: 1;
+}
+
+.dialogo.esta-caixa-oculta > .dialogo__balao-seta {
+  visibility: hidden;
+}
+
+.dialogo__balao-seta[hidden] {
+  display: none !important;
+}
+
+/* Preview flutuante (laboratório) */
+.dialogo__balao {
+  --balao-seta-x: 50%;
+
+  position: fixed;
+  z-index: 7;
+  left: 0;
+  top: 0;
+  max-width: min(22rem, calc(100vw - 1.5rem));
+  padding: 0.75rem 1rem 0.85rem;
+  border-radius: 1rem;
+  border: 1px solid color-mix(in srgb, #ffffff 55%, transparent);
+  background: color-mix(in srgb, #ffffff 78%, transparent);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow:
+    0 0.45rem 1.25rem color-mix(in srgb, #1a1208 28%, transparent),
+    inset 0 1px 0 color-mix(in srgb, #ffffff 70%, transparent);
+  color: #1c140c;
+  pointer-events: none;
+}
+
+.dialogo__balao[hidden] {
+  display: none !important;
+}
+
+.dialogo__balao-nome {
+  margin: 0 0 0.3rem;
+  font-family: var(--fonte-display);
+  font-size: clamp(0.85rem, 2vw, 1.05rem);
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: #3a2814;
+  line-height: 1.2;
+}
+
+.dialogo__balao-texto {
+  margin: 0;
+  font-size: clamp(0.92rem, 2.1vw, 1.05rem);
+  font-weight: 600;
+  line-height: 1.45;
+  color: #22180e;
+}
+
+.dialogo__balao .dialogo__balao-seta {
+  position: absolute;
+  left: var(--balao-seta-x);
+  top: auto;
+  bottom: auto;
+}
+
+.dialogo__balao[data-seta="baixo"] .dialogo__balao-seta {
+  bottom: -0.55rem;
+  top: auto;
+  transform: translateX(-50%);
+  border-width: 0.6rem 0.55rem 0;
+  border-color: color-mix(in srgb, #ffffff 78%, transparent) transparent transparent;
+}
+
+.dialogo__balao[data-seta="cima"] .dialogo__balao-seta {
+  top: -0.55rem;
+  bottom: auto;
+  transform: translateX(-50%);
+  border-width: 0 0.55rem 0.6rem;
+  border-color: transparent transparent color-mix(in srgb, #ffffff 78%, transparent);
+}
+
+.dialogo__balao[data-seta="esquerda"] .dialogo__balao-seta {
+  top: 50%;
+  left: -0.55rem;
+  transform: translateY(-50%);
+  border-width: 0.55rem 0.6rem 0.55rem 0;
+  border-color: transparent color-mix(in srgb, #ffffff 78%, transparent) transparent transparent;
+}
+
+.dialogo__balao[data-seta="direita"] .dialogo__balao-seta {
+  top: 50%;
+  left: auto;
+  right: -0.55rem;
+  transform: translateY(-50%);
+  border-width: 0.55rem 0 0.55rem 0.6rem;
+  border-color: transparent transparent transparent color-mix(in srgb, #ffffff 78%, transparent);
+}
+
+.dialogo.esta-caixa-oculta .dialogo__escolhas {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.dialogo.esta-caixa-oculta .dialogo__meta {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.dialogo__pular:hover,
+.dialogo__pular:focus-visible,
+.dialogo__ocultar:hover,
+.dialogo__ocultar:focus-visible,
+.dialogo__audio:hover,
+.dialogo__audio:focus-visible,
+.dialogo__mostrar:hover,
+.dialogo__mostrar:focus-visible {
+  outline: none;
+  opacity: 1;
+  color: #fff4dc;
+  background: color-mix(in srgb, #c4a06a 28%, transparent);
+}
+
+.dialogo__log {
+  position: static;
+}
+
+.dialogo__elencos {
+  --dialogo-elencos: 4;
+
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: flex-end;
+  justify-content: center;
+  gap: clamp(
+    0.1rem,
+    calc(var(--dialogo-gap) * (4 / max(var(--dialogo-elencos), 1))),
+    var(--dialogo-gap)
+  );
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  padding-inline: clamp(0rem, 1.5vw, 1rem);
+  padding-bottom: 0;
+  pointer-events: none;
+  overflow: visible;
+  z-index: 2;
+}
+
+.dialogo__popouts-camada {
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.dialogo__elencos.esta-aguardando-clique {
+  pointer-events: auto;
+}
+
+.dialogo__elencos.esta-modo-perguntas {
+  pointer-events: auto;
+  overflow: visible;
+}
+
+.dialogo:has(.esta-modo-perguntas) {
+  overflow: visible;
+}
+
+.dialogo__figura.esta-perguntavel {
+  position: relative;
+  cursor: pointer;
+  pointer-events: auto;
+  z-index: 4;
+  opacity: 1;
+  filter: none;
+  transform: scale(1.02) translateY(0);
+}
+
+.dialogo__figura.esta-perguntavel:hover,
+.dialogo__figura.esta-popout-aberto {
+  transform: scale(1.05) translateY(0);
+  z-index: 12;
+}
+
+.dialogo__figura.esta-travada {
+  z-index: 14;
+}
+
+.dialogo__retrato-wrap {
+  position: relative;
+  height: var(--dialogo-retrato-altura);
+  max-height: var(--dialogo-retrato-altura);
+  width: 100%;
+  max-width: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.dialogo__popouts-camada .dialogo__popout {
+  position: absolute;
+  pointer-events: auto;
+}
+
+.dialogo__popout {
+  display: grid;
+  gap: 0.4rem;
+  min-width: min(11rem, 42vw);
+  max-width: min(14rem, 72vw);
+  padding: 0.45rem;
+  border-radius: var(--raio-sm);
+  border: 1px solid color-mix(in srgb, #c4a06a 55%, transparent);
+  background: color-mix(in srgb, #2a1c10 94%, transparent);
+  box-shadow: 0 0.5rem 1.4rem color-mix(in srgb, var(--cor-sombra) 72%, transparent);
+}
+
+.dialogo__popout--direita {
+  transform-origin: left center;
+}
+
+.dialogo__popout--direita::after {
+  content: "";
+  position: absolute;
+  left: -0.42rem;
+  top: 1rem;
+  width: 0.75rem;
+  height: 0.75rem;
+  transform: rotate(135deg);
+  background: inherit;
+  border-left: 1px solid color-mix(in srgb, #c4a06a 55%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, #c4a06a 55%, transparent);
+}
+
+.dialogo__popout--esquerda {
+  transform-origin: right center;
+}
+
+.dialogo__popout--esquerda::after {
+  content: "";
+  position: absolute;
+  right: -0.42rem;
+  top: 1rem;
+  width: 0.75rem;
+  height: 0.75rem;
+  transform: rotate(-45deg);
+  background: inherit;
+  border-right: 1px solid color-mix(in srgb, #c4a06a 55%, transparent);
+  border-top: 1px solid color-mix(in srgb, #c4a06a 55%, transparent);
+}
+
+.dialogo__perguntas {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.dialogo__pergunta {
+  margin: 0;
+  padding: 0.45rem 0.55rem;
+  border-radius: var(--raio-sm);
+  border: 1px solid color-mix(in srgb, #c4a06a 45%, transparent);
+  background: color-mix(in srgb, #1a1208 82%, transparent);
+  color: #f0e0a0;
+  font: inherit;
+  font-size: 0.78rem;
+  line-height: 1.35;
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.dialogo__pergunta:hover,
+.dialogo__pergunta:focus-visible {
+  outline: none;
+  border-color: color-mix(in srgb, var(--cor-destaque-forte) 65%, #c4a06a);
+  background: color-mix(in srgb, #c4a06a 18%, transparent);
+  box-shadow: var(--foco-anel);
+}
+
+.dialogo__pergunta.esta-respondida,
+.dialogo__pergunta:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.dialogo__sair-elenco {
+  margin: 0;
+  padding: 0.42rem 0.55rem;
+  border-radius: var(--raio-sm);
+  border: 1px solid color-mix(in srgb, #c4a06a 35%, transparent);
+  background: transparent;
+  color: #e8d0a8;
+  font: inherit;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.dialogo__sair-elenco:hover,
+.dialogo__sair-elenco:focus-visible {
+  outline: none;
+  color: #fff4e0;
+  border-color: color-mix(in srgb, #c4a06a 65%, transparent);
+  background: color-mix(in srgb, #c4a06a 12%, transparent);
+  box-shadow: var(--foco-anel);
+}
+
+.dialogo__figura.esta-clicavel {
+  cursor: pointer;
+  pointer-events: auto;
+  z-index: 4;
+}
+
+.dialogo__figura.esta-clicavel:hover,
+.dialogo__figura.esta-clicavel:focus-visible {
+  opacity: 1;
+  filter: none;
+  transform: scale(1.05) translateY(0);
+  outline: none;
+}
+
+.dialogo__figura.esta-clicavel:focus-visible {
+  box-shadow: var(--foco-anel);
+}
+
+.dialogo__figura.esta-costas:not(.esta-clicavel) {
+  opacity: 0.72;
+  filter: saturate(0.7) brightness(0.78);
+}
+
+.dialogo__figura {
+  margin: 0;
+  flex: 1 1 0;
+  width: calc(100% / var(--dialogo-elencos));
+  max-width: calc(100% / var(--dialogo-elencos));
+  height: var(--dialogo-retrato-altura);
+  min-width: 0;
+  min-height: 0;
+  max-height: var(--dialogo-retrato-altura);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  overflow: visible;
+  transition:
+    transform var(--duracao-lenta) var(--easing),
+    filter var(--duracao-media) var(--easing),
+    opacity var(--duracao-media) var(--easing);
+  transform-origin: bottom center;
+}
+
+.dialogo__figura.esta-espera {
+  opacity: 0.75;
+  filter: none;
+  transform: none;
+  z-index: 1;
+}
+
+.dialogo__figura.esta-falando {
+  opacity: 1;
+  filter: none;
+  transform: none;
+  z-index: 3;
+}
+
+.dialogo__figura.esta-saindo {
+  opacity: 0;
+  filter: saturate(0.6) brightness(0.75);
+  transform: scale(0.9) translateY(3%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.dialogo__figura.esta-saindo .dialogo__retrato {
+  filter: drop-shadow(0 0.35rem 0.8rem color-mix(in srgb, var(--cor-sombra) 40%, transparent));
+}
+
+.dialogo__figura.esta-saindo .dialogo__retrato--chroma-branco {
+  filter:
+    url("#chroma-branco")
+    drop-shadow(0 0.35rem 0.8rem color-mix(in srgb, var(--cor-sombra) 40%, transparent));
+}
+
+/* Vanishing speaker */
+.dialogo__figura.esta-sumindo {
+  opacity: 0.8;
+  filter: none;
+}
+
+.dialogo__figura.esta-sumindo .dialogo__retrato {
+  filter:
+    brightness(0.95)
+    sepia(0.45)
+    hue-rotate(175deg)
+    saturate(2.4)
+    drop-shadow(0 0 1.1rem color-mix(in srgb, #7ec8f0 55%, transparent));
+  transition:
+    filter var(--duracao-lenta) var(--easing),
+    opacity var(--duracao-lenta) var(--easing);
+}
+
+.dialogo__figura.esta-sumindo .dialogo__retrato--chroma-branco {
+  filter:
+    url("#chroma-branco")
+    brightness(0.95)
+    sepia(0.45)
+    hue-rotate(175deg)
+    saturate(2.4)
+    drop-shadow(0 0 1.1rem color-mix(in srgb, #7ec8f0 55%, transparent));
+}
+
+.dialogo__retrato {
+  display: block;
+  width: auto;
+  height: var(--dialogo-retrato-altura);
+  max-width: 100%;
+  max-height: var(--dialogo-retrato-altura);
+  object-fit: contain;
+  object-position: bottom center;
+  user-select: none;
+  -webkit-user-drag: none;
+  filter: drop-shadow(0 0.75rem 1.4rem color-mix(in srgb, var(--cor-sombra) 75%, transparent));
+}
+
+/* White studio backdrop keyed at draw time — source files stay untouched */
+.dialogo__retrato--chroma-branco {
+  filter:
+    url("#chroma-branco")
+    drop-shadow(0 0.75rem 1.4rem color-mix(in srgb, var(--cor-sombra) 75%, transparent));
+}
+
+/* Mystery prologue — opaque pixels black, alpha preserved */
+.dialogo--silhueta .dialogo__figura.esta-espera {
+  opacity: 0.5;
+  filter: none;
+}
+
+.dialogo--silhueta .dialogo__figura.esta-falando {
+  opacity: 1;
+  filter: none;
+}
+
+.dialogo--silhueta .dialogo__retrato {
+  filter: brightness(0);
+}
+
+.dialogo--silhueta .dialogo__retrato--chroma-branco {
+  filter: url("#chroma-branco") brightness(0);
+}
+
+.dialogo--silhueta .dialogo__figura.esta-falando .dialogo__retrato {
+  filter:
+    brightness(0)
+    drop-shadow(0 0 0.85rem color-mix(in srgb, #e8d0a8 40%, transparent));
+}
+
+.dialogo--silhueta .dialogo__figura.esta-falando .dialogo__retrato--chroma-branco {
+  filter:
+    url("#chroma-branco")
+    brightness(0)
+    drop-shadow(0 0 0.85rem color-mix(in srgb, #e8d0a8 40%, transparent));
+}
+
+.dialogo__nome {
+  margin: 0;
+  width: fit-content;
+  padding: 0.22rem 0.7rem;
+  border-radius: var(--raio-sm);
+  font-family: var(--fonte-display);
+  font-size: clamp(0.9rem, 2.4vw, 1.1rem);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #1a1208;
+  background: linear-gradient(180deg, #e8d0a8 0%, #c4a06a 100%);
+}
+
+.dialogo__texto {
+  margin: 0;
+  min-height: 3.2em;
+  font-size: clamp(0.95rem, 2.6vw, 1.15rem);
+  line-height: 1.45;
+  color: var(--cor-texto);
+}
+
+.dialogo.esta-com-escolhas .dialogo__texto {
+  min-height: 0;
+}
+
+/* Escolhas à direita da cena — personagens ficam no centro */
+.dialogo__escolhas {
+  position: absolute;
+  z-index: 5;
+  right: calc(0.85rem + var(--safe-right));
+  left: auto;
+  top: 42%;
+  transform: translateY(-50%);
+  display: grid;
+  gap: 0.55rem;
+  width: min(28rem, 38vw);
+  max-height: min(52dvh, 22rem);
+  overflow: hidden auto;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  pointer-events: none;
+}
+
+.dialogo__escolhas[hidden] {
+  display: none !important;
+}
+
+.dialogo__escolha {
+  display: grid;
+  gap: 0.12rem;
+  width: 100%;
+  margin: 0;
+  padding: 0.7rem 1rem;
+  text-align: left;
+  border-radius: var(--raio-sm);
+  border: 1px solid color-mix(in srgb, #c4a06a 55%, transparent);
+  background: color-mix(in srgb, #1a1208 78%, transparent);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: manipulation;
+  box-shadow: 0 0.35rem 1.1rem color-mix(in srgb, var(--cor-sombra) 55%, transparent);
+}
+
+.dialogo__escolha:hover,
+.dialogo__escolha:focus-visible {
+  outline: none;
+  border-color: color-mix(in srgb, var(--cor-destaque-forte) 70%, #c4a06a);
+  background: color-mix(in srgb, #c4a06a 22%, transparent);
+  box-shadow: var(--foco-anel);
+}
+
+.dialogo__escolha-titulo {
+  font-family: var(--fonte-display);
+  font-size: 0.92rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #e8d0a8;
+}
+
+.dialogo__escolha-sub {
+  font-size: 0.78rem;
+  line-height: 1.35;
+  color: var(--cor-texto-suave);
+}
+
+.dialogo__escolha--feita {
+  border-color: color-mix(in srgb, #90c878 45%, #c4a06a);
+  background: color-mix(in srgb, #1a2818 55%, #2a1c10);
+}
+
+.dialogo__escolha--feita .dialogo__escolha-titulo::before {
+  content: "✓ ";
+  color: #b8e8a0;
+}
+
+.dialogo__escolha--feita .dialogo__escolha-sub {
+  color: color-mix(in srgb, #b8e8a0 75%, var(--cor-texto-suave));
+  font-style: italic;
+}
+
+.dialogo__avancar[hidden] {
+  display: none !important;
+}
+
+.dialogo__avancar {
+  justify-self: stretch;
+  width: 100%;
+}
+
+/* Phones — overlap cast so tall portraits stay large */
+@media (max-width: 640px) {
+  .dialogo {
+    --dialogo-barra-altura: clamp(10rem, 28dvh, 14rem);
+    padding:
+      calc(0.2rem + var(--safe-top))
+      calc(0.15rem + var(--safe-right))
+      0
+      calc(0.15rem + var(--safe-left));
+  }
+
+  .dialogo__meta {
+    max-width: min(14rem, 52vw);
+    padding: 0.35rem 0.5rem;
+  }
+
+  .dialogo__meta-local {
+    font-size: 0.62rem;
+  }
+
+  .dialogo__escolhas {
+    top: 38%;
+    right: calc(0.35rem + var(--safe-right));
+    left: auto;
+    transform: translateY(-50%);
+    width: min(18rem, calc(100% - 1.5rem));
+    max-height: min(48dvh, 20rem);
+    gap: 0.4rem;
+  }
+
+  .dialogo__escolha {
+    padding: 0.6rem 0.8rem;
+  }
+
+  .dialogo__barra-corpo {
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding-inline: 0.55rem;
+  }
+
+  .dialogo__controles-u {
+    width: 5.75rem;
+    min-width: 5.75rem;
+    padding: 0.35rem;
+  }
+
+  .dialogo__u-btn {
+    min-height: 1.85rem;
+    font-size: 0.58rem;
+  }
+
+  .dialogo__elencos {
+    gap: clamp(0rem, 0.4vw, 0.25rem);
+    padding-inline: 0;
+  }
+
+  .dialogo__figura {
+    margin-inline: 0;
+  }
+
+  .dialogo__texto {
+    min-height: 2.8em;
+    font-size: clamp(0.92rem, 4.2vw, 1.05rem);
+  }
+}
+
+/* Short landscape (phones / small tablets) */
+@media (orientation: landscape) and (max-height: 520px) {
+  .dialogo {
+    --dialogo-barra-altura: clamp(7.5rem, 34dvh, 10rem);
+    --dialogo-retrato-altura: calc(100dvh - var(--safe-top) - 0.25rem);
+    padding-inline:
+      calc(0.5rem + var(--safe-right))
+      calc(0.5rem + var(--safe-left));
+  }
+
+  .dialogo__barra-corpo {
+    max-height: 40dvh;
+  }
+
+  .dialogo__texto {
+    min-height: 0;
+    font-size: clamp(0.88rem, 2.4vh, 1rem);
+  }
+
+  .dialogo__controles-u {
+    width: 6rem;
+  }
+}
+
+/* Wide desktops — portraits span almost full stage behind the bar */
+@media (min-width: 1100px) {
+  .dialogo {
+    --dialogo-retrato-altura: calc(100dvh - var(--safe-top) - 0.5rem);
+  }
+
+  .dialogo__elencos {
+    padding-inline: clamp(0.5rem, 2vw, 2rem);
+    gap: clamp(
+      0.2rem,
+      calc(1.2vw * (3 / max(var(--dialogo-elencos), 1))),
+      1.5rem
+    );
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dialogo,
+  .dialogo__figura,
+  .dialogo__balao {
+    transition: none;
+  }
+}
