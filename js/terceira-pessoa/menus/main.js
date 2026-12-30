@@ -17,6 +17,8 @@ const cargaTexto = document.querySelector("[data-menu-carga-texto]");
 const cargaBarra = document.querySelector("[data-menu-carga-barra]");
 const seletor = document.querySelector("[data-menu-seletor]");
 const caixaSeletor = document.querySelector("[data-menu-seletor-caixa]");
+const seletorElenco = document.querySelector("[data-menu-elenco]");
+const caixaElenco = document.querySelector("[data-menu-elenco-caixa]");
 
 function armazenamento() {
   try {
@@ -28,6 +30,8 @@ function armazenamento() {
 
 const url = new URL(location.href);
 let idMenu = Object.hasOwn(MENUS, url.searchParams.get("menu") ?? "") ? url.searchParams.get("menu") : MENU_PADRAO;
+const ELENCOS_ABRIGO = { princesa: "Princesa", anteriores: "Anteriores" };
+let idElenco = Object.hasOwn(ELENCOS_ABRIGO, url.searchParams.get("elenco") ?? "") ? url.searchParams.get("elenco") : "princesa";
 const opcoes = criarOpcoes(armazenamento());
 const estado = criarEstadoMenu(TELAS_PADRAO);
 const audio = criarAudioMenu(opcoes.valores.volume);
@@ -114,9 +118,22 @@ const entrada = criarEntradaMenu((comando) => {
 
 for (const [id, { rotulo }] of Object.entries(MENUS)) seletor.add(new Option(rotulo, id));
 seletor.value = idMenu;
+for (const [id, rotulo] of Object.entries(ELENCOS_ABRIGO)) seletorElenco.add(new Option(rotulo, id));
+seletorElenco.value = idElenco;
+
+function sincronizarSeletorElenco() {
+  const visivel = idMenu === "abrigo-prata";
+  caixaElenco.hidden = !visivel;
+  seletorElenco.value = idElenco;
+}
+
 caixaSeletor.addEventListener("pointerdown", (e) => e.stopPropagation());
+caixaElenco.addEventListener("pointerdown", (e) => e.stopPropagation());
 seletor.addEventListener("keydown", (e) => {
   if (e.code === "Escape") seletor.blur();
+});
+seletorElenco.addEventListener("keydown", (e) => {
+  if (e.code === "Escape") seletorElenco.blur();
 });
 seletor.addEventListener("change", () => {
   if (carregando || seletor.value === idMenu || !Object.hasOwn(MENUS, seletor.value)) return;
@@ -124,9 +141,21 @@ seletor.addEventListener("change", () => {
   url.searchParams.set("menu", idMenu);
   history.replaceState(null, "", url);
   seletor.blur();
+  sincronizarSeletorElenco();
   audio.tocar("ajuste");
   montarCena().catch(falhar);
 });
+seletorElenco.addEventListener("change", () => {
+  if (carregando || idMenu !== "abrigo-prata" || seletorElenco.value === idElenco) return;
+  if (!Object.hasOwn(ELENCOS_ABRIGO, seletorElenco.value) || !cenaMenu?.trocarElenco) return;
+  idElenco = seletorElenco.value;
+  url.searchParams.set("elenco", idElenco);
+  history.replaceState(null, "", url);
+  seletorElenco.blur();
+  audio.tocar("ajuste");
+  trocarElencoCena().catch(falhar);
+});
+sincronizarSeletorElenco();
 
 // Qualquer clique fora do painel traz o menu oculto de volta.
 pagina.addEventListener("pointerdown", () => {
@@ -152,10 +181,29 @@ async function progresso(fracao, texto) {
   await proximoQuadro();
 }
 
+async function trocarElencoCena() {
+  carregando = true;
+  seletor.disabled = true;
+  seletorElenco.disabled = true;
+  pagina.classList.remove("esta-pronto");
+  painel.classList.add("esta-oculto");
+  await progresso(0.2, "Trocando as personagens…");
+  await cenaMenu.trocarElenco(idElenco);
+  await progresso(1);
+  carregando = false;
+  seletor.disabled = false;
+  seletorElenco.disabled = false;
+  cenaMenu.aoSelecionar(estado.indice, estado.tela);
+  pagina.classList.add("esta-pronto");
+  desenhar();
+}
+
 async function montarCena() {
   carregando = true;
   seletor.disabled = true;
+  seletorElenco.disabled = true;
   pagina.dataset.menu = idMenu;
+  sincronizarSeletorElenco();
   pagina.classList.remove("esta-pronto");
   painel.classList.add("esta-oculto");
   const nivel = opcoes.valores.qualidade;
@@ -176,6 +224,7 @@ async function montarCena() {
   await progresso(1);
   carregando = false;
   seletor.disabled = false;
+  seletorElenco.disabled = false;
   cenaMenu.aoSelecionar(estado.indice, estado.tela);
   pagina.classList.add("esta-pronto");
   desenhar();
@@ -190,6 +239,7 @@ function falhar(erro) {
   console.error(erro);
   carregando = false;
   seletor.disabled = false;
+  seletorElenco.disabled = false;
   pagina.classList.remove("esta-pronto");
   cargaTexto.textContent = "Não foi possível abrir o menu.";
 }

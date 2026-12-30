@@ -1,10 +1,8 @@
 import * as THREE from "three";
 import { ELENCO } from "../layout/layout-abrigo.js";
-import { criarFabricaPersonagens } from "../personagens/criar-personagem.js";
 
 /** Reúne as duas exploradoras e reveza a atenção entre elas. */
-export function criarElenco({ cena }) {
-  const fabrica = criarFabricaPersonagens();
+export function criarElenco({ cena, fabrica }) {
   const grupo = new THREE.Group();
   grupo.name = "abrigo-prata:elenco";
   cena.add(grupo);

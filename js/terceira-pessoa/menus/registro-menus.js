@@ -11,6 +11,7 @@
  *   aoSelecionar: (indice: number, tela: string) => void,
  *   aoOcultar?: (oculto: boolean) => void,
  *   aoIniciar: () => number,
+ *   trocarElenco?: (tipo: string) => Promise<void>,
  *   liberar: () => void,
  * }} CenaMenu
  *

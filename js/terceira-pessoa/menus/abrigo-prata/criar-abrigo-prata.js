@@ -5,6 +5,8 @@ import { criarTerreno } from "./fundo/terreno.js";
 import { DISTANCIA_FOCO } from "./layout/enquadramento.js";
 import { criarAtmosfera } from "./materiais/atmosfera.js";
 import { criarMateriais } from "./materiais/materiais.js";
+import { criarFabricaPersonagens } from "./personagens/criar-personagem.js";
+import { carregarElencoEscultura, criarFabricaPersonagensEscultura } from "./personagens/criar-personagem-escultura.js";
 import { criarCameraAbrigo } from "./sistemas/camera-abrigo.js";
 import { criarEfeitos } from "./sistemas/efeitos.js";
 import { criarElenco } from "./sistemas/elenco.js";
@@ -12,6 +14,15 @@ import { criarIluminacao } from "./sistemas/iluminacao.js";
 import { perfilPara } from "./sistemas/perfil.js";
 import { capturarSonda } from "./sistemas/sonda.js";
 import { criarVegetacao } from "./vegetacao/vegetacao.js";
+
+export const ELENCOS = Object.freeze({
+  princesa: "Princesa",
+  anteriores: "Anteriores",
+});
+
+export function elencoPedido(valor) {
+  return Object.hasOwn(ELENCOS, valor) ? valor : "princesa";
+}
 
 /**
  * Duas exploradoras de traje prateado na entrada de um abrigo de palha, ao lado da lavoura.
@@ -24,6 +35,7 @@ export async function criarAbrigoPrata({ renderer, qualidade, progresso }) {
   const perfil = perfilPara(qualidade);
   const cam = criarCameraAbrigo();
   const atmosfera = criarAtmosfera();
+  const tipoInicial = elencoPedido(new URL(location.href).searchParams.get("elenco"));
 
   await progresso(0.1, "Erguendo o sol…");
   const ceu = criarCeu({ cena, renderer, atmosfera });
@@ -43,12 +55,31 @@ export async function criarAbrigoPrata({ renderer, qualidade, progresso }) {
   const sonda = capturarSonda({ cena, renderer, perfil });
   const efeitos = criarEfeitos({ cena, atmosfera, perfil });
 
+  let dadosEscultura = null;
+  const montarElenco = async (tipo) => {
+    if (tipo === "anteriores") {
+      dadosEscultura ??= await carregarElencoEscultura(perfil);
+      return criarElenco({
+        cena,
+        fabrica: criarFabricaPersonagensEscultura({
+          dados: dadosEscultura,
+          atmosfera,
+          ruido: materiais.texturas.ruido,
+          sonda: sonda.textura,
+        }),
+      });
+    }
+    return criarElenco({ cena, fabrica: criarFabricaPersonagens() });
+  };
+
   await progresso(0.75, "Chamando as exploradoras…");
-  const elenco = criarElenco({ cena });
+  let elenco = await montarElenco(tipoInicial);
+  let indiceAtual = 0;
+  let telaAtual = "principal";
 
   const tamanho = new THREE.Vector2();
   const lente = { foco: DISTANCIA_FOCO, abertura: 0.004, maximo: 0.004, zona: 0.8 };
-  const partes = [elenco, efeitos, sonda, vegetacao, abrigo, terreno, materiais, luz, ceu];
+  const partesCena = [efeitos, sonda, vegetacao, abrigo, terreno, materiais, luz, ceu];
 
   return {
     cena,
@@ -70,8 +101,18 @@ export async function criarAbrigoPrata({ renderer, qualidade, progresso }) {
       efeitos.atualizar(tamanho.y);
     },
     aoSelecionar(indice, tela) {
+      indiceAtual = indice;
+      telaAtual = tela;
       cam.selecionar(indice, tela);
       elenco.selecionar(indice);
+    },
+    async trocarElenco(tipo) {
+      const escolhido = elencoPedido(tipo);
+      elenco.liberar();
+      elenco = await montarElenco(escolhido);
+      elenco.iniciar();
+      elenco.selecionar(indiceAtual);
+      cam.selecionar(indiceAtual, telaAtual);
     },
     aoOcultar: cam.ocultar,
     aoIniciar() {
@@ -79,7 +120,8 @@ export async function criarAbrigoPrata({ renderer, qualidade, progresso }) {
       return cam.iniciar();
     },
     liberar() {
-      for (const p of partes) p.liberar();
+      elenco.liberar();
+      for (const p of partesCena) p.liberar();
       cena.clear();
     },
   };

@@ -81,6 +81,23 @@ export function guardarRepouso(articulacoes) {
   }));
 }
 
+/** Pose ociosa no esqueleto esculpido das exploradoras anteriores. */
+export function aplicarPoseEscultura(p, o) {
+  o.quadril.position.x = o.quadril.userData.base.x + p.peso;
+  // As pernas compensam o deslocamento para os pés ficarem plantados.
+  const comp = -p.peso / 0.82;
+  o.coxaE.rotation.z = o.coxaD.rotation.z = comp;
+  o.peE.rotation.z = o.peD.rotation.z = -comp;
+  o.coluna.rotation.z = -p.peso * 1.2;
+  o.peito.rotation.z = p.peso * 0.6;
+  o.peito.rotation.x = -p.respiro * 0.008;
+  o.peito.position.y = o.peito.userData.base.y + p.respiro * 0.002;
+  o.bracoE.rotation.z = p.bracos;
+  o.bracoD.rotation.z = -p.bracos;
+  o.pescoco.rotation.set(p.arfagem * 0.4, p.guinada * 0.4, p.inclina * 0.4, "YXZ");
+  o.cabeca.rotation.set(p.arfagem * 0.6, p.guinada * 0.6, p.inclina * 0.6, "YXZ");
+}
+
 export function aplicarPose(p, articulacoes, repouso) {
   const hips = articulacoes.Hips;
   hips.position.x = repouso.Hips.x + p.peso;

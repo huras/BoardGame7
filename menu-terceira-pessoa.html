@@ -34,10 +34,16 @@
         <kbd>↑</kbd><kbd>↓</kbd> escolher · <kbd>Enter</kbd> confirmar · <kbd>Esc</kbd> voltar
       </p>
 
-      <label class="menu-tp__seletor" data-menu-seletor-caixa>
-        <span>Cenário</span>
-        <select class="menu-tp__seletor-campo" data-menu-seletor></select>
-      </label>
+      <div class="menu-tp__seletores" data-menu-seletores>
+        <label class="menu-tp__seletor" data-menu-elenco-caixa hidden>
+          <span>Personagens</span>
+          <select class="menu-tp__seletor-campo" data-menu-elenco></select>
+        </label>
+        <label class="menu-tp__seletor" data-menu-seletor-caixa>
+          <span>Cenário</span>
+          <select class="menu-tp__seletor-campo" data-menu-seletor></select>
+        </label>
+      </div>
 
       <div class="menu-tp__veu" data-menu-veu>
         <div class="menu-tp__carga" role="status" aria-live="polite">

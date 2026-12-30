@@ -372,11 +372,20 @@
   transition: transform 300ms var(--easing);
 }
 
-.menu-tp__seletor {
+.menu-tp__seletores {
   position: absolute;
   z-index: 2;
   right: calc(var(--safe-right, 0px) + 1.2rem);
   bottom: calc(var(--safe-bottom) + 1.1rem);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.55rem;
+  max-width: calc(100vw - 2.4rem);
+  transition: opacity var(--menu-transicao) var(--easing);
+}
+
+.menu-tp__seletor {
   display: flex;
   align-items: center;
   gap: 0.6rem;
@@ -407,8 +416,12 @@
   cursor: progress;
 }
 
-.menu-tp.esta-sem-menu .menu-tp__seletor,
-.menu-tp.esta-saindo .menu-tp__seletor {
+.menu-tp__seletor[hidden] {
+  display: none;
+}
+
+.menu-tp.esta-sem-menu .menu-tp__seletores,
+.menu-tp.esta-saindo .menu-tp__seletores {
   opacity: 0;
   pointer-events: none;
 }
@@ -643,7 +656,7 @@
   font-family: var(--fonte-corpo);
 }
 
-.menu-tp[data-menu="bando-leoes"] .menu-tp__seletor {
+.menu-tp[data-menu="bando-leoes"] .menu-tp__seletores {
   top: calc(var(--safe-top) + 1.1rem);
   bottom: auto;
 }
@@ -777,7 +790,7 @@
   background: rgba(12, 15, 19, 0.55);
 }
 
-.menu-tp[data-menu="abrigo-prata"] .menu-tp__seletor {
+.menu-tp[data-menu="abrigo-prata"] .menu-tp__seletores {
   top: calc(var(--safe-top) + 1.1rem);
   bottom: auto;
 }
