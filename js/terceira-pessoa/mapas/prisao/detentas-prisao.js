@@ -186,11 +186,13 @@ function criarDetenta(cfg, animacao) {
 
   return {
     ...base,
+    id: cfg.id,
     visual,
     passeio: criarPasseioCela(cfg.area, cfg, visual.semente),
     posePasso: guardarPasso(base.articulacoes),
     fase: visual.semente,
     piso: cfg.y ?? 0,
+    extraida: false,
     mixamo,
   };
 }
@@ -204,11 +206,28 @@ export function criarDetentasPrisao(animacao = null) {
   const alvoOlhar = new THREE.Vector3();
   return {
     grupo,
+    libertar(id) {
+      const detenta = lista.find((d) => d.id === id);
+      if (detenta) detenta.extraida = true;
+    },
     atualizar(dt, foco) {
       alvoOlhar.set(foco.x, 1.45, foco.z);
       for (const detenta of lista) {
         const passeio = detenta.passeio;
-        passeio.atualizar(dt);
+        if (detenta.extraida) {
+          const dx = foco.x - passeio.x;
+          const dz = foco.z - passeio.z;
+          const d = Math.hypot(dx, dz);
+          if (d > 1.6) {
+            const passo = Math.min(d - 1.4, 2.4 * dt);
+            passeio.moverPara(passeio.x + (dx / d) * passo, passeio.z + (dz / d) * passo, Math.atan2(dx, dz), 2.4);
+          } else {
+            passeio.moverPara(passeio.x, passeio.z, passeio.rumo, 0);
+          }
+          detenta.piso = Math.max(0, foco.y);
+        } else {
+          passeio.atualizar(dt);
+        }
         detenta.grupo.position.set(passeio.x, detenta.piso, passeio.z);
         detenta.grupo.rotation.y = passeio.rumo;
         detenta.fase += dt * (passeio.andando ? 8.2 : 1.6);

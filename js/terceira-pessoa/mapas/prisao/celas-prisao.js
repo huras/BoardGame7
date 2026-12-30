@@ -270,19 +270,25 @@ export function montarCelasEspeciais(o) {
     const giro = cela.lado < 0 ? Math.PI / 2 : -Math.PI / 2;
     const r = referencial(frente + cela.lado * MEIA, zc, giro);
 
-    parede("x", fundo, z0 - MEIA, z1 + MEIA, { mat: m.paredeEscura });
+    parede("x", fundo, z0 - MEIA, z1 + MEIA, { mat: m.paredeEscura, vaos: [[zc - 2.2, zc + 2.2, 2.6, 4.2]] });
+    vidro("x", fundo, zc - 2.2, zc + 2.2, 2.6, 4.2, m.vidroCela);
     parede("z", z0, s.x[0], s.x[1], { mat: m.paredeEscura });
     parede("z", z1, s.x[0], s.x[1], { mat: m.paredeEscura });
+    o.brilho.caixa(m.vidroCela, cela.lado < 0 ? s.x[0] + 1.3 : s.x[1] - 1.3, ALTURA - 0.02, zc, 2.2, 0.04, 3.6);
 
     const fora = frente - cela.lado * MEIA;
+    const pd = PORTA.largura / 2;
     if (cela.id === "cela-forca") {
-      /* Porta blindada com um visor estreito. */
-      parede("x", frente, z0, z1, { mat: m.paredeEscura, esp: 0.9, vaos: [[zc - 2.5, zc + 2.5, 1.2, 2.4]] });
-      vidro("x", frente, zc - 2.5, zc + 2.5, 1.2, 2.4, m.vidroCela, 0.1);
+      /* Porta blindada com um visor estreito e vão de extração. */
+      parede("x", frente, z0, z1, { mat: m.paredeEscura, esp: 0.9, vaos: [[zc - pd, zc + pd, 0, PORTA.altura], [zc - 2.5, zc - pd - 0.15, 1.2, 2.4], [zc + pd + 0.15, zc + 2.5, 1.2, 2.4]] });
+      vidro("x", frente, zc - 2.5, zc - pd - 0.15, 1.2, 2.4, m.vidroCela, 0.1);
+      vidro("x", frente, zc + pd + 0.15, zc + 2.5, 1.2, 2.4, m.vidroCela, 0.1);
       const xf = frente - cela.lado * 0.45;
-      lote.caixa(m.aco, xf - cela.lado * 0.05, 0.6, zc, 0.1, 1.2, 5.4);
-      lote.caixa(m.listras, xf - cela.lado * 0.11, 0.25, zc, 0.02, 0.3, 5.4);
-      for (let k = -2; k <= 2; k += 1) lote.cilindro(m.cromo, xf - cela.lado * 0.12, 0.8, zc + k * 1.1, 0.08, 0.06, { eixo: "x" });
+      for (const lado of [-1, 1]) {
+        lote.caixa(m.aco, xf - cela.lado * 0.05, 0.6, zc + lado * 2.1, 0.1, 1.2, 1.4);
+        lote.caixa(m.listras, xf - cela.lado * 0.11, 0.25, zc + lado * 2.1, 0.02, 0.3, 1.4);
+      }
+      for (const k of [-2, 2]) lote.cilindro(m.cromo, xf - cela.lado * 0.12, 0.8, zc + k * 1.1, 0.08, 0.06, { eixo: "x" });
       for (const lado of [-1, 1]) {
         lote.caixa(m.grafite, xf - cela.lado * 0.1, 1.5, zc + lado * 2.8, 0.2, 3, 0.4);
         lote.tubo(m.amarelo, [xf - cela.lado * 0.25, 0.2, zc + lado * 3.6], [xf - cela.lado * 0.25, 2.6, zc + lado * 2.9], 0.1);
@@ -290,9 +296,10 @@ export function montarCelasEspeciais(o) {
       lote.caixa(m.aco, xf - cela.lado * 0.05, 2.6, zc, 0.1, 0.4, 5.4);
       placa(`${cela.titulo}\n${cela.detalhe}`, xf - cela.lado * 0.06, 3.5, zc, giro, 4.2, 0.8, { cor: cela.cor, fonte: "800 80px Arial, sans-serif" });
     } else {
-      parede("x", frente, z0, z1, { vaos: [[z0 + 1, z1 - 1, 0.6, 3.2]] });
-      vidro("x", frente, z0 + 1, z1 - 1, 0.6, 3.2, m.vidroCela);
-      for (let z = z0 + 1; z <= z1 - 0.99; z += (z1 - z0 - 2) / 3) lote.caixa(m.grafite, frente, 1.9, z, 0.56, 2.6, 0.14);
+      parede("x", frente, z0, z1, { vaos: [[z0 + 1, zc - pd - 0.1, 0.6, 3.2], [zc - pd, zc + pd, 0, PORTA.altura], [zc + pd + 0.1, z1 - 1, 0.6, 3.2]] });
+      vidro("x", frente, z0 + 1, zc - pd - 0.1, 0.6, 3.2, m.vidroCela);
+      vidro("x", frente, zc + pd + 0.1, z1 - 1, 0.6, 3.2, m.vidroCela);
+      for (const z of [z0 + 1.4, z1 - 1.4]) lote.caixa(m.grafite, frente, 1.9, z, 0.56, 2.6, 0.14);
       lote.caixa(m.listras, fora - cela.lado * 0.01, 0.3, zc, 0.02, 0.2, z1 - z0 - 2);
       placa(`${cela.titulo}\n${cela.detalhe}`, fora - cela.lado * 0.06, 3.85, zc, giro, 4.2, 0.8, { cor: cela.cor, fonte: "800 80px Arial, sans-serif" });
     }

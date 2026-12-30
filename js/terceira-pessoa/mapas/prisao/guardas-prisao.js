@@ -1,16 +1,13 @@
 import { criarCampoInimigos } from "../../inimigos/campo-inimigos.js";
 import { assarNavegacao } from "../../inimigos/navegacao/assar-navegacao.js";
-import { GUARDAS, LIMITES, REFORCOS, salaEm } from "./layout-prisao.js";
+import { GUARDAS, LIMITES, REFORCOS, pisoEm } from "./layout-prisao.js";
 
 /** Androides de segurança que guardam as salas finais e o pátio. */
 export function criarGuardasPrisao({ fisica, efeitos, jogador, animacao, portas, dificuldade }) {
   for (const p of portas) p.definirFantasma(true);
   const navegacao = assarNavegacao(fisica, {
     limites: LIMITES,
-    pisoEm: (x, z) => {
-      const sala = salaEm(x, z);
-      return sala && !sala.startsWith("cela-") ? 0 : null;
-    },
+    pisoEm: (x, z) => pisoEm(x, z),
   });
   for (const p of portas) p.definirFantasma(false);
   const { grade } = navegacao;
@@ -18,7 +15,11 @@ export function criarGuardasPrisao({ fisica, efeitos, jogador, animacao, portas,
   const vaos = portas.map((porta) => {
     const [cx, , cz] = porta.centro;
     const meia = porta.largura / 2 + 0.3;
-    return { porta, celulas: grade.celulasDaCaixa(cx - meia, cx + meia, cz - 0.55, cz + 0.55).filter((i) => grade.livre(i)), fechado: null };
+    const deLado = Math.abs(Math.sin(porta.giro ?? 0)) > 0.5;
+    const celulas = deLado
+      ? grade.celulasDaCaixa(cx - 0.55, cx + 0.55, cz - meia, cz + meia)
+      : grade.celulasDaCaixa(cx - meia, cx + meia, cz - 0.55, cz + 0.55);
+    return { porta, celulas: celulas.filter((i) => grade.livre(i)), fechado: null };
   });
   function sincronizarPortas() {
     for (const v of vaos) {

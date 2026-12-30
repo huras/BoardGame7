@@ -66,7 +66,7 @@ export function criarEstadoMapa() {
       pose.y = posicao.y ?? 0;
       pose.z = posicao.z;
       pose.rumo = rumo;
-      const id = estado.planta.salaEm(pose.x, pose.z);
+      const id = estado.planta.salaEm(pose.x, pose.z, pose.y);
       const mudou = id !== null && id !== estado.salaAtual;
       if (mudou) {
         estado.salaAtual = id;
@@ -95,7 +95,7 @@ export function criarEstadoMapa() {
       const pos = ini.capsula.posicao;
       if ((pos.x - pose.x) ** 2 + (pos.z - pose.z) ** 2 > r2) continue;
       const combate = !!ini.emCombate;
-      if (!combate && (ini.adormecida || estado.planta.salaEm(pos.x, pos.z) !== estado.salaAtual)) continue;
+      if (!combate && (ini.adormecida || estado.planta.salaEm(pos.x, pos.z, pos.y) !== estado.salaAtual)) continue;
       const alvo = inimigas.lista[inimigas.total++];
       alvo.x = pos.x;
       alvo.z = pos.z;

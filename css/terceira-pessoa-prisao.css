@@ -70,6 +70,75 @@
   }
 }
 
+.prisao-dialogo {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0 1rem 2.2rem;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.prisao-dialogo[hidden] {
+  display: none;
+}
+
+.prisao-dialogo__caixa {
+  pointer-events: auto;
+  width: min(38rem, 94vw);
+  padding: 0.85rem 1.1rem 0.95rem;
+  color: #eef6ff;
+  background: rgb(8 14 22 / 90%);
+  box-shadow:
+    inset 0 0 0 1px rgb(143 216 255 / 35%),
+    0 8px 24px rgb(0 0 0 / 45%);
+  border-radius: 0.5rem;
+  font-family: var(--fonte-corpo, "Nunito Sans", sans-serif);
+}
+
+.prisao-dialogo__nome {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #8fd8ff;
+}
+
+.prisao-dialogo__texto {
+  margin: 0.35rem 0 0.7rem;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.prisao-dialogo__escolhas {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.prisao-dialogo__escolha {
+  appearance: none;
+  border: 0;
+  border-radius: 0.35rem;
+  padding: 0.4rem 0.65rem;
+  text-align: left;
+  color: #eef6ff;
+  background: rgb(143 216 255 / 12%);
+  cursor: pointer;
+}
+
+.prisao-dialogo__escolha:hover,
+.prisao-dialogo__escolha:focus-visible {
+  background: rgb(143 216 255 / 24%);
+}
+
+.prisao-dialogo__dica {
+  margin-top: 0.55rem;
+  font-size: 0.75rem;
+  color: rgb(238 246 255 / 62%);
+}
+
 @media (max-width: 720px) {
   .prisao-objetivo {
     top: calc(3.4rem + var(--safe-top, 0px));

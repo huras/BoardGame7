@@ -53,6 +53,13 @@ export function criarPasseioCela(area, origem, semente = 1) {
     get vx() { return vx; },
     get vz() { return vz; },
     get andando() { return Math.hypot(vx, vz) > 0.08; },
+    moverPara(nx, nz, nrumo, rapidezSeguir = 0) {
+      vx = rapidezSeguir;
+      vz = 0;
+      x = nx;
+      z = nz;
+      rumo = nrumo;
+    },
     atualizar(dt) {
       if (espera > 0) {
         espera -= dt;

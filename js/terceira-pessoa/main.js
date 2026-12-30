@@ -134,6 +134,7 @@ async function iniciar() {
     opcoesInimigos: {
       inimigos: url.searchParams.get("inimigos") !== "0",
       dificuldade: url.searchParams.get("dificuldade") ?? "normal",
+      modo: url.searchParams.get("modo") ?? "fuga",
     },
   });
   const mostrarCorpo = (id) => {

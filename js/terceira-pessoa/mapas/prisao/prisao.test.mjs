@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { ALVOS, CELAS_ESPECIAIS, DETENTAS, FIM_CORREDOR, GUARDAS, PONTO_INICIAL, PORTAS, RETORNOS, SALA, SALAS, pontoNaArea, salaEm } from "./layout-prisao.js";
+import { ALVOS, BLOCOS, CELAS_ESPECIAIS, DETENTAS, ESCADAS, FIM_CORREDOR, GUARDAS, PISO, PONTO_ASSALTO, PONTO_INICIAL, PORTAS, PORTAS_CELA, RETORNOS, SABOTAGENS, SALA, SALAS, pontoNaArea, salaEm } from "./layout-prisao.js";
+import { criarDialogoAssalto } from "./dialogo-assalto.js";
+import { criarMaquinaAssalto } from "./maquina-assalto.js";
 import { criarPasseioCela } from "./passeio-detenta.js";
 import { ETAPAS, TEMPERATURA, criarMaquinaFuga } from "./maquina-fuga.js";
 
@@ -42,6 +44,7 @@ test("as salas da prisão não se sobrepõem e as portas ligam salas vizinhas", 
   for (const a of SALAS) {
     for (const b of SALAS) {
       if (a === b) continue;
+      if ((a.y ?? 0) !== (b.y ?? 0)) continue;
       const cruza = a.x[0] < b.x[1] && b.x[0] < a.x[1] && a.z[0] < b.z[1] && b.z[0] < a.z[1];
       assert.equal(cruza, false, `${a.id} e ${b.id}`);
     }
@@ -51,12 +54,58 @@ test("as salas da prisão não se sobrepõem e as portas ligam salas vizinhas", 
     assert.equal(SALA[p.b].z[1], p.z);
     if (p.etapa) assert.ok(ETAPAS.some((e) => e.id === p.etapa));
   }
+  for (const p of PORTAS_CELA) {
+    const cela = SALA[p.a];
+    const vest = SALA[p.b];
+    assert.equal(cela.x[0] === p.plano || cela.x[1] === p.plano, true, p.id);
+    assert.equal(vest.x[0] === p.plano || vest.x[1] === p.plano, true, p.id);
+  }
   assert.equal(CELAS_ESPECIAIS.length, 4);
   assert.equal(DETENTAS.length, 4);
   for (const d of DETENTAS) {
     assert.equal(salaEm(d.x, d.z), d.cela, d.id);
     assert.equal(pontoNaArea(d.area, d.x, d.z), true, `${d.id} começa no chão livre`);
     if (d.id === "fenda") assert.equal(d.y, 0.36, "fenda anda sobre a base do campo");
+  }
+  const centros = BLOCOS.map((b) => b.zc);
+  for (let i = 1; i < centros.length; i += 1) assert.ok(Math.abs(centros[i] - centros[i - 1]) >= 28, "celas afastadas");
+});
+
+test("cada cela tem estudo, manutenção e escadas entre os andares", () => {
+  assert.equal(ESCADAS.length, 8);
+  for (const b of BLOCOS) {
+    assert.ok(SALA[`estudo-${b.id}`]);
+    assert.ok(SALA[`manutencao-${b.id}`]);
+    const estudo = SALA[`estudo-${b.id}`];
+    const manut = SALA[`manutencao-${b.id}`];
+    assert.equal(salaEm((estudo.x[0] + estudo.x[1]) / 2, b.zc, PISO.estudo + 1), estudo.id);
+    assert.equal(salaEm((manut.x[0] + manut.x[1]) / 2, b.zc, PISO.servico + 1), manut.id);
+    const sobe = ESCADAS.find((e) => e.id === `escada-estudo-${b.id}`);
+    const desce = ESCADAS.find((e) => e.id === `escada-servico-${b.id}`);
+    assert.equal(sobe.de, `acesso-${b.id}`);
+    assert.equal(sobe.para, estudo.id);
+    assert.equal(desce.de, manut.id);
+    assert.equal(desce.para, `acesso-${b.id}`);
+    assert.ok(Math.atan2(sobe.altura, sobe.comprimento) < Math.PI / 4);
+    assert.ok(Math.atan2(desce.altura, desce.comprimento) < Math.PI / 4);
+  }
+});
+
+test("o diálogo escolhe uma missão e só ela avança", () => {
+  for (const alvo of BLOCOS.map((b) => b.id)) {
+    const maquina = criarMaquinaAssalto();
+    const dialogo = criarDialogoAssalto(maquina);
+    while (dialogo.fala && !dialogo.fala.escolhas) dialogo.avancar();
+    dialogo.escolher(alvo);
+    while (dialogo.fala && !dialogo.fala.escolhas) dialogo.avancar();
+    dialogo.escolher(alvo);
+    dialogo.escolher(alvo);
+    assert.equal(maquina.missao, alvo);
+    assert.equal(maquina.etapa, "infiltracao");
+    assert.equal(maquina.avancar("sabotar", alvo === "fogo" ? "forca" : "fogo"), false);
+    assert.equal(maquina.avancar("chegar"), true);
+    assert.equal(maquina.avancar("sabotar", alvo), true);
+    assert.equal(maquina.etapa, "extracao");
   }
 });
 
@@ -87,6 +136,8 @@ test("objetivos, retornos e guardas ficam dentro das salas", () => {
   assert.equal(salaEm(ALVOS.pertences.x, ALVOS.pertences.z), "pertences");
   assert.equal(salaEm(ALVOS.console.x, ALVOS.console.z), "controle");
   assert.equal(salaEm(ALVOS.saida.x, ALVOS.saida.z), "patio");
+  assert.equal(salaEm(PONTO_ASSALTO[0], PONTO_ASSALTO[2]), "patio");
+  for (const b of BLOCOS) assert.equal(salaEm(SABOTAGENS[b.id].x, SABOTAGENS[b.id].z, SABOTAGENS[b.id].y), `manutencao-${b.id}`);
   for (const e of ETAPAS) {
     const r = RETORNOS[e.id];
     assert.ok(salaEm(r.x, r.z), e.id);

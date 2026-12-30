@@ -59,11 +59,11 @@ export function criarObra({ grupo, m }) {
    * Parede ao longo de um eixo, com vãos.
    * `eixo` "x": parede no plano x = `plano`, correndo em z. Vãos: [de, ate, baixo, alto].
    */
-  function parede(eixo, plano, de, ate, { mat = m.parede, vaos = [], altura = ALTURA, esp = ESPESSURA } = {}) {
+  function parede(eixo, plano, de, ate, { mat = m.parede, vaos = [], altura = ALTURA, esp = ESPESSURA, base = 0 } = {}) {
     const trecho = (a, b, y0, y1) => {
       if (b - a < 0.01 || y1 - y0 < 0.01) return;
       const c = (a + b) / 2;
-      const y = (y0 + y1) / 2;
+      const y = base + (y0 + y1) / 2;
       if (eixo === "x") bloco(mat, plano, y, c, esp, y1 - y0, b - a);
       else bloco(mat, c, y, plano, b - a, y1 - y0, esp);
     };
@@ -113,10 +113,10 @@ export function criarObra({ grupo, m }) {
     return malha;
   }
 
-  /** Luminária de teto. */
-  function luminaria(x, z, comprimento = 2, giro = 0, mat = m.luzLab) {
-    teto.caixa(m.grafite, x, ALTURA - 0.06, z, comprimento + 0.1, 0.1, 0.5, giro);
-    brilho.caixa(mat, x, ALTURA - 0.12, z, comprimento, 0.03, 0.36, giro);
+  /** Luminária de teto. `y` é a altura do teto da sala. */
+  function luminaria(x, z, comprimento = 2, giro = 0, mat = m.luzLab, y = ALTURA) {
+    teto.caixa(m.grafite, x, y - 0.06, z, comprimento + 0.1, 0.1, 0.5, giro);
+    brilho.caixa(mat, x, y - 0.12, z, comprimento, 0.03, 0.36, giro);
   }
 
   /** Câmera de vigilância que varre de um lado para o outro. */

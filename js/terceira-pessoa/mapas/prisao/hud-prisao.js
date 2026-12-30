@@ -15,8 +15,9 @@ export function criarHudPrisao(pai) {
   let restante = 0;
 
   return {
-    definir(indice, total, objetivo) {
-      passo.textContent = indice < total ? `Fuga · ${indice + 1}/${total}` : "Liberdade";
+    definir(indice, total, objetivo, modo = "fuga") {
+      if (modo === "assalto") passo.textContent = indice < total ? `Assalto · ${indice + 1}/${total}` : "Missão cumprida";
+      else passo.textContent = indice < total ? `Fuga · ${indice + 1}/${total}` : "Liberdade";
       texto.textContent = objetivo;
       caixa.classList.toggle("prisao-objetivo--livre", indice >= total);
     },
