@@ -77,19 +77,34 @@ export function criarTrajeAldeia(base, malhaCorpo) {
       });
       montarTanga(it.pelo, forro, 0.003);
       const sup = ctx.emVolta(ctx.justo, (a, y) => misturarPesos(ctx.pesosEnv(y, a), ctx.quadril, 0.4));
+      const coxaEsq = ctx.corpo.porNome([["LeftUpLeg", 1]]);
+      const coxaDir = ctx.corpo.porNome([["RightUpLeg", 1]]);
+      /* O cinto fica no quadril; cada aba desce presa só à coxa daquele lado. */
+      const pesarAba = (coxa) => (a, y) => {
+        const desce = smoothstep(cintoY(a) - y, 0.015, 0.14);
+        return misturarPesos(ctx.quadril, coxa, lerp(0.2, 1, desce));
+      };
+      const pesarFrente = (a, y) => {
+        const coxa = misturarPesos(coxaDir, coxaEsq, smoothstep(Math.sin(a), -0.25, 0.25));
+        const desce = smoothstep(cintoY(a) - y, 0.015, 0.16);
+        return misturarPesos(ctx.quadril, coxa, lerp(0.25, 0.9, desce));
+      };
+      const supEsq = ctx.emVolta(ctx.justo, pesarAba(coxaEsq));
+      const supDir = ctx.emVolta(ctx.justo, pesarAba(coxaDir));
+      const supFrente = ctx.emVolta(ctx.justo, pesarFrente);
       painel(it.couro, sup, (v) => [ -Math.PI, Math.PI, lerp(cintoY(0) + 0.012, cintoY(0) - 0.018, v) ], {
         colunas: 36, linhas: 3, folga: 0.01, dobra: 0.001,
       });
       for (const s of [1, -1]) {
-        painel(it.peloClaro, sup, (v) => {
+        painel(it.peloClaro, s > 0 ? supEsq : supDir, (v) => {
           const a0 = s * lerp(0.55, 0.42, v);
           const a1 = s * lerp(1.15, 1.28, v);
           const y = lerp(cintoY(s * 0.9), 0.62 - v * 0.04, v);
           return s > 0 ? [a0, a1, y] : [a1, a0, y];
         }, { colunas: 8, linhas: 16, folga: 0.014, dobra: 0.006 });
       }
-      painel(it.pelo, sup, (v) => [-0.22, 0.22, lerp(cintoY(0), 0.58, v)], { colunas: 8, linhas: 18, folga: 0.012, dobra: 0.004 });
-      painel(it.pelo, sup, (v) => [Math.PI - 0.28, Math.PI + 0.28, lerp(cintoY(Math.PI), 0.64, v)], { colunas: 8, linhas: 16, folga: 0.012, dobra: 0.004 });
+      painel(it.pelo, supFrente, (v) => [-0.22, 0.22, lerp(cintoY(0), 0.58, v)], { colunas: 8, linhas: 18, folga: 0.012, dobra: 0.004 });
+      painel(it.pelo, supFrente, (v) => [Math.PI - 0.28, Math.PI + 0.28, lerp(cintoY(Math.PI), 0.64, v)], { colunas: 8, linhas: 16, folga: 0.012, dobra: 0.004 });
       cobertura["tanga-aldeia"] = coberturaDaPele(ctx, (p, w) => {
         if (ctx.corpo.pesoDe(w, ehBraco) > 0.05) return false;
         const cz = centroEnv(p.y);

@@ -89,6 +89,23 @@ test("cada mulher veste o traje de pelo e o cabelo do seu estilo", () => {
       if (usadosDecote.has(i)) decotePresente += 1;
     }
     assert.ok(decote > 30 && decotePresente === decote, `${id} pele do decote continua fechada`);
+    const lateral = grupo.getObjectByName("tanga-aldeia-peloClaro");
+    const posLateral = lateral.geometry.attributes.position;
+    const pesoLateral = lateral.geometry.attributes.skinWeight;
+    const indiceLateral = lateral.geometry.attributes.skinIndex;
+    let coxaPecas = 0;
+    let coxaSegue = 0;
+    for (let i = 0; i < posLateral.count; i += 1) {
+      if (posLateral.getY(i) > 0.68) continue;
+      const lado = posLateral.getX(i) >= 0 ? "LeftUpLeg" : "RightUpLeg";
+      let coxa = 0;
+      for (let k = 0; k < 4; k += 1) {
+        if (lateral.skeleton.bones[indiceLateral.getComponent(i, k)].name.endsWith(lado)) coxa += pesoLateral.getComponent(i, k);
+      }
+      coxaPecas += 1;
+      if (coxa > 0.85) coxaSegue += 1;
+    }
+    assert.ok(coxaPecas > 20 && coxaSegue === coxaPecas, `${id} aba lateral acompanha a coxa`);
     const usados = () => new Set(corpoPele.geometry.index.array);
     const contar = (pred) => {
       const dentro = usados();
