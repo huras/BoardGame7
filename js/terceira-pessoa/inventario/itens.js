@@ -19,6 +19,7 @@ export const ENCAIXES = {
   canelas: { rotulo: "Canelas", emoji: "🧦", extra: true },
   pes: { rotulo: "Pés", emoji: "👞", extra: true },
   arma: { rotulo: "Arma", emoji: "🗡️", extra: true },
+  escudo: { rotulo: "Escudo", emoji: "🛡️", extra: true },
 };
 
 const item = (nome, encaixe, tipo, descricao, emoji) => ({ nome, encaixe, tipo, descricao, emoji, imagem: null });
@@ -157,6 +158,8 @@ export const ITENS = {
   "faixa-conchas": item("Faixa de conchas", "cabeca", "Adorno", "Faixa de couro com conchas claras sobre a testa.", "🐚"),
   "cocar-penas": item("Cocar de penas", "cabeca", "Adorno", "Leque alto de penas escuras sobre a cabeça.", "🪶"),
   "espada-osso": item("Espada curta de osso", "arma", "Arma", "Espada curta de osso curvo, com o cabo enrolado em couro.", "🗡️"),
+  "espada-aco": item("Espada de aço", "arma", "Arma", "Espada reta de aço com guarda cruzada. Com o escudo, o clique golpeia, o botão direito bloqueia e F chuta.", "⚔️"),
+  "escudo-aco": item("Escudo de aço", "escudo", "Escudo", "Escudo redondo de aço com umbo. Equipe junto da espada de aço para lutar.", "🛡️"),
   "faca-osso": item("Faca de osso", "arma", "Arma", "Faca de osso curvo, com o cabo enrolado em couro.", "🗡️"),
   "adagas-osso": item("Adagas de osso", "arma", "Arma", "Um par de adagas de osso, uma em cada mão.", "🗡️"),
   "clava-osso": item("Clava de osso", "arma", "Arma", "Clava de osso com o cabo enrolado em couro.", "🏏"),

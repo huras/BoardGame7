@@ -59,7 +59,9 @@ export function criarSistemaInventario({ pai, entrada, camera }) {
   return {
     /** @param {import("../personagem-jogavel.js").PersonagemJogavel} personagem */
     definirPersonagem(personagem) {
-      if (!inventarios.has(personagem)) inventarios.set(personagem, criarInventario(personagem.pecas));
+      if (!inventarios.has(personagem)) {
+        inventarios.set(personagem, criarInventario(personagem.pecas, { naMochila: personagem.mochilaInicial ?? [] }));
+      }
       atual = inventarios.get(personagem);
       if (aberto) hud.mostrar(atual);
     },
@@ -89,6 +91,13 @@ export function criarSistemaInventario({ pai, entrada, camera }) {
     fechar,
     get aberto() {
       return aberto;
+    },
+    get atual() {
+      return atual;
+    },
+    /** Espada e escudo de aço vestidos juntos. */
+    kitEspadaEscudo() {
+      return atual?.equipados.arma === "espada-aco" && atual?.equipados.escudo === "escudo-aco";
     },
     liberar() {
       fechar();

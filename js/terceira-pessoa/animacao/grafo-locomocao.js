@@ -88,8 +88,9 @@ function pesosDirecao(theta) {
  * - borda: agarre, pendurada, deslocamento, subida, descida e pulo, com o tempo dado de fora.
  * @param {THREE.Object3D} raiz
  * @param {ReturnType<typeof import("./preparar-clipes.js").prepararClipes>} info
+ * @param {ReturnType<typeof import("./pack-espada-escudo.js").prepararClipesEspada>} [infoEspada]
  */
-export function criarGrafoLocomocao(raiz, info) {
+export function criarGrafoLocomocao(raiz, info, infoEspada = null) {
   const mixer = new THREE.AnimationMixer(raiz);
   /** @type {Map<string, { acao: THREE.AnimationAction, peso: number, duracao: number, grupo: string }>} */
   const acoes = new Map();
@@ -98,9 +99,9 @@ export function criarGrafoLocomocao(raiz, info) {
    * @param {boolean} [reverso] tocado de trás para frente (anda no sentido oposto ao do clipe)
    * @param {string} [grupo] estado do grafo que dá o peso desta ação
    */
-  function acao(chave, nomeClipe, reverso = false, grupo = "locomocao") {
+  function acao(chave, nomeClipe, reverso = false, grupo = "locomocao", fonte = info) {
     if (acoes.has(chave)) return acoes.get(chave);
-    const dados = info[nomeClipe];
+    const dados = fonte[nomeClipe] ?? info[nomeClipe];
     if (!dados) return null;
     const clipe = chave === nomeClipe ? dados.clipe : dados.clipe.clone();
     if (chave !== nomeClipe) clipe.name = chave;
@@ -172,6 +173,84 @@ export function criarGrafoLocomocao(raiz, info) {
   ].filter(Boolean);
   const ciclicasAgachado = agachado.anel.filter(Boolean);
 
+  const fonteEspada = infoEspada;
+  const locoEspada = fonteEspada
+    ? {
+        parada: acao("espada-parada", "parada", false, "locomocao", fonteEspada),
+        paradas: ["parada-2", "parada-3", "parada-4"]
+          .map((n, i) => acao(`espada-parada-${i + 2}`, n, false, "locomocao", fonteEspada))
+          .filter(Boolean),
+        anelAndar: [
+          acao("espada-andando", "andando", false, "locomocao", fonteEspada),
+          acao("espada-estrafe-esq-andando", "estrafe-esq-andando", false, "locomocao", fonteEspada),
+          acao("espada-andando-tras", "andando-tras", false, "locomocao", fonteEspada),
+          acao("espada-estrafe-dir-andando", "estrafe-dir-andando", false, "locomocao", fonteEspada),
+        ],
+        anelCorrer: [
+          acao("espada-correndo", "correndo", false, "locomocao", fonteEspada),
+          acao("espada-estrafe-esq", "estrafe-esq", false, "locomocao", fonteEspada),
+          acao("espada-correndo-tras", "correndo-tras", false, "locomocao", fonteEspada),
+          acao("espada-estrafe-dir", "estrafe-dir", false, "locomocao", fonteEspada),
+        ],
+        ladoTrasAndar: [null, null, null, null],
+        ladoTrasCorrer: [null, null, null, null],
+        disparada: null,
+      }
+    : null;
+  const agachadoEspada = fonteEspada
+    ? {
+        parada: acao("espada-agachado-parado", "agachado-parado", false, "locomocao", fonteEspada),
+        anel: [
+          acao("espada-agachado-frente", "agachado-frente", false, "locomocao", fonteEspada),
+          acao("espada-agachado-esq", "agachado-frente", false, "locomocao", fonteEspada),
+          acao("espada-agachado-tras", "agachado-frente", true, "locomocao", fonteEspada),
+          acao("espada-agachado-dir", "agachado-frente", false, "locomocao", fonteEspada),
+        ],
+      }
+    : null;
+  const viradasEspada = fonteEspada
+    ? {
+        esq: acao("espada-virar-esq", "virar-esq", false, "virar", fonteEspada),
+        dir: acao("espada-virar-dir", "virar-dir", false, "virar", fonteEspada),
+        pisarEsq: acao("espada-virar-esq-2", "virar-esq", false, "virar", fonteEspada),
+        pisarDir: acao("espada-virar-dir-2", "virar-dir", false, "virar", fonteEspada),
+        meiaEsq: acao("espada-virar-180", "virar-180", false, "virar", fonteEspada),
+        meiaDir: acao("espada-virar-180-2", "virar-180-2", false, "virar", fonteEspada),
+        agachadoEsq: null,
+        agachadoDir: null,
+      }
+    : null;
+  const transicoesEspada = fonteEspada
+    ? {
+        agachar: acao("espada-agachar", "agachar", false, "transicao", fonteEspada),
+        levantar: acao("espada-levantar", "levantar", false, "transicao", fonteEspada),
+        paraCorrida: null,
+      }
+    : null;
+  const puloEspada = fonteEspada ? acao("espada-pulo", "pulo", false, "pulo", fonteEspada) : null;
+  const puloEspadaCorrendo = fonteEspada ? acao("espada-pulo-correndo", "pulo-correndo", false, "pulo", fonteEspada) : null;
+  const ciclicasEspada = locoEspada
+    ? [...new Set([...locoEspada.anelAndar, ...locoEspada.anelCorrer])].filter(Boolean)
+    : [];
+  const ciclicasAgachadoEspada = agachadoEspada ? agachadoEspada.anel.filter(Boolean) : [];
+  let posturaEspada = false;
+  let tempoOciosoEspada = 0;
+  const locoAtiva = () => (posturaEspada && locoEspada ? locoEspada : loco);
+  const agachadoAtivo = () => (posturaEspada && agachadoEspada?.parada ? agachadoEspada : agachado);
+  const viradasAtivas = () => (posturaEspada && viradasEspada?.esq ? viradasEspada : viradas);
+  const transicoesAtivas = () => (posturaEspada && transicoesEspada?.agachar ? transicoesEspada : transicoes);
+  const ciclicasAtivas = () => (posturaEspada && ciclicasEspada.length ? ciclicasEspada : ciclicas);
+  const ciclicasAgachadoAtivas = () => (posturaEspada && ciclicasAgachadoEspada.length ? ciclicasAgachadoEspada : ciclicasAgachado);
+  const puloAtivo = () => {
+    if (posturaEspada && puloEspada) {
+      const s = Math.hypot(velLocal.x, velLocal.z);
+      return s > 2 && puloEspadaCorrendo ? puloEspadaCorrendo : puloEspada;
+    }
+    return pulo;
+  };
+  const temAgacharEspada = !!(agachadoEspada?.parada && agachadoEspada.anel[0]);
+  const temAgacharAgora = () => (posturaEspada ? temAgacharEspada : temAgachar);
+
   const estados = { locomocao: 1, virar: 0, pulo: 0, transicao: 0, especial: 0, escalada: 0, borda: 0 };
   let estado = "locomocao";
   let duracaoFade = 0.2;
@@ -240,12 +319,36 @@ export function criarGrafoLocomocao(raiz, info) {
     return faseAtual;
   }
 
-  /** Pesos internos da locomoção e avanço das fases comuns (de pé e agachada). */
-  function locomover(dt, modoMira) {
+  function locoLivreZerar() {
     loco.parada.interno = 0;
     for (const a of ciclicas) a.interno = 0;
+    if (agachado.parada) agachado.parada.interno = 0;
+    for (const a of ciclicasAgachado) a.interno = 0;
+  }
+
+  /** Pesos internos da locomoção e avanço das fases comuns (de pé e agachada). */
+  function locomover(dt, modoMira) {
+    const loco = locoAtiva();
+    const agachado = agachadoAtivo();
+    const ciclicas = ciclicasAtivas();
+    const ciclicasAgachado = ciclicasAgachadoAtivas();
+    loco.parada.interno = 0;
+    if (loco.paradas) for (const p of loco.paradas) p.interno = 0;
+    for (const a of ciclicas) a.interno = 0;
+    if (!posturaEspada) {
+      if (locoEspada) {
+        locoEspada.parada.interno = 0;
+        for (const p of locoEspada.paradas) p.interno = 0;
+        for (const a of ciclicasEspada) a.interno = 0;
+        if (agachadoEspada?.parada) agachadoEspada.parada.interno = 0;
+        for (const a of ciclicasAgachadoEspada) a.interno = 0;
+      }
+    } else {
+      locoLivreZerar();
+    }
     const s = Math.hypot(velLocal.x, velLocal.z);
-    const theta = modoMira && s > 0.05 ? Math.atan2(velLocal.x, velLocal.z) : 0;
+    const mira = modoMira || posturaEspada;
+    const theta = mira && s > 0.05 ? Math.atan2(velLocal.x, velLocal.z) : 0;
     const pd = pesosDirecao(theta);
     const sAndar = nativaDoAnel(loco.anelAndar, pd);
     const sCorrer = nativaDoAnel(loco.anelCorrer, pd);
@@ -290,8 +393,17 @@ export function criarGrafoLocomocao(raiz, info) {
     }
     tempoParada = (tempoParada + dt) % loco.parada.duracao;
     loco.parada.acao.time = tempoParada;
+    if (posturaEspada && loco.paradas?.length && s < 0.08 && fracao < 0.2) {
+      tempoOciosoEspada += dt;
+      if (tempoOciosoEspada > 4.5) {
+        const variante = loco.paradas[Math.floor(tempoOciosoEspada / 4.5) % loco.paradas.length];
+        loco.parada.interno *= 0.15;
+        variante.interno = loco.parada.interno > 0 ? 0.85 * wParada * dePe : 0;
+        variante.acao.time = tempoParada % variante.duracao;
+      }
+    } else tempoOciosoEspada = 0;
 
-    if (!temAgachar) return;
+    if (!temAgacharAgora()) return;
     const sAgachado = nativaDoAnel(agachado.anel, pd);
     const movendo = sAgachado > 0 ? THREE.MathUtils.clamp(s / (sAgachado * AGACHAR.passoCheio), 0, 1) : 0;
     agachado.parada.interno = fracao * (1 - movendo);
@@ -310,11 +422,13 @@ export function criarGrafoLocomocao(raiz, info) {
    */
   function virar(angulo) {
     if (estado !== "locomocao") return false;
+    const viradas = viradasAtivas();
     const grande = Math.abs(angulo) >= VIRADA.grande;
     const esquerda = angulo > 0;
     const agachada = fracao > 0.5 && viradas.agachadoEsq && viradas.agachadoDir;
     let entrada;
     if (agachada) entrada = esquerda ? viradas.agachadoEsq : viradas.agachadoDir;
+    else if (posturaEspada && Math.abs(angulo) > 2.4) entrada = esquerda ? viradas.meiaEsq : viradas.meiaDir;
     else entrada = grande ? (esquerda ? viradas.esq : viradas.dir) : esquerda ? viradas.pisarEsq : viradas.pisarDir;
     if (!entrada) return false;
     const total = entrada.info.total;
@@ -345,7 +459,9 @@ export function criarGrafoLocomocao(raiz, info) {
 
   /** Começa o pulo (a velocidade vertical inicial define o quanto ele dura no ar). */
   function pular(velocidadeVertical) {
+    const pulo = puloAtivo();
     if (!pulo || estado === "especial" || estado === "escalada" || estado === "borda") return;
+    salto.pulo = pulo;
     fracao = 0;
     salto.v0 = Math.max(0.1, velocidadeVertical);
     salto.t = Math.max(0, pulo.info.decolagem - PULO.antecipacao);
@@ -354,6 +470,7 @@ export function criarGrafoLocomocao(raiz, info) {
   }
 
   function avancarPulo(dt, apoiado, vy, s, flutuando) {
+    const pulo = salto.pulo ?? puloAtivo();
     const p = pulo.info;
     if (flutuando && !apoiado) {
       // Flutuando, a pose volta ao ápice (pernas recolhidas) e fica lá; a queda recomeça dele.
@@ -411,13 +528,15 @@ export function criarGrafoLocomocao(raiz, info) {
       return;
     }
     if (estado !== "locomocao" || !apoiado) return;
+    const transicoes = transicoesAtivas();
     const alvo = pedido ? 1 : 0;
     if (s < AGACHAR.paradoAte) {
       const entrada = pedido ? transicoes.agachar : transicoes.levantar;
       if (entrada) iniciarTransicao(entrada, alvo, true);
       return;
     }
-    const sAgachado = info["agachado-frente"]?.modulo ?? 1;
+    const fonte = posturaEspada && infoEspada ? infoEspada : info;
+    const sAgachado = fonte["agachado-frente"]?.modulo ?? 1;
     if (!pedido && fracao > 0.5 && transicoes.paraCorrida && s > sAgachado * AGACHAR.corridaSai) {
       iniciarTransicao(transicoes.paraCorrida, 0, false);
     }
@@ -641,15 +760,17 @@ export function criarGrafoLocomocao(raiz, info) {
 
     salto.noAr = e.apoiado ? 0 : salto.noAr + dt;
     const fixo = estado === "especial" || estado === "escalada" || estado === "borda";
-    if (pulo && estado !== "pulo" && !fixo && salto.noAr > PULO.tempoAntesDeCair) {
+    const puloQueda = puloAtivo();
+    if (puloQueda && estado !== "pulo" && !fixo && salto.noAr > PULO.tempoAntesDeCair) {
+      salto.pulo = puloQueda;
       salto.v0 = 4;
-      salto.t = pulo.info.apice;
+      salto.t = puloQueda.info.apice;
       salto.fase = "ar";
       fracao = 0;
       mudarPara("pulo");
     }
 
-    const pedido = temAgachar && !!e.agachado && estado !== "pulo" && !fixo;
+    const pedido = temAgacharAgora() && !!e.agachado && estado !== "pulo" && !fixo;
     if (pedido !== pedidoAnterior) trocarPostura(pedido, s, e.apoiado);
     pedidoAnterior = pedido;
     if (estado !== "transicao") {
@@ -713,23 +834,35 @@ export function criarGrafoLocomocao(raiz, info) {
       return estado === "virar";
     },
     /** Há clipes de agachar carregados. */
-    temAgachar,
+    get temAgachar() {
+      return temAgacharAgora();
+    },
+    definirPosturaEspada(ligada) {
+      posturaEspada = !!ligada && !!locoEspada;
+    },
+    get posturaEspada() {
+      return posturaEspada;
+    },
     /** Duração de um clipe da análise (0 se não existe). */
-    duracao: (nome) => info[nome]?.duracao ?? 0,
+    duracao: (nome) => info[nome]?.duracao ?? infoEspada?.[nome.replace(/^espada-/, "")]?.duracao ?? 0,
     /** Pesos atuais por ação (para o HUD). */
     pesos() {
       return [...acoes].map(([nome, a]) => ({ nome, peso: a.peso })).filter((p) => p.peso > 0.005);
     },
     /** Velocidades nativas usadas no blend (m/s), úteis para o controlador. */
-    velocidades: {
-      andar: info.andando?.modulo ?? 1.4,
-      correr: info.correndo?.modulo ?? 5,
-      // Só vale se anda mais rápido que a corrida (um clipe "in place" não tem deslocamento).
-      disparada: (info.disparada?.modulo ?? 0) > (info.correndo?.modulo ?? 5) ? info.disparada.modulo : null,
-      estrafeAndar: info["estrafe-esq-andando"]?.modulo ?? 1.6,
-      estrafeCorrer: info["estrafe-esq"]?.modulo ?? 4.5,
-      agachado: info["agachado-frente"]?.modulo ?? 0,
-      agachadoLado: info["agachado-esq"]?.modulo ?? 0,
+    get velocidades() {
+      const fonte = posturaEspada && infoEspada ? infoEspada : info;
+      return {
+        andar: fonte.andando?.modulo ?? 1.4,
+        correr: fonte.correndo?.modulo ?? 5,
+        disparada: posturaEspada
+          ? null
+          : (fonte.disparada?.modulo ?? 0) > (fonte.correndo?.modulo ?? 5) ? fonte.disparada.modulo : null,
+        estrafeAndar: fonte["estrafe-esq-andando"]?.modulo ?? 1.6,
+        estrafeCorrer: fonte["estrafe-esq"]?.modulo ?? 4.5,
+        agachado: fonte["agachado-frente"]?.modulo ?? 0,
+        agachadoLado: fonte["agachado-esq"]?.modulo ?? fonte["agachado-frente"]?.modulo ?? 0,
+      };
     },
     fase: () => fase,
     liberar() {

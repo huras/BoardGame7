@@ -43,7 +43,7 @@ const SALTO_GUINADA = THREE.MathUtils.degToRad(30);
 const GUINADA_MINIMA = THREE.MathUtils.degToRad(20);
 
 /** Primeira animação com trilhas: FBX exportado com malha pode trazer um "Take 001" vazio antes. */
-function animacaoDoArquivo(raiz) {
+export function animacaoDoArquivo(raiz) {
   return raiz.animations.find((a) => a.tracks.length > 0) ?? null;
 }
 
@@ -87,7 +87,7 @@ const URLS_COMBATE = import.meta.glob("../../../assets/mixamo/combate-feminino/*
  * @param {{ rotulo: string, avisarIgnorado?: boolean }} opcoes
  * @returns {Promise<Map<string, THREE.AnimationClip>>} slot → clipe
  */
-async function carregarPackOpcional(urls, slots, { rotulo, avisarIgnorado = false }) {
+export async function carregarPackOpcional(urls, slots, { rotulo, avisarIgnorado = false }) {
   const carregador = new FBXLoader();
   const arquivos = Object.entries(urls)
     .map(([caminho, url]) => ({ slot: caminho.split("/").pop().replace(/\.fbx$/i, ""), url }))
@@ -216,7 +216,7 @@ export function carregarPackLanca() {
   return carregarPackOpcional(URLS_LANCA, SLOTS_LANCA, { rotulo: "de lança" });
 }
 
-function mapearOssos(raiz) {
+export function mapearOssos(raiz) {
   const ossos = new Map();
   raiz.traverse((obj) => {
     const chave = obj.name.replace(PREFIXO_MIXAMO, "");
@@ -225,7 +225,7 @@ function mapearOssos(raiz) {
   return ossos;
 }
 
-function trilhaDoQuadril(clipe, propriedade) {
+export function trilhaDoQuadril(clipe, propriedade) {
   return clipe.tracks.find((t) => t.name.replace(PREFIXO_MIXAMO, "").startsWith(`Hips.${propriedade}`));
 }
 
@@ -239,7 +239,7 @@ function rumo(q) {
  * Amostrador de pose: põe o esqueleto fonte no tempo pedido de um clipe e lê ossos no espaço da raiz.
  * Usa um mixer próprio, descartado no fim da análise.
  */
-function criarAmostrador(raiz, ossos) {
+export function criarAmostrador(raiz, ossos) {
   const mixer = new THREE.AnimationMixer(raiz);
   const invMatriz = new THREE.Matrix4();
   return {
@@ -267,7 +267,7 @@ function criarAmostrador(raiz, ossos) {
  * nativa e só a parte linear (deriva) sai da trilha: o balanço lateral e o vaivém ficam.
  * @returns {{ x: number, z: number }} velocidade no espaço da raiz (unidades da fonte/s)
  */
-function extrairDeslocamento(clipe, quadril) {
+export function extrairDeslocamento(clipe, quadril) {
   const trilha = trilhaDoQuadril(clipe, "position");
   if (!trilha) return { x: 0, z: 0 };
   const v = trilha.values;
@@ -291,7 +291,7 @@ function extrairDeslocamento(clipe, quadril) {
  * Fase de referência de um clipe cíclico já no lugar: o pé esquerdo mais à frente na direção
  * do movimento (toque do calcanhar). Tocado ao contrário, a referência é o pé esquerdo mais atrás.
  */
-function medirFase(amostrador, clipe, velocidade) {
+export function medirFase(amostrador, clipe, velocidade) {
   const modulo = Math.hypot(velocidade.x, velocidade.z);
   if (modulo < 1e-3) return { fase: 0, faseTras: 0 };
   const dx = velocidade.x / modulo;
@@ -322,7 +322,7 @@ function medirFase(amostrador, clipe, velocidade) {
  * do clipe, para o corpo ficar parado enquanto a cápsula gira. O quadro final que volta ao
  * início é tratado como continuação do último giro.
  */
-function extrairGuinada(clipe, quadril) {
+export function extrairGuinada(clipe, quadril) {
   const trilha = trilhaDoQuadril(clipe, "quaternion");
   const qPai = quadril.parent.getWorldQuaternion(new THREE.Quaternion());
   const invPai = qPai.clone().invert();
@@ -376,7 +376,7 @@ function extrairGuinada(clipe, quadril) {
  * Pulo: acha agachamento, decolagem, ápice, pouso e assentamento pela altura do quadril.
  * Entre decolagem e pouso a altura vira a de pé, porque quem sobe é a cápsula (física).
  */
-function extrairFasesPulo(clipe) {
+export function extrairFasesPulo(clipe) {
   const trilha = trilhaDoQuadril(clipe, "position");
   const tempos = trilha.times;
   const y = (i) => trilha.values[i * 3 + 1];

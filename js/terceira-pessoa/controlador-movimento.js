@@ -50,10 +50,11 @@ export function criarControladorMovimento(
   velocidades,
   { pulo: perfil = PULO_PADRAO, dash: perfilDash = null, corridaPadrao = false, ganhoAr = CONFIG.noAr } = {},
 ) {
-  const passoBase = corridaPadrao ? velocidades.correr : velocidades.andar;
-  const passoRapido = corridaPadrao
-    ? (velocidades.disparada ?? velocidades.correr * CONFIG.disparada)
-    : velocidades.correr;
+  let atuais = velocidades;
+  let passoBase = corridaPadrao ? atuais.correr : atuais.andar;
+  let passoRapido = corridaPadrao
+    ? (atuais.disparada ?? atuais.correr * CONFIG.disparada)
+    : atuais.correr;
   const velocidade = new THREE.Vector3();
   const desejada = new THREE.Vector3();
   const maquina = criarMaquinaPulo(perfil);
@@ -116,7 +117,7 @@ export function criarControladorMovimento(
 
     // Na mira não há disparada: o passo rápido fica só para a locomoção livre.
     const rapido = entrada.correr && !(mira && corridaPadrao);
-    let maxima = agachado ? velocidades.agachado * CONFIG.agachado : rapido ? passoRapido : passoBase;
+    let maxima = agachado ? atuais.agachado * CONFIG.agachado : rapido ? passoRapido : passoBase;
     if (mira && intensidade > 0.05) {
       // Na mira, a máxima segue a velocidade nativa da direção (frente/lado/trás) do blend.
       const sr = Math.sin(rumo);
@@ -126,11 +127,11 @@ export function criarControladorMovimento(
       let vFrente;
       let vLado;
       if (agachado) {
-        vFrente = frente < 0 ? velocidades.agachadoLado * CONFIG.agachado : maxima;
-        vLado = velocidades.agachadoLado * CONFIG.agachado;
+        vFrente = frente < 0 ? atuais.agachadoLado * CONFIG.agachado : maxima;
+        vLado = atuais.agachadoLado * CONFIG.agachado;
       } else {
-        vFrente = frente < 0 ? velocidades.andar * CONFIG.limiteTras : maxima;
-        vLado = entrada.correr || corridaPadrao ? velocidades.estrafeCorrer : velocidades.estrafeAndar;
+        vFrente = frente < 0 ? atuais.andar * CONFIG.limiteTras : maxima;
+        vLado = entrada.correr || corridaPadrao ? atuais.estrafeCorrer : atuais.estrafeAndar;
       }
       maxima = (Math.abs(frente) * vFrente + lado * vLado) / (Math.abs(frente) + lado);
     }
@@ -175,7 +176,7 @@ export function criarControladorMovimento(
     // Giro do corpo.
     const horizontal = Math.hypot(velocidade.x, velocidade.z);
     let rumoAlvo = rumo;
-    let taxaGiro = THREE.MathUtils.lerp(CONFIG.giro.parado, CONFIG.giro.correndo, Math.min(1, horizontal / velocidades.correr));
+    let taxaGiro = THREE.MathUtils.lerp(CONFIG.giro.parado, CONFIG.giro.correndo, Math.min(1, horizontal / atuais.correr));
     if (mira) {
       rumoAlvo = rumoMira ?? guinadaCamera + Math.PI;
       taxaGiro = CONFIG.giro.mira;
@@ -286,6 +287,11 @@ export function criarControladorMovimento(
     },
     get rumo() {
       return rumo;
+    },
+    definirVelocidades(novas) {
+      atuais = novas;
+      passoBase = corridaPadrao ? atuais.correr : atuais.andar;
+      passoRapido = corridaPadrao ? (atuais.disparada ?? atuais.correr * CONFIG.disparada) : atuais.correr;
     },
   };
 }

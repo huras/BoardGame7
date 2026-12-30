@@ -35,6 +35,8 @@ export function criarJogadorCombate({ fisica, capsula, pai, tremer }) {
   /** 0 em pé, 1 agachada (segue a animação). */
   let fracaoAgachada = 0;
   let meiaAlturaAtual = HITBOX.meiaAltura;
+  /** @type {null | ((valor: number, origem: {x:number,z:number} | null) => number)} */
+  let mitigar = null;
 
   function posicionar() {
     const p = capsula.posicao;
@@ -59,7 +61,8 @@ export function criarJogadorCombate({ fisica, capsula, pai, tremer }) {
    *   o resultado (reaproveitado) se o dano valeu; null se estava abatido ou invulnerável
    */
   function receberDano(valor, origem = null, forca = 0.5) {
-    const r = vida.receberDano(valor);
+    const aplicado = mitigar ? mitigar(valor, origem) : valor;
+    const r = vida.receberDano(aplicado);
     if (!r.aplicado) return null;
     hud.registrarDano(origem ? origem.x : null, origem ? origem.z : 0, forca);
     tremer(0.05 + forca * 0.18 + (r.morreu ? 0.3 : 0));
@@ -116,6 +119,9 @@ export function criarJogadorCombate({ fisica, capsula, pai, tremer }) {
     peito,
     velocidade,
     receberDano,
+    definirMitigar(fn) {
+      mitigar = fn;
+    },
     atualizar,
     filtrarEntrada,
     reiniciar,

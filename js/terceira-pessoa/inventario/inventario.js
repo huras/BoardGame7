@@ -5,22 +5,25 @@ export const TAMANHO_MOCHILA = 18;
 /**
  * Equipamento e mochila de um personagem. Começa com todas as `pecas` do corpo vestidas.
  * @param {Record<string, (vestida: boolean) => void>} [pecas] mostra ou esconde cada item no corpo
+ * @param {{ naMochila?: string[] }} [opcoes] ids que nascem na mochila, sem vestir
  */
-export function criarInventario(pecas = {}) {
+export function criarInventario(pecas = {}, { naMochila = [] } = {}) {
   /** @type {Record<string, string | null>} */
   const equipados = Object.fromEntries(Object.keys(ENCAIXES).map((encaixe) => [encaixe, null]));
   /** @type {(string | null)[]} */
   const mochila = Array(TAMANHO_MOCHILA).fill(null);
+  const guardar = new Set(naMochila);
 
   const usados = new Set();
   for (const id of Object.keys(pecas)) {
     const item = ITENS[id];
     if (!item) continue;
     usados.add(item.encaixe);
-    if (!equipados[item.encaixe]) equipados[item.encaixe] = id;
-    else {
+    if (guardar.has(id) || equipados[item.encaixe]) {
       mochila[mochila.indexOf(null)] = id;
       pecas[id](false);
+    } else {
+      equipados[item.encaixe] = id;
     }
   }
 

@@ -21,6 +21,10 @@ import { criarCombateCauda } from "./combate/cauda/combate-cauda.js";
 import { criarCombateCorpoACorpo } from "./combate/corpo-a-corpo/combate-corpo-a-corpo.js";
 import { criarCombateGlacia } from "./combate/gelo/combate-glacia.js";
 import { criarCombateLanca } from "./combate/lanca/combate-lanca.js";
+import { criarCombateEspadaEscudo } from "./combate/espada-escudo/combate-espada-escudo.js";
+import { danoAposBloqueio } from "./combate/espada-escudo/bloqueio.js";
+import { carregarPackEspada, prepararClipesEspada, prefixarEspada } from "./animacao/pack-espada-escudo.js";
+import { anexarKitEspadaEscudo } from "../manequim-lowpoly/espada-escudo.js";
 import { criarCamadaArremesso, criarReprodutorArremesso } from "./combate/lanca/animacao-arremesso.js";
 import { criarCameraEspectador } from "./camera-espectador.js";
 import { criarCameraOrbital } from "./camera-orbital.js";
@@ -122,7 +126,7 @@ export async function criarJogoTerceiraPessoa({
   });
 
   aoAvisar("Carregando animações…");
-  const [pack, clipesCombate, clipesExtras, clipesPilotagem, clipesEscada, clipesBorda, clipesLanca] = await Promise.all([
+  const [pack, clipesCombate, clipesExtras, clipesPilotagem, clipesEscada, clipesBorda, clipesLanca, clipesEspada] = await Promise.all([
     carregarPackLocomocao(PASTA_LOCOMOCAO),
     carregarPackCombate(),
     carregarPackExtras(),
@@ -130,6 +134,7 @@ export async function criarJogoTerceiraPessoa({
     carregarPackEscada(),
     carregarPackBorda(),
     carregarPackLanca(),
+    carregarPackEspada(),
   ]);
   for (const [nome, clipe] of [...clipesExtras, ...clipesPilotagem, ...clipesEscada, ...clipesBorda]) pack.clipes.set(nome, clipe);
   const fonte = lerFonteMixamo(pack.raiz);
@@ -139,6 +144,7 @@ export async function criarJogoTerceiraPessoa({
   const reprodutorArremesso = clipeArremesso ? criarReprodutorArremesso(pack.raiz, clipeArremesso) : null;
   const moldeInimigas = clonarEsqueleto(pack.raiz);
   const analise = prepararClipes(pack.raiz, pack.clipes);
+  const analiseEspada = prepararClipesEspada(pack.raiz, clipesEspada);
 
   const capsula = fisica.criarCapsula();
   const jogador = criarJogadorCombate({
@@ -261,11 +267,12 @@ export async function criarJogoTerceiraPessoa({
     if (atual) {
       cena.remove(atual.personagem.grupo);
       atual.grafo.liberar();
-      atual.combate?.liberar();
+      liberarCombates(atual);
       atual.efeitosPropulsao?.liberar();
     }
     // Antes do combate do braço: os dois usam a mesma retícula.
     interacao.definirDrone(!!personagem.drone, capsula.posicao);
+    anexarKitEspadaEscudo(personagem);
     inventario.definirPersonagem(personagem);
     const { grupo, articulacoes } = personagem;
     grupo.position.set(0, 0, 0);
@@ -274,51 +281,19 @@ export async function criarJogoTerceiraPessoa({
     poses.set(personagem, poses.get(personagem) ?? capturarPose(articulacoes));
     const opcoesRetarget = { ...personagem.opcoesRetarget, poseRepouso: poses.get(personagem) };
     const retarget = criarRetargetMixamo(personagem, fonte, opcoesRetarget);
-    const combate = personagem.braco
-      ? criarCombateBraco({
-          cena,
-          fisica,
-          camera,
-          personagem,
-          reprodutor,
-          camada: reprodutor ? criarCamadaSuperior(reprodutor, personagem, opcoesRetarget) : null,
-          elementos: elementosCombate,
-          alvos: alvosAtuais,
-          tremer: cameraOrbital.tremer,
-          efeitosMundo: efeitos,
-        })
-      : personagem.cauda
-        ? criarCombateCauda({
-            cena,
-            fisica,
-            camera,
-            personagem,
-            efeitosMundo: efeitos,
-            alvos: alvosAtuais,
-            elementos: elementosCombate,
-            tremer: cameraOrbital.tremer,
-          })
-        : personagem.lanca
-          ? criarCombateLanca({
-              fisica,
-              camera,
-              personagem,
-              camada: reprodutorArremesso ? criarCamadaArremesso(reprodutorArremesso, personagem, opcoesRetarget) : null,
-              efeitosMundo: efeitos,
-              alvos: alvosAtuais,
-              elementos: elementosCombate,
-              tremer: cameraOrbital.tremer,
-            })
-          : criarCorpoACorpo(personagem);
+    const combate = criarCombateDoPersonagem(personagem, opcoesRetarget);
     const info = escalarClipes(analise, retarget.escala);
+    const infoEspada = analiseEspada ? escalarClipes(analiseEspada, retarget.escala) : null;
+    if (infoEspada) Object.assign(info, prefixarEspada(infoEspada));
     escalada.definirCorpo(info);
     borda.definirCorpo(info);
     if (botasColetadas) {
       aplicarKitFoguete(personagem);
       equiparPropulsoresBotas(personagem);
     }
-    const grafo = criarGrafoLocomocao(pack.raiz, info);
+    const grafo = criarGrafoLocomocao(pack.raiz, info, infoEspada);
     const controlador = criarControladorMovimento(capsula, grafo.velocidades, { ...movimentoNoMapa(personagem.movimento, cenario.pulo), corridaPadrao: true, ganhoAr: ganhoArDe(personagem) });
+    const combateBase = combate;
     agachar.reiniciar();
     agachar = criarAgacharJogador(capsula, grafo.temAgachar);
     controlador.teleportar(capsula.posicao.x, capsula.posicao.y, capsula.posicao.z, rumo);
@@ -330,6 +305,10 @@ export async function criarJogoTerceiraPessoa({
       ik: criarIkPes(articulacoes, fisica),
       inclinacao: criarInclinacao(articulacoes),
       combate,
+      combateBase,
+      combateEspada: null,
+      infoEspada,
+      opcoesRetarget,
       efeitosPropulsao: criarEfeitosPropulsao({ cena, personagem, tremer: cameraOrbital.tremer }),
       info,
       yVisual: capsula.posicao.y,
@@ -339,11 +318,136 @@ export async function criarJogoTerceiraPessoa({
       mov: null,
     };
     cena.add(grupo);
+    sincronizarKitEspada();
     if (pilotagem.sentada) grafo.tocarEspecial("sentada", { repetir: true });
     if (import.meta.env.DEV) {
       window.__terceiraPessoa = { ...atual, fisica, capsula, camera, cameraOrbital, espectador, analise, pack, fonte, passo, alvos: alvosAtuais, cenario: () => cenario, efeitos, jogador, interacao, inventario, pilotagem, escalada, borda, levarPara, agachar: () => agachar };
     }
   }
+
+  function criarCombateDoPersonagem(personagem, opcoesRetarget) {
+    if (personagem.braco) {
+      return criarCombateBraco({
+        cena,
+        fisica,
+        camera,
+        personagem,
+        reprodutor,
+        camada: reprodutor ? criarCamadaSuperior(reprodutor, personagem, opcoesRetarget) : null,
+        elementos: elementosCombate,
+        alvos: alvosAtuais,
+        tremer: cameraOrbital.tremer,
+        efeitosMundo: efeitos,
+      });
+    }
+    if (personagem.cauda) {
+      return criarCombateCauda({
+        cena,
+        fisica,
+        camera,
+        personagem,
+        efeitosMundo: efeitos,
+        alvos: alvosAtuais,
+        elementos: elementosCombate,
+        tremer: cameraOrbital.tremer,
+      });
+    }
+    if (personagem.lanca) {
+      return criarCombateLanca({
+        fisica,
+        camera,
+        personagem,
+        camada: reprodutorArremesso ? criarCamadaArremesso(reprodutorArremesso, personagem, opcoesRetarget) : null,
+        efeitosMundo: efeitos,
+        alvos: alvosAtuais,
+        elementos: elementosCombate,
+        tremer: cameraOrbital.tremer,
+      });
+    }
+    return criarCorpoACorpo(personagem);
+  }
+
+  function liberarCombates(alvo) {
+    if (!alvo) return;
+    alvo.combateBase?.liberar?.();
+    alvo.combateEspada?.liberar?.();
+    if (alvo.combate && alvo.combate !== alvo.combateBase && alvo.combate !== alvo.combateEspada) alvo.combate.liberar();
+  }
+
+  function guardarKitEspada() {
+    if (!atual?.personagem.kitEspada) return;
+    atual.combateEspada?.guardar?.();
+    atual.combateBase?.guardar?.();
+    atual.grafo.definirPosturaEspada(false);
+    atual.controlador.definirVelocidades(atual.grafo.velocidades);
+  }
+
+  function reagirAoDano() {
+    const eventos = jogador.vida.eventos;
+    if (eventos.morreu) atual?.combate?.morrer?.();
+    else if (eventos.recebeuDano) atual?.combate?.receberGolpe?.();
+  }
+
+  function aplicarRaizEspada(anim) {
+    if (!atual?.grafo.posturaEspada) return;
+    const lx = THREE.MathUtils.clamp(anim.raizEspecial.x, -0.07, 0.07);
+    const lz = THREE.MathUtils.clamp(anim.raizEspecial.z, -0.07, 0.07);
+    if (!lx && !lz) return;
+    const r = atual.controlador.rumo;
+    capsula.mover(lx * Math.cos(r) + lz * Math.sin(r), 0, -lx * Math.sin(r) + lz * Math.cos(r));
+  }
+
+  function sincronizarKitEspada() {
+    if (!atual) return;
+    const ligado = inventario.kitEspadaEscudo() && atual.infoEspada && atual.personagem.kitEspada;
+    if (ligado && !atual.combateEspada) {
+      atual.combateEspada = criarCombateEspadaEscudo({
+        fisica,
+        camera,
+        personagem: atual.personagem,
+        grafo: atual.grafo,
+        info: atual.info,
+        efeitosMundo: efeitos,
+        alvos: alvosAtuais,
+        elementos: elementosCombate,
+        tremer: cameraOrbital.tremer,
+      });
+    }
+    if (ligado && atual.combate !== atual.combateEspada) {
+      atual.combateBase?.guardar?.();
+      atual.combate = atual.combateEspada;
+      atual.combateEspada.ativar();
+    } else if (!ligado && atual.combateEspada && atual.combate === atual.combateEspada) {
+      atual.combateEspada.guardar();
+      atual.combateEspada.liberar();
+      atual.combateEspada = null;
+      atual.combateBase?.liberar?.();
+      atual.combateBase = criarCombateDoPersonagem(atual.personagem, atual.opcoesRetarget);
+      atual.combate = atual.combateBase;
+      atual.grafo.definirPosturaEspada(false);
+    }
+    atual.controlador.definirVelocidades(atual.grafo.velocidades);
+    if (import.meta.env.DEV && window.__terceiraPessoa) {
+      window.__terceiraPessoa.combate = atual.combate;
+      window.__terceiraPessoa.combateEspada = atual.combateEspada;
+    }
+  }
+
+  jogador.definirMitigar((valor, origem) => {
+    const combate = atual?.combate;
+    if (!combate?.bloqueando) return valor;
+    const rumo = atual.controlador.rumo;
+    const p = capsula.posicao;
+    return danoAposBloqueio(valor, {
+      bloqueando: true,
+      frenteX: Math.sin(rumo),
+      frenteZ: Math.cos(rumo),
+      origemX: origem?.x ?? null,
+      origemZ: origem?.z ?? null,
+      corpoX: p.x,
+      corpoZ: p.z,
+    });
+  });
 
   /** Troca o mapa em tempo real e leva o personagem ao ponto inicial do novo mapa. */
   function trocarMapa(id) {
@@ -358,8 +462,14 @@ export async function criarJogoTerceiraPessoa({
     if (atual) {
       const p = atual.personagem;
       if (!p.braco && !p.cauda && !p.lanca) {
-        atual.combate?.liberar();
-        atual.combate = criarCorpoACorpo(p);
+        atual.combateBase?.liberar();
+        atual.combateBase = criarCorpoACorpo(p);
+        if (atual.combateEspada && inventario.kitEspadaEscudo()) {
+          atual.combate = atual.combateEspada;
+          atual.combateEspada.ativar();
+        } else {
+          atual.combate = atual.combateBase;
+        }
         if (import.meta.env.DEV && window.__terceiraPessoa) window.__terceiraPessoa.combate = atual.combate;
       }
     }
@@ -384,6 +494,8 @@ export async function criarJogoTerceiraPessoa({
   /** Lava, jato, queda: com inimigas, dói (e pode abater); de todo jeito volta ao checkpoint. */
   function tratarPerigo(risco) {
     const golpe = cenario.inimigos?.ativo ? jogador.receberDano(risco.dano, null, 0.9) : null;
+    if (golpe?.morreu) atual?.combate?.morrer?.();
+    else if (golpe) atual?.combate?.receberGolpe?.();
     marcarQueda("perigo");
     if (golpe?.morreu) return;
     jogador.transicao();
@@ -483,7 +595,8 @@ export async function criarJogoTerceiraPessoa({
       kitPendente = false;
       refazerMovimento();
     }
-    const { personagem, retarget, grafo, controlador, ik, inclinacao, combate } = atual;
+    const { personagem, retarget, grafo, controlador, ik, inclinacao } = atual;
+    let combate = atual.combate;
     const e = jogador.filtrarEntrada(entrada.lerEntrada(dt));
     const capturada = !espectador.ativo && !!cenario.capturarEntrada?.(dt, e);
     if (capturada !== entradaNoCenario) {
@@ -500,6 +613,9 @@ export async function criarJogoTerceiraPessoa({
     contextoInventario.rumo = personagem.grupo.rotation.y;
     sistemaMapa.controlar(dt, e, contextoInventario.podeAbrir && !inventario.aberto);
     inventario.atualizar(e, contextoInventario);
+    sincronizarKitEspada();
+    combate = atual.combate;
+    atual.combateEspada?.preparar?.(e);
     if (e.alternarDepuracao) {
       depuracao.alternar();
       cenario.definirDepuracao?.(depuracao.ligada);
@@ -527,6 +643,7 @@ export async function criarJogoTerceiraPessoa({
     const pil = pilotagem.atualizar(dt, e);
     if (pil.evento === "sentou") {
       agachar.reiniciar();
+      guardarKitEspada();
       grafo.tocarEspecial("sentada", { repetir: true });
     } else if (pil.evento === "saindo") {
       // Com o clipe, ela levanta na cabine enquanto a escada desce; sem ele, segue sentada.
@@ -554,7 +671,10 @@ export async function criarJogoTerceiraPessoa({
         velocidade: atual.mov?.velocidade ?? VELOCIDADE_NULA,
         corpo: corpoAtual,
       });
-    if (agarrou) agachar.reiniciar();
+    if (agarrou) {
+      agachar.reiniciar();
+      guardarKitEspada();
+    }
     if (escalada.ativa) {
       passoEscalando(dt, e);
       return;
@@ -568,7 +688,10 @@ export async function criarJogoTerceiraPessoa({
         velocidade: atual.mov?.velocidade ?? VELOCIDADE_NULA,
         corpo: corpoAtual,
       });
-    if (agarrouBorda) agachar.reiniciar();
+    if (agarrouBorda) {
+      agachar.reiniciar();
+      guardarKitEspada();
+    }
     if (borda.ativa) {
       passoBorda(dt, e);
       return;
@@ -610,6 +733,7 @@ export async function criarJogoTerceiraPessoa({
     const anim = grafo.atualizar(dt, entradaGrafo);
     atual.fracaoAgachado = anim.fracaoAgachado;
     if (anim.giroRaiz) controlador.aplicarGiroRaiz(anim.giroRaiz);
+    aplicarRaizEspada(anim);
 
     // Corpo nos pés da cápsula; no chão, a altura segue com mola (degraus do autostep).
     const p = capsula.posicao;
@@ -674,6 +798,7 @@ export async function criarJogoTerceiraPessoa({
     }
     personagem.grupo.updateMatrixWorld(true);
     combate?.atualizar(dt, { rumo: controlador.rumo, dePe: mov.apoiado && !agachar.agachado });
+    reagirAoDano();
     const eventosVida = jogador.atualizar(dt, {
       velocidade: mov.velocidade,
       camera,
@@ -790,6 +915,7 @@ export async function criarJogoTerceiraPessoa({
     pilotagem.atualizarHud(e.dispositivo);
     interacao.depoisDaCamera(dt, { dono: base, escuridaoEm: cenario.escuridaoEm });
 
+    reagirAoDano();
     const eventosVida = jogador.atualizar(dt, {
       velocidade: VELOCIDADE_NULA,
       camera,
@@ -891,6 +1017,7 @@ export async function criarJogoTerceiraPessoa({
     pilotagem.atualizarHud(e.dispositivo);
     interacao.depoisDaCamera(dt, { dono: base, escuridaoEm: cenario.escuridaoEm });
 
+    reagirAoDano();
     const eventosVida = jogador.atualizar(dt, {
       velocidade: VELOCIDADE_NULA,
       camera,
@@ -997,7 +1124,7 @@ export async function criarJogoTerceiraPessoa({
     cancelAnimationFrame(idQuadro);
     observador.disconnect();
     atual?.grafo.liberar();
-    atual?.combate?.liberar();
+    liberarCombates(atual);
     atual?.efeitosPropulsao?.liberar();
     interacao.liberar();
     inventario.liberar();
