@@ -98,14 +98,15 @@ export function torreCanto(kit, x, z, lado, altura) {
 export function portaMadeira(kit, { id, eixo, plano, faixa, altura, folhas = 2 }) {
   const meio = (faixa[0] + faixa[1]) / 2;
   const largura = faixa[1] - faixa[0];
-  const giro = eixo === "x" ? Math.PI / 2 : 0;
+  /* Nas paredes em X, o giro negativo faz a folha crescer para dentro do vão. */
+  const giro = eixo === "x" ? -Math.PI / 2 : 0;
   const [px, pz] = eixo === "z" ? [meio, plano] : [plano, meio];
   kit.em(px, 0, pz, giro, () => {
     kit.bloco("arenito", -largura / 2 - 0.12, 0, -0.18, -largura / 2, altura + 0.12, 0.18, { cor: CORES.arenito });
     kit.bloco("arenito", largura / 2, 0, -0.18, largura / 2 + 0.12, altura + 0.12, 0.18, { cor: CORES.arenito });
     kit.bloco("arenito", -largura / 2 - 0.12, altura, -0.18, largura / 2 + 0.12, altura + 0.16, 0.18, { cor: CORES.ocre });
   });
-  const nFolhas = folhas;
+  const nFolhas = folhas === true ? 2 : folhas;
   const lf = largura / nFolhas;
   const pivos = [];
   for (let i = 0; i < nFolhas; i += 1) {

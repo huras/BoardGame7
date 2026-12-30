@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
+import * as THREE from "three";
 import { criarFisicaPersonagem } from "../../fisica-personagem.js";
-import { PONTO_INICIAL, PONTOS, ROTA_PUBLICA } from "./layout/layout-palacio.js";
+import { PONTO_INICIAL, PONTOS, PORTAS, ROTA_PUBLICA, portaPorId } from "./layout/layout-palacio.js";
 import { criarRecursosPalacio } from "./materiais/materiais.js";
 import { montarPredioPalacio } from "./predio-palacio.js";
 
@@ -53,6 +54,18 @@ test("a cápsula percorre a rota pública", () => {
   cap.liberar();
 });
 
+function caixaDasFolhas(id) {
+  const caixa = new THREE.Box3();
+  let n = 0;
+  predio.grupo.updateMatrixWorld(true);
+  predio.grupo.traverse((o) => {
+    if (o.name !== `palacio:${id}:folha0` && o.name !== `palacio:${id}:folha1`) return;
+    caixa.expandByObject(o);
+    n += 1;
+  });
+  return { caixa, n };
+}
+
 test("a porta dos aposentos começa fechada", () => {
   const porta = predio.portas.get("trono-antessala");
   assert.equal(porta.aberta, false);
@@ -61,6 +74,21 @@ test("a porta dos aposentos começa fechada", () => {
   porta.abrir(true);
   assert.equal(fisica.lancarRaio({ x: -7.4, y: 1.2, z: -17.3 }, { x: -1, y: 0, z: 0 }, 3), null);
   porta.fechar(true);
+});
+
+test("as folhas fechadas cobrem o vão dos aposentos", () => {
+  const def = portaPorId("trono-antessala");
+  const { caixa, n } = caixaDasFolhas(def.id);
+  assert.equal(n, 2);
+  assert.ok(caixa.min.z <= def.faixa[0] + 0.08);
+  assert.ok(caixa.max.z >= def.faixa[1] - 0.08);
+  assert.ok(caixa.min.x <= def.plano + 0.12 && caixa.max.x >= def.plano - 0.12);
+  for (const p of PORTAS.filter((d) => d.folhas && d.eixo === "x" && !d.aberta)) {
+    const folhas = caixaDasFolhas(p.id);
+    assert.equal(folhas.n, 2, p.id);
+    assert.ok(folhas.caixa.min.z <= p.faixa[0] + 0.08, p.id);
+    assert.ok(folhas.caixa.max.z >= p.faixa[1] - 0.08, p.id);
+  }
 });
 
 test("pontos nomeados existem", () => {
