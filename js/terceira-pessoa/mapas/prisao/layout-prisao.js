@@ -27,13 +27,60 @@ export const CELAS_ESPECIAIS = [
   { id: "cela-teleporte", lado: 1, titulo: "CONTENÇÃO · TELETRANSPORTE", detalhe: "FENDA · CAMPO SUPRESSOR", cor: "#c08aff" },
 ];
 
-/** Super-vilãs presas nas celas especiais, de frente para o corredor. */
+/**
+ * Super-vilãs presas nas celas especiais. `area` é o chão em que cada uma pode andar:
+ * caixa `{ x, z, obstaculos }` ou anel `{ cx, cz, raio, furo }` dentro da câmara.
+ */
 export const DETENTAS = [
-  { id: "brasa", cela: "cela-fogo", x: -6.7, z: -8.5, rumo: Math.PI / 2 },
-  { id: "fulmina", cela: "cela-eletricidade", x: 6.7, z: -8.5, rumo: -Math.PI / 2 },
-  { id: "rocha", cela: "cela-forca", x: -6.9, z: -21.5, rumo: Math.PI / 2 },
-  { id: "fenda", cela: "cela-teleporte", x: 8.0, z: -21.5, rumo: -Math.PI / 2 },
+  {
+    id: "brasa",
+    cela: "cela-fogo",
+    x: -6.7,
+    z: -8.5,
+    rumo: Math.PI / 2,
+    area: { x: [-11.55, -4.55], z: [-13.5, -3.5], obstaculos: [{ x: [-11.35, -10.15], z: [-9.75, -7.25] }] },
+  },
+  {
+    id: "fulmina",
+    cela: "cela-eletricidade",
+    x: 6.55,
+    z: -8.5,
+    rumo: -Math.PI / 2,
+    area: { x: [5.3, 10.7], z: [-12.7, -4.3], obstaculos: [{ x: [7.35, 8.65], z: [-9.65, -7.35] }] },
+  },
+  {
+    id: "rocha",
+    cela: "cela-forca",
+    x: -6.9,
+    z: -21.5,
+    rumo: Math.PI / 2,
+    area: { x: [-10.45, -5.15], z: [-24.35, -18.65], obstaculos: [{ x: [-11.15, -9.55], z: [-22.85, -20.15] }] },
+  },
+  {
+    id: "fenda",
+    cela: "cela-teleporte",
+    x: 6.85,
+    z: -21.5,
+    rumo: -Math.PI / 2,
+    area: { cx: 8.0, cz: -21.5, raio: 1.78, furo: 0.52 },
+  },
 ];
+
+const MARGEM_PASSO = 0.28;
+
+function noRetangulo(x, z, caixa, folga = 0) {
+  return x >= caixa.x[0] + folga && x <= caixa.x[1] - folga && z >= caixa.z[0] + folga && z <= caixa.z[1] - folga;
+}
+
+/** Diz se o ponto cabe no chão andável da cela, longe de bancos, grades e do pedestal. */
+export function pontoNaArea(area, x, z, folga = MARGEM_PASSO) {
+  if (area.raio != null) {
+    const d = Math.hypot(x - area.cx, z - area.cz);
+    return d <= area.raio - folga && d >= (area.furo ?? 0) + folga;
+  }
+  if (!noRetangulo(x, z, area, folga)) return false;
+  return !(area.obstaculos ?? []).some((o) => noRetangulo(x, z, o, -folga));
+}
 
 /** Portas de segurança no eixo da fuga. `etapa` é a etapa da fuga que destranca a porta. */
 export const PORTAS = [

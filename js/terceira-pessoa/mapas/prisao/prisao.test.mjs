@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { ALVOS, CELAS_ESPECIAIS, DETENTAS, FIM_CORREDOR, GUARDAS, PONTO_INICIAL, PORTAS, RETORNOS, SALA, SALAS, salaEm } from "./layout-prisao.js";
+import { ALVOS, CELAS_ESPECIAIS, DETENTAS, FIM_CORREDOR, GUARDAS, PONTO_INICIAL, PORTAS, RETORNOS, SALA, SALAS, pontoNaArea, salaEm } from "./layout-prisao.js";
+import { criarPasseioCela } from "./passeio-detenta.js";
 import { ETAPAS, TEMPERATURA, criarMaquinaFuga } from "./maquina-fuga.js";
 
 test("a fuga segue as etapas em ordem", () => {
@@ -52,7 +53,29 @@ test("as salas da prisão não se sobrepõem e as portas ligam salas vizinhas", 
   }
   assert.equal(CELAS_ESPECIAIS.length, 4);
   assert.equal(DETENTAS.length, 4);
-  for (const d of DETENTAS) assert.equal(salaEm(d.x, d.z), d.cela, d.id);
+  for (const d of DETENTAS) {
+    assert.equal(salaEm(d.x, d.z), d.cela, d.id);
+    assert.equal(pontoNaArea(d.area, d.x, d.z), true, `${d.id} começa no chão livre`);
+  }
+});
+
+test("cada detenta anda e para só no chão livre da própria cela", () => {
+  for (const d of DETENTAS) {
+    const passeio = criarPasseioCela(d.area, d, 9);
+    let andou = false;
+    let parou = false;
+    let saiu = false;
+    for (let i = 0; i < 900; i += 1) {
+      passeio.atualizar(1 / 30);
+      if (!pontoNaArea(d.area, passeio.x, passeio.z, 0.12)) saiu = true;
+      if (passeio.andando) andou = true;
+      else if (i > 40) parou = true;
+    }
+    assert.equal(saiu, false, d.id);
+    assert.equal(andou, true, `${d.id} anda`);
+    assert.equal(parou, true, `${d.id} para`);
+    assert.equal(salaEm(passeio.x, passeio.z), d.cela, d.id);
+  }
 });
 
 test("objetivos, retornos e guardas ficam dentro das salas", () => {

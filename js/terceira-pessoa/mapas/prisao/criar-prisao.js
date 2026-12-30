@@ -189,7 +189,7 @@ export function criarPrisao(fisica, { renderer, efeitos: efeitosMundo, jogador, 
     : null;
   const inimigos = guardas?.campo ?? null;
   if (inimigos) grupo.add(inimigos.grupo);
-  const detentas = criarDetentasPrisao();
+  const detentas = criarDetentasPrisao(animacao);
   grupo.add(detentas.grupo);
 
   const quente = new THREE.Color(0xff7a3a);

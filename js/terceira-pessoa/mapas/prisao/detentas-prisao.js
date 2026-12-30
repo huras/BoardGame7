@@ -2,11 +2,17 @@
  * Super-vilãs detentas nas celas especiais do corredor.
  */
 import * as THREE from "three";
+import { clone as clonarEsqueleto } from "three/examples/jsm/utils/SkeletonUtils.js";
 import { tingirCabelo, tingirPele } from "../../../manequim-lowpoly/aparencia.js";
 import { criarCorpoPrincesa } from "../../../manequim-lowpoly/corpo-princesa.js";
+import { criarOlharCabeca } from "../../../manequim-lowpoly/expressao/olhar-cabeca.js";
 import { SECOES_CORPO, criarManequimLowPoly } from "../../../manequim-lowpoly/malha-manequim.js";
+import { capturarPose, criarRetargetMixamo, lerFonteMixamo } from "../../../manequim-lowpoly/retarget-mixamo.js";
 import { MACACAO_PRISAO, TRAJE_GLACIA, criarTrajeGlacia } from "../../../manequim-lowpoly/traje-glacia.js";
+import { criarGrafoLocomocao } from "../../animacao/grafo-locomocao.js";
+import { escalarClipes } from "../../animacao/preparar-clipes.js";
 import { DETENTAS } from "./layout-prisao.js";
+import { criarPasseioCela } from "./passeio-detenta.js";
 
 const VISUAIS = {
   brasa: {
@@ -18,6 +24,7 @@ const VISUAIS = {
     braco: 0.2,
     escalaSeio: 0.96,
     escalaGluteo: 0.98,
+    semente: 11,
     rosto: {
       irisEscura: "#3a1008",
       irisMedia: "#a03010",
@@ -37,6 +44,7 @@ const VISUAIS = {
     braco: 0.16,
     escalaSeio: 0.94,
     escalaGluteo: 0.96,
+    semente: 23,
     rosto: {
       irisEscura: "#2a2408",
       irisMedia: "#8a7810",
@@ -57,6 +65,7 @@ const VISUAIS = {
     escala: 1.1,
     escalaSeio: 1.04,
     escalaGluteo: 1.06,
+    semente: 37,
     rosto: {
       irisEscura: "#1a100c",
       irisMedia: "#4a3020",
@@ -76,6 +85,7 @@ const VISUAIS = {
     braco: 0.14,
     escalaSeio: 0.92,
     escalaGluteo: 0.94,
+    semente: 41,
     rosto: {
       irisEscura: "#240a2a",
       irisMedia: "#7a2a8a",
@@ -96,7 +106,46 @@ function esconderPeleOriginal(base) {
   }
 }
 
-function criarDetenta(cfg) {
+function guardarPasso(articulacoes) {
+  const nomes = ["Hips", "LeftUpLeg", "RightUpLeg", "LeftLeg", "RightLeg", "LeftArm", "RightArm", "Spine2"];
+  return Object.fromEntries(nomes.map((nome) => {
+    const o = articulacoes[nome];
+    return [nome, { y: o.position.y, rx: o.rotation.x, rz: o.rotation.z }];
+  }));
+}
+
+function aplicarPasso(articulacoes, pose, fase, andando, braco) {
+  const seno = Math.sin(fase);
+  const balanco = andando ? seno * 0.48 : 0;
+  articulacoes.LeftUpLeg.rotation.x = pose.LeftUpLeg.rx + balanco;
+  articulacoes.RightUpLeg.rotation.x = pose.RightUpLeg.rx - balanco;
+  articulacoes.LeftLeg.rotation.x = pose.LeftLeg.rx + Math.max(0, -seno) * (andando ? 0.35 : 0);
+  articulacoes.RightLeg.rotation.x = pose.RightLeg.rx + Math.max(0, seno) * (andando ? 0.35 : 0);
+  articulacoes.LeftArm.rotation.x = pose.LeftArm.rx - balanco * 0.7;
+  articulacoes.RightArm.rotation.x = pose.RightArm.rx + balanco * 0.7;
+  articulacoes.LeftArm.rotation.z = pose.LeftArm.rz + braco;
+  articulacoes.RightArm.rotation.z = pose.RightArm.rz - braco;
+  articulacoes.Hips.position.y = pose.Hips.y + (andando ? Math.abs(seno) * 0.018 : Math.sin(fase * 0.35) * 0.004);
+  articulacoes.Spine2.rotation.x = pose.Spine2.rx + (andando ? 0.04 : Math.sin(fase * 0.35) * 0.01);
+}
+
+function criarAnimacaoMixamo(base, animacao) {
+  if (!animacao?.molde || !animacao?.analise) return null;
+  try {
+    const poseRepouso = capturarPose(base.articulacoes);
+    const olhar = criarOlharCabeca(base.articulacoes);
+    const raizFonte = clonarEsqueleto(animacao.molde);
+    const retarget = criarRetargetMixamo({ grupo: base.grupo, articulacoes: base.articulacoes }, lerFonteMixamo(raizFonte), { poseRepouso });
+    const grafo = criarGrafoLocomocao(raizFonte, escalarClipes(animacao.analise, retarget.escala));
+    const local = { x: 0, z: 0 };
+    const entrada = { velocidadeLocal: local, modoMira: false, apoiado: true, velocidadeVertical: 0, agachado: false };
+    return { olhar, retarget, grafo, local, entrada };
+  } catch {
+    return null;
+  }
+}
+
+function criarDetenta(cfg, animacao) {
   const visual = VISUAIS[cfg.id];
   const base = criarManequimLowPoly({
     detalhesPele: false,
@@ -116,8 +165,6 @@ function criarDetenta(cfg) {
   for (const malha of traje.malhas[TRAJE_GLACIA]) malha.visible = false;
   traje.cobrir(MACACAO_PRISAO);
 
-  base.articulacoes.LeftArm.rotation.z = visual.braco;
-  base.articulacoes.RightArm.rotation.z = -visual.braco;
   base.rosto.definirSeguirCursor?.(false);
   base.grupo.position.set(cfg.x, 0, cfg.z);
   base.grupo.rotation.y = cfg.rumo;
@@ -130,27 +177,66 @@ function criarDetenta(cfg) {
     }
   });
   base.grupo.updateMatrixWorld(true);
-  return base;
+
+  const mixamo = criarAnimacaoMixamo(base, animacao);
+  if (!mixamo) {
+    base.articulacoes.LeftArm.rotation.z = visual.braco;
+    base.articulacoes.RightArm.rotation.z = -visual.braco;
+  }
+
+  return {
+    ...base,
+    visual,
+    passeio: criarPasseioCela(cfg.area, cfg, visual.semente),
+    posePasso: guardarPasso(base.articulacoes),
+    fase: visual.semente,
+    mixamo,
+  };
 }
 
-/** Monta as quatro detentas e acompanha o olhar delas pelo corredor. */
-export function criarDetentasPrisao() {
-  const lista = DETENTAS.map(criarDetenta);
+/** Monta as quatro detentas, com passeio e pausas no chão livre de cada cela. */
+export function criarDetentasPrisao(animacao = null) {
+  const lista = DETENTAS.map((cfg) => criarDetenta(cfg, animacao));
   const grupo = new THREE.Group();
   grupo.name = "detentas";
   for (const detenta of lista) grupo.add(detenta.grupo);
-  const alvo = new THREE.Vector3();
+  const alvoOlhar = new THREE.Vector3();
   return {
     grupo,
     atualizar(dt, foco) {
-      alvo.set(foco.x, 1.45, foco.z);
+      alvoOlhar.set(foco.x, 1.45, foco.z);
       for (const detenta of lista) {
-        detenta.rosto.definirAlvoOlhar?.(alvo);
-        detenta.rosto.atualizar(dt);
+        const passeio = detenta.passeio;
+        passeio.atualizar(dt);
+        detenta.grupo.position.set(passeio.x, 0, passeio.z);
+        detenta.grupo.rotation.y = passeio.rumo;
+        detenta.fase += dt * (passeio.andando ? 8.2 : 1.6);
+
+        if (detenta.mixamo) {
+          const { grafo, retarget, olhar, local, entrada } = detenta.mixamo;
+          const c = Math.cos(passeio.rumo);
+          const s = Math.sin(passeio.rumo);
+          local.x = passeio.vx * c - passeio.vz * s;
+          local.z = passeio.vx * s + passeio.vz * c;
+          grafo.atualizar(dt, entrada);
+          detenta.grupo.updateWorldMatrix(true, false);
+          olhar.desfazer();
+          retarget.aplicar(false);
+          detenta.grupo.updateMatrixWorld(true);
+          detenta.rosto.definirAlvoOlhar?.(olhar.medirAlvo(alvoOlhar));
+          olhar.aplicar(detenta.rosto.atualizar(dt).cabeca);
+        } else {
+          aplicarPasso(detenta.articulacoes, detenta.posePasso, detenta.fase, passeio.andando, detenta.visual.braco);
+          detenta.rosto.definirAlvoOlhar?.(alvoOlhar);
+          detenta.rosto.atualizar(dt);
+        }
       }
     },
     liberar() {
-      for (const detenta of lista) for (const item of detenta.disposaveis) item.dispose?.();
+      for (const detenta of lista) {
+        detenta.mixamo?.grafo.liberar?.();
+        for (const item of detenta.disposaveis) item.dispose?.();
+      }
     },
   };
 }
