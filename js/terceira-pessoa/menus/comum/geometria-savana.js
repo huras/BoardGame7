@@ -94,8 +94,50 @@ function copaPresaNosGalhos({ ramos, tufos, tronco, folhas, s, altura, largura, 
 }
 
 /**
+ * Ergue cada galho até dentro do seu tufo sem mover a copa, preservando a silhueta
+ * das composições. Ramos finos sob as folhas sustentam a borda de cada tufo.
+ */
+function galhosAteCopa({ ramos, tufos, tronco, semente, altura, detalhe, r0, opcoes }) {
+  const s = criarSorteio(semente * 31 + 7);
+  const central = tufos[tufos.length - 1];
+  // O tufo do centro é sustentado por uma forquilha de um dos galhos principais.
+  const todos = [...ramos, { pontos: [null, null, null], raios: [r0 * 0.28, r0 * 0.18, r0 * 0.08], lados: 4, pai: ramos[0], no: 1 }];
+
+  todos.forEach((ramo, i) => {
+    const t = tufos[i];
+    const pts = ramo.pontos;
+    const ultimo = pts.length - 1;
+    // A ponta entra no miolo do tufo, que é mais alto no centro.
+    const ponta = [t.c[0], t.c[1] + altura * 0.03, t.c[2]];
+    if (ramo.pai) {
+      pts[0] = ramo.pai.pontos[ramo.no];
+      pts[1] = entre(pts[0], ponta, 0.5);
+      pts[1][1] += 0.2;
+    } else {
+      const subida = ponta[1] - pts[ultimo][1];
+      for (let k = 1; k < ultimo; k += 1) pts[k] = [pts[k][0], pts[k][1] + subida * (k / ultimo), pts[k][2]];
+    }
+    pts[ultimo] = ponta;
+    tronco.tubo(pts, ramo.raios, ramo.lados, opcoes);
+
+    const anterior = pts[ultimo - 1];
+    const queda = Math.max(0.01, ponta[1] - anterior[1]);
+    const saida = entre(ponta, anterior, Math.min(0.5, (altura * 0.06) / queda));
+    const giro = s() * Math.PI * 2;
+    const n = (t === central ? 4 : 2) + (detalhe > 1 ? 1 : 0);
+    for (let k = 0; k < n; k += 1) {
+      const a = giro + (k / n) * Math.PI * 2 + (s() - 0.5) * 0.8;
+      const f = 0.6 + s() * 0.25;
+      const fim = [t.c[0] + Math.cos(a) * t.r * f, t.c[1] + (1 - f * f) * altura * 0.04, t.c[2] + Math.sin(a) * t.r * f];
+      tronco.tubo([saida, fim], [r0 * 0.1, r0 * 0.03], 3, opcoes);
+    }
+  });
+}
+
+/**
  * Acácia de copa em guarda-chuva. Altura nominal 10.
- * Com `copaPresa`, os galhos entram na folhagem e cada tufo fica apoiado em ramos.
+ * Os galhos sempre entram na folhagem. Com `copaPresa`, a copa também desce e se
+ * achata para encontrar os galhos, e cada cartão fica preso a um ramo.
  */
 export function geometriaAcacia({ semente, altura = 10, largura = 7, cartoes = 500, galhos = 7, detalhe = 1, copaPresa = false }) {
   const s = criarSorteio(semente);
@@ -121,8 +163,7 @@ export function geometriaAcacia({ semente, altura = 10, largura = 7, cartoes = 5
   const ramos = [];
   const galho = (pontos, raios, l, pai = null, no = 0) => {
     const ramo = { pontos, raios, lados: l, pai, no };
-    if (copaPresa) ramos.push(ramo);
-    else tronco.tubo(pontos, raios, l, { k: casca, e: vento });
+    ramos.push(ramo);
     return ramo;
   };
   for (let i = 0; i < galhos; i += 1) {
@@ -156,10 +197,12 @@ export function geometriaAcacia({ semente, altura = 10, largura = 7, cartoes = 5
     copaPresaNosGalhos({ ramos, tufos, tronco, folhas, s, altura, largura, cartoes, r0, forquilha, centro, opcoes: { k: casca, e: vento } });
     return { tronco: tronco.geometria("aVento"), folhas: folhas.geometria("aVento") };
   }
+  galhosAteCopa({ ramos, tufos, tronco, semente, altura, detalhe, r0, opcoes: { k: casca, e: vento } });
   for (let i = 0; i < cartoes; i += 1) {
     const t = tufos[i % tufos.length];
     const a = s() * Math.PI * 2;
-    const d = Math.sqrt(s()) * t.r;
+    // O primeiro cartão de cada tufo cobre a ponta do galho, mesmo em copas ralas.
+    const d = Math.sqrt(s()) * t.r * (i < tufos.length ? 0.15 : 1);
     const p = [t.c[0] + Math.cos(a) * d, t.c[1] + (1 - (d / t.r) ** 2) * altura * 0.04 + (s() - 0.5) * altura * 0.05, t.c[2] + Math.sin(a) * d];
     cartao(folhas, p, largura * (0.16 + s() * 0.1), s, centro, largura * 0.5, altura, { achatado: 0.3 });
   }
