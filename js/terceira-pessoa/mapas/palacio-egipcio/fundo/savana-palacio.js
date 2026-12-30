@@ -68,7 +68,7 @@ export function geometriaSavanaPalacio() {
 }
 
 function longeDoPalacio(x, z, folga = 6) {
-  return x < PALACIO.x0 - folga || x > PALACIO.x1 + folga || z < PALACIO.z0 - folga || z > PALACIO.z1 + 10;
+  return x < PALACIO.x0 - folga || x > PALACIO.x1 + folga || z < PALACIO.z0 - folga || z > PALACIO.z1 + 18;
 }
 
 export function criarVegetacaoPalacio({ grupo: pai, atmosfera, materiais }) {
@@ -83,10 +83,10 @@ export function criarVegetacaoPalacio({ grupo: pai, atmosfera, materiais }) {
   const ruido = criarRuido(4407);
 
   const herois = [
-    { x: -28, z: 40, altura: 9.6, giro: 0.4 },
-    { x: 30, z: 38, altura: 9.1, giro: 1.7 },
-    { x: -36, z: 22, altura: 7.8, giro: 2.4 },
-    { x: 38, z: 20, altura: 8.0, giro: 0.9 },
+    { x: -34, z: 52, altura: 9.6, giro: 0.4 },
+    { x: 36, z: 50, altura: 9.1, giro: 1.7 },
+    { x: -46, z: 28, altura: 7.8, giro: 2.4 },
+    { x: 58, z: 26, altura: 8.0, giro: 0.9 },
   ];
   herois.forEach((a, i) => {
     const g = geometriaAcacia({ semente: 500 + i * 19, largura: i < 2 ? 7.4 : 6.4, cartoes: i < 2 ? 820 : 320, galhos: 7, detalhe: i < 2 ? 2 : 1 });

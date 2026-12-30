@@ -1,18 +1,20 @@
 import { medirEscada } from "../../universidade/comum/kit/medidas.js";
 import { montarMovel } from "../kit/aderecos.js";
-import { colunaPapiriforme, cornija, fresta, muralhaBatida, parede, pilono, portaMadeira, torreCanto } from "../kit/arquitetura.js";
+import { ameias, colunaPapiriforme, cornija, galeriaArcada, janelaEgipcia, muralhaBatida, parede, pilono, portaMadeira, torreCanto } from "../kit/arquitetura.js";
 import {
   ALTURA_HIPOSTILO,
   ALTURA_SALA,
   COLUNAS,
+  ESCADA_FACHADA,
   ESCADA_TERRACO,
   MOVEIS,
   PALACIO,
-  PAREDE,
-  PISCINA,
+  PODIO,
+  POCOS,
   PORTAS,
   SALAS,
   TERRACO_Y,
+  retangulosMenosPocos,
 } from "../layout/layout-palacio.js";
 import { CORES } from "../materiais/materiais.js";
 
@@ -28,9 +30,11 @@ function montarSalas(kit) {
   for (const s of SALAS) {
     if (s.id === "terraco") continue;
     kit.zona(s.id);
-    kit.bloco("calcario", s.x[0], -0.08, s.z[0], s.x[1], 0.02, s.z[1], { cor: s.superficie === "madeira" ? CORES.madeira : CORES.arenito });
+    if (s.id !== "jardim") {
+      kit.bloco("calcario", s.x[0], s.y - 0.08, s.z[0], s.x[1], s.y + 0.02, s.z[1], { cor: s.superficie === "madeira" ? CORES.madeira : CORES.arenito });
+    }
     if (s.teto) {
-      const y = s.altura;
+      const y = s.y + s.altura;
       if (s.id === "hipostilo") {
         kit.bloco("arenito", s.x[0], y - 0.2, s.z[0], -3.2, y, s.z[1], { cor: CORES.arenito });
         kit.bloco("arenito", 3.2, y - 0.2, s.z[0], s.x[1], y, s.z[1], { cor: CORES.arenito });
@@ -47,8 +51,8 @@ function montarSalas(kit) {
           eixo: "z",
           plano: s.z[lado],
           faixa: [s.x[0], s.x[1]],
-          y0: 0,
-          y1: s.altura,
+          y0: s.y,
+          y1: s.y + s.altura,
           vaos: vaosDaParede(s, "z", lado),
           dentro: s.teto ? "reboco" : "arenito",
           fora: "adobe",
@@ -61,8 +65,8 @@ function montarSalas(kit) {
           eixo: "x",
           plano: s.x[lado],
           faixa: [s.z[0], s.z[1]],
-          y0: 0,
-          y1: s.altura,
+          y0: s.y,
+          y1: s.y + s.altura,
           vaos: vaosDaParede(s, "x", lado),
         });
       }
@@ -70,48 +74,181 @@ function montarSalas(kit) {
   }
 }
 
+function poco(kit, p) {
+  const [x0, x1] = p.x;
+  const [z0, z1] = p.z;
+  kit.bloco("arenito", x0, p.fundo - 0.14, z0, x1, p.fundo, z1, { cor: 0x6e5a42 });
+  kit.bloco("arenito", x0 - 0.32, p.fundo, z0 - 0.32, x0, PODIO + 0.18, z1 + 0.32, { cor: CORES.arenito });
+  kit.bloco("arenito", x1, p.fundo, z0 - 0.32, x1 + 0.32, PODIO + 0.18, z1 + 0.32, { cor: CORES.arenito });
+  kit.bloco("arenito", x0, p.fundo, z0 - 0.32, x1, PODIO + 0.18, z0, { cor: CORES.arenito });
+  kit.bloco("arenito", x0, p.fundo, z1, x1, PODIO + 0.18, z1 + 0.32, { cor: CORES.arenito });
+  kit.bloco("arenito", x0 - 0.42, PODIO + 0.02, z0 - 0.42, x1 + 0.42, PODIO + 0.22, z0 - 0.18, { cor: CORES.ocre });
+  kit.bloco("arenito", x0 - 0.42, PODIO + 0.02, z1 + 0.18, x1 + 0.42, PODIO + 0.22, z1 + 0.42, { cor: CORES.ocre });
+  kit.bloco("arenito", x0 - 0.42, PODIO + 0.02, z0 - 0.18, x0 - 0.18, PODIO + 0.22, z1 + 0.18, { cor: CORES.ocre });
+  kit.bloco("arenito", x1 + 0.18, PODIO + 0.02, z0 - 0.18, x1 + 0.42, PODIO + 0.22, z1 + 0.18, { cor: CORES.ocre });
+  kit.bloco("agua", x0 + 0.06, p.agua - 0.1, z0 + 0.06, x1 - 0.06, p.agua, z1 - 0.06, { cor: 0x4e9aa0 });
+  kit.colisor(x0, p.fundo - 0.16, z0, x1, p.fundo, z1, "fundo");
+  kit.colisor(x0 - 0.32, p.fundo, z0 - 0.32, x0, PODIO + 1.05, z1 + 0.32, "borda");
+  kit.colisor(x1, p.fundo, z0 - 0.32, x1 + 0.32, PODIO + 1.05, z1 + 0.32, "borda");
+  kit.colisor(x0, p.fundo, z0 - 0.32, x1, PODIO + 1.05, z0, "borda");
+  kit.colisor(x0, p.fundo, z1, x1, PODIO + 1.05, z1 + 0.32, "borda");
+  kit.colisor(x0, p.agua - 0.08, z0, x1, p.agua, z1, "agua");
+}
+
+function fileiraJanelas(kit, eixo, plano, a0, a1, y, n, largura = 0.85, altura = 1.55, dentro = -1) {
+  for (let i = 0; i < n; i += 1) {
+    const t = (i + 0.5) / n;
+    const u = a0 + (a1 - a0) * t;
+    if (eixo === "z") janelaEgipcia(kit, u, y, plano, "z", largura, altura, dentro);
+    else janelaEgipcia(kit, plano, y, u, "x", largura, altura, dentro);
+  }
+}
+
+function montarPodio(kit) {
+  kit.zona("podio");
+  const saia = (x0, x1, z0, z1) => {
+    const fatias = 4;
+    for (let i = 0; i < fatias; i += 1) {
+      const t0 = i / fatias;
+      const t1 = (i + 1) / fatias;
+      const b0 = 0.85 * (1 - t0);
+      const b1 = 0.85 * (1 - t1);
+      kit.prisma(
+        "arenito",
+        [
+          [x0 - b0, z0 - b0],
+          [x1 + b0, z0 - b0],
+          [x1 + b1, z1 + b1],
+          [x0 - b1, z1 + b1],
+        ],
+        "y",
+        PODIO * t0,
+        PODIO * t1,
+        { cor: i === fatias - 1 ? CORES.arenito : CORES.adobeEscuro },
+      );
+    }
+  };
+  saia(PALACIO.x0 - 0.2, PALACIO.x0 + 1.4, PALACIO.z0, PALACIO.z1);
+  saia(PALACIO.x1 - 1.4, PALACIO.x1 + 0.2, PALACIO.z0, PALACIO.z1);
+  saia(PALACIO.x0, PALACIO.x1, PALACIO.z0 - 0.2, PALACIO.z0 + 1.4);
+  saia(PALACIO.x0, -6.2, PALACIO.z1 - 1.4, PALACIO.z1 + 0.2);
+  saia(6.2, PALACIO.x1, PALACIO.z1 - 1.4, PALACIO.z1 + 0.2);
+  for (const r of retangulosMenosPocos(PALACIO.x0, PALACIO.x1, PALACIO.z0, PALACIO.z1)) {
+    kit.bloco("adobe", r.x[0], 0.2, r.z[0], r.x[1], PODIO, r.z[1], { cor: CORES.adobeEscuro });
+    kit.colisor(r.x[0], 0, r.z[0], r.x[1], PODIO, r.z[1], "podio");
+    kit.bloco("arenito", r.x[0], PODIO - 0.1, r.z[0], r.x[1], PODIO + 0.03, r.z[1], { cor: 0xc4a882 });
+  }
+  kit.bloco("arenito", PALACIO.x0 - 1.1, 0, PALACIO.z0 - 1.1, PALACIO.x1 + 1.1, 0.42, PALACIO.z0 - 0.15, { cor: CORES.arenito });
+  kit.bloco("arenito", PALACIO.x0 - 1.1, 0, PALACIO.z1 + 0.15, PALACIO.x0 - 5.4, 0.42, PALACIO.z1 + 1.1, { cor: CORES.arenito });
+  kit.bloco("arenito", 5.4, 0, PALACIO.z1 + 0.15, PALACIO.x1 + 1.1, 0.42, PALACIO.z1 + 1.1, { cor: CORES.arenito });
+  kit.bloco("arenito", PALACIO.x0 - 1.1, 0, PALACIO.z0 - 0.15, PALACIO.x0 - 0.15, 0.42, PALACIO.z1 + 0.15, { cor: CORES.arenito });
+  kit.bloco("arenito", PALACIO.x1 + 0.15, 0, PALACIO.z0 - 0.15, PALACIO.x1 + 1.1, 0.42, PALACIO.z1 + 0.15, { cor: CORES.arenito });
+}
+
+function montarEscadaFachada(kit) {
+  const e = ESCADA_FACHADA;
+  const medida = medirEscada(e.y0 - e.y1, e.z1 - e.z0);
+  kit.zona("escada-fachada");
+  for (let i = 0; i < medida.degraus; i += 1) {
+    const zA = e.z1 - (i + 1) * medida.piso;
+    const zB = e.z1 - i * medida.piso;
+    const y = (i + 1) * medida.espelho;
+    kit.bloco("arenito", e.x[0], 0, zA, e.x[1], y, zB, { cor: CORES.arenito, chanfro: 0.02 });
+  }
+  kit.rampa(e.x[0], e.x[1], e.z0, e.z1, e.y0, e.y1, -0.15, "escada");
+  const fatias = 5;
+  for (const lado of [-1, 1]) {
+    const xInt = lado < 0 ? e.x[0] : e.x[1];
+    const xExt = lado < 0 ? e.x[0] - 1.15 : e.x[1] + 1.15;
+    for (let i = 0; i < fatias; i += 1) {
+      const t0 = i / fatias;
+      const t1 = (i + 1) / fatias;
+      const y0 = PODIO * t0;
+      const y1 = Math.min(PODIO + 0.85, PODIO * t1 + 0.55);
+      const zA = e.z1 - (e.z1 - e.z0) * t1;
+      const zB = e.z1 - (e.z1 - e.z0) * t0;
+      const xa = Math.min(xInt, xExt);
+      const xb = Math.max(xInt, xExt);
+      kit.bloco("arenito", xa, 0, zA, xb, y1, zB, { cor: CORES.arenito });
+    }
+    kit.colisor(Math.min(xInt, xExt), 0, e.z0, Math.max(xInt, xExt), PODIO + 0.9, e.z1, "peitoril");
+  }
+  kit.bloco("arenito", e.x[0] - 1.15, PODIO - 0.16, e.z0 - 2.6, e.x[1] + 1.15, PODIO, e.z0 + 0.2, { cor: CORES.arenito });
+  kit.colisor(e.x[0], PODIO - 0.2, e.z0 - 2.6, e.x[1], PODIO, e.z0 + 0.2, "piso");
+}
+
+function alaFachada(kit, x0, x1) {
+  const z0 = 16.2;
+  const z1 = 28.0;
+  const frente = z1 - 1.85;
+  kit.bloco("adobe", x0, PODIO, z0, x1, PODIO + 13.6, frente, { cor: CORES.adobe });
+  kit.bloco("adobe", x0, PODIO + 5.55, frente, x1, PODIO + 13.6, z1, { cor: CORES.adobe });
+  kit.bloco("adobe", x0, PODIO, frente, x0 + 1.15, PODIO + 5.55, z1, { cor: CORES.adobe });
+  kit.bloco("adobe", x1 - 1.15, PODIO, frente, x1, PODIO + 5.55, z1, { cor: CORES.adobe });
+  cornija(kit, x0, x1, z0, z1, PODIO + 13.6);
+  ameias(kit, x0, x1, z0, z1, PODIO + 14.08, 1.28);
+  galeriaArcada(kit, x0 + 1.3, x1 - 1.3, z1 - 0.02, PODIO + 0.12, 6, 1.7);
+  fileiraJanelas(kit, "z", z1 + 0.02, x0 + 2.2, x1 - 2.2, PODIO + 6.35, 7, 0.82, 1.55);
+  fileiraJanelas(kit, "z", z1 + 0.02, x0 + 2.2, x1 - 2.2, PODIO + 9.25, 7, 0.78, 1.42);
+  fileiraJanelas(kit, "z", z1 + 0.02, x0 + 2.4, x1 - 2.4, PODIO + 11.65, 6, 0.7, 1.22);
+  const faceX = x0 < 0 ? x0 : x1;
+  const dentroX = x0 < 0 ? 1 : -1;
+  fileiraJanelas(kit, "x", faceX + (x0 < 0 ? -0.02 : 0.02), z0 + 1.6, z1 - 1.6, PODIO + 6.35, 4, 0.8, 1.5, dentroX);
+  fileiraJanelas(kit, "x", faceX + (x0 < 0 ? -0.02 : 0.02), z0 + 1.6, z1 - 1.6, PODIO + 9.25, 4, 0.76, 1.38, dentroX);
+  kit.colisor(x0, PODIO, z0, x1, PODIO + 13.6, z1, "ala");
+}
+
 function montarExterior(kit) {
+  montarPodio(kit);
+  montarEscadaFachada(kit);
+
   kit.zona("casca");
-  muralhaBatida(kit, PALACIO.x0, -20.5, PALACIO.z0, -12.4, 11.5, 1.15);
-  muralhaBatida(kit, 20.5, PALACIO.x1, PALACIO.z0, 0.6, 11.5, 1.15);
-  muralhaBatida(kit, PALACIO.x0, -5.2, 12.4, PALACIO.z1, 10.5, 0.85);
-  muralhaBatida(kit, 5.2, 15.2, 12.4, PALACIO.z1, 10.5, 0.85);
-  muralhaBatida(kit, 32.4, PALACIO.x1, 1.0, PALACIO.z1, 9.5, 0.8);
-  muralhaBatida(kit, -20.5, 20.5, -44.4, -40.6, 12.2, 0.7);
+  muralhaBatida(kit, PALACIO.x0, -22.0, PALACIO.z0, -12.4, PODIO + 16.8, 1.35);
+  muralhaBatida(kit, 20.4, PALACIO.x1, PALACIO.z0, -21.8, PODIO + 16.8, 1.25);
+  muralhaBatida(kit, PALACIO.x0, -21.4, -12.2, 16.0, PODIO + 15.2, 1.05);
+  muralhaBatida(kit, 51.3, PALACIO.x1, -21.6, 16.0, PODIO + 14.4, 0.85);
+  muralhaBatida(kit, -22.0, 20.2, PALACIO.z0, PALACIO.z0 + 4.4, PODIO + 18.6, 0.95);
+
+  kit.zona("alas");
+  alaFachada(kit, -52.4, -17.2);
+  alaFachada(kit, 17.2, 52.4);
 
   kit.zona("torre-menagem");
-  kit.bloco("adobe", -9.2, 6.7, -34.6, 9.2, 13.8, -22.3, { cor: CORES.adobe, solido: "menagem" });
-  kit.bloco("adobe", -8.5, 13.8, -33.9, 8.5, 14.6, -23.0, { cor: CORES.adobeEscuro });
-  cornija(kit, -9.2, 9.2, -34.6, -22.3, 14.6);
-  for (const x of [-6.2, -2.1, 2.1, 6.2]) {
-    fresta(kit, x, 9.2, -22.28);
-    fresta(kit, x, 11.5, -22.28);
+  kit.bloco("adobe", -16.8, PODIO + 8.0, -42.4, 16.8, PODIO + 24.6, -18.6, { cor: CORES.adobe, solido: "menagem" });
+  kit.bloco("adobe", -15.4, PODIO + 24.6, -41.2, 15.4, PODIO + 26.4, -19.8, { cor: CORES.adobeEscuro });
+  cornija(kit, -16.8, 16.8, -42.4, -18.6, PODIO + 26.4);
+  ameias(kit, -16.8, 16.8, -42.4, -18.6, PODIO + 26.88, 1.25);
+  fileiraJanelas(kit, "z", -18.52, -14.2, 14.2, PODIO + 11.2, 7, 1.02, 2.25, -1);
+  fileiraJanelas(kit, "z", -18.52, -14.2, 14.2, PODIO + 15.6, 7, 0.94, 2.0, -1);
+  fileiraJanelas(kit, "z", -18.52, -13.4, 13.4, PODIO + 19.6, 6, 0.86, 1.7, -1);
+  fileiraJanelas(kit, "z", -18.52, -12.4, 12.4, PODIO + 23.0, 5, 0.78, 1.4, -1);
+  fileiraJanelas(kit, "z", -42.48, -14.0, 14.0, PODIO + 12.6, 6, 0.95, 2.05, 1);
+  fileiraJanelas(kit, "z", -42.48, -14.0, 14.0, PODIO + 17.2, 6, 0.88, 1.8, 1);
+  fileiraJanelas(kit, "z", -42.48, -12.8, 12.8, PODIO + 21.6, 5, 0.8, 1.5, 1);
+  fileiraJanelas(kit, "x", -16.88, -40.4, -20.4, PODIO + 12.8, 5, 0.9, 1.9, 1);
+  fileiraJanelas(kit, "x", 16.88, -40.4, -20.4, PODIO + 12.8, 5, 0.9, 1.9, -1);
+  fileiraJanelas(kit, "x", -16.88, -40.4, -20.4, PODIO + 18.4, 5, 0.82, 1.6, 1);
+  fileiraJanelas(kit, "x", 16.88, -40.4, -20.4, PODIO + 18.4, 5, 0.82, 1.6, -1);
+
+  pilono(kit, -16.8, -5.15, 21.6, 28.2, PODIO + 18.8);
+  pilono(kit, 5.15, 16.8, 21.6, 28.2, PODIO + 18.8);
+  fileiraJanelas(kit, "z", 28.22, -14.6, -7.4, PODIO + 8.4, 2, 0.78, 1.45, -1);
+  fileiraJanelas(kit, "z", 28.22, -14.6, -7.4, PODIO + 12.2, 2, 0.74, 1.35, -1);
+  fileiraJanelas(kit, "z", 28.22, 7.4, 14.6, PODIO + 8.4, 2, 0.78, 1.45, -1);
+  fileiraJanelas(kit, "z", 28.22, 7.4, 14.6, PODIO + 12.2, 2, 0.74, 1.35, -1);
+  kit.bloco("arenito", -5.15, PODIO + 6.05, 21.8, 5.15, PODIO + 7.15, 28.05, { cor: CORES.arenito });
+  kit.bloco("arenito", -5.35, PODIO + 7.15, 21.7, 5.35, PODIO + 8.55, 28.15, { cor: CORES.ocre });
+  kit.bloco("arenito", -4.55, PODIO + 8.55, 22.4, 4.55, PODIO + 8.95, 27.6, { cor: CORES.arenito });
+  cornija(kit, -5.4, 5.4, 21.6, 28.2, PODIO + 8.95);
+  for (const x of [-11.2, 11.2]) {
+    kit.cilindro("madeira", x, PODIO + 19.6, 27.6, 0.08, 4.4, { cor: CORES.madeira, lados: 8 });
+    kit.bloco("linho", x, PODIO + 20.8, 27.6, x + 1.35, PODIO + 21.7, 27.72, { cor: 0xc45a38 });
   }
-  for (const x of [-7.4, 7.4]) colunaPapiriforme(kit, x, 17.55, 6.4, 0.38, false);
-  for (const x of [-10.6, -7.8, 7.8, 10.6]) colunaPapiriforme(kit, x, 18.55, 5.6, 0.34, false);
 
-  pilono(kit, -14.5, -4.4, 16.2, 20.4, 16.2);
-  pilono(kit, 4.4, 14.5, 16.2, 20.4, 16.2);
-  kit.bloco("arenito", -4.4, 8.6, 16.4, 4.4, 10.2, 20.2, { cor: CORES.arenito });
-  cornija(kit, -4.6, 4.6, 16.2, 20.4, 10.2);
-  kit.bloco("arenito", -3.6, 10.2, 17.2, 3.6, 10.55, 19.6, { cor: CORES.ocre });
-
-  torreCanto(kit, -34, 14, 7.5, 13.5);
-  torreCanto(kit, 34, 14, 7.5, 13.5);
-  torreCanto(kit, -34, -40, 7.5, 14);
-  torreCanto(kit, 34, -40, 7.5, 14);
-
-  kit.zona("poeira-base");
-  kit.bloco("adobe", PALACIO.x0 - 1.4, -0.02, PALACIO.z1 - 0.2, PALACIO.x1 + 1.4, 0.22, PALACIO.z1 + 1.8, { cor: 0xb88850 });
-  kit.bloco("adobe", PALACIO.x0 - 1.8, -0.02, 12.2, PALACIO.x0 + 0.4, 0.28, PALACIO.z1 + 1.2, { cor: 0xa87848 });
-  kit.bloco("adobe", PALACIO.x1 - 0.4, -0.02, 1.0, PALACIO.x1 + 1.8, 0.28, PALACIO.z1 + 1.2, { cor: 0xa87848 });
-
-  kit.zona("escada-fachada");
-  const lances = 12;
-  for (let i = 0; i < lances; i += 1) {
-    const y = (i + 1) * 0.14;
-    kit.bloco("arenito", -3.6, 0, 20.5 + i * 0.42, 3.6, y, 20.5 + (i + 1) * 0.42, { cor: CORES.arenito, chanfro: 0.02 });
-  }
+  torreCanto(kit, -48.2, 22.4, 10.4, PODIO + 18.8);
+  torreCanto(kit, 48.2, 22.4, 10.4, PODIO + 18.8);
+  torreCanto(kit, -48.2, -52.2, 10.4, PODIO + 19.8);
+  torreCanto(kit, 48.2, -52.2, 10.4, PODIO + 19.8);
 
   kit.zona("terraco");
   kit.bloco("arenito", -12.6, TERRACO_Y - 0.22, -22.0, 12.6, TERRACO_Y, 1.0, { cor: CORES.arenito });
@@ -133,34 +270,37 @@ function montarExterior(kit) {
   for (let i = 0; i < medida.degraus; i += 1) {
     const zA = e.z0 - (i + 1) * medida.piso;
     const zB = e.z0 - i * medida.piso;
-    const y = (i + 1) * medida.espelho;
-    kit.bloco("arenito", e.x[0], 0, zA, e.x[1], y, zB, { cor: CORES.arenito });
+    const y = e.y0 + (i + 1) * medida.espelho;
+    kit.bloco("arenito", e.x[0], e.y0, zA, e.x[1], y, zB, { cor: CORES.arenito });
   }
-  kit.rampa(e.x[0], e.x[1], e.z1, e.z0, e.y1, e.y0, -0.15, "escada");
+  kit.rampa(e.x[0], e.x[1], e.z1, e.z0, e.y1, e.y0, e.y0 - 0.15, "escada");
   kit.bloco("arenito", e.x[0], TERRACO_Y - 0.2, e.z1 - 1.4, -12.6, TERRACO_Y, e.z1, { cor: CORES.arenito });
   kit.colisor(e.x[0], TERRACO_Y - 0.28, e.z1 - 1.4, -12.6, TERRACO_Y, e.z1, "piso");
 
   kit.zona("jardim");
-  kit.bloco("agua", PISCINA.x[0], PISCINA.y, PISCINA.z[0], PISCINA.x[1], 0.02, PISCINA.z[1], { cor: 0x6ab0b4 });
-  kit.bloco("arenito", PISCINA.x[0] - 0.25, -0.05, PISCINA.z[0] - 0.25, PISCINA.x[1] + 0.25, 0.12, PISCINA.z[0], { cor: CORES.arenito });
-  kit.bloco("arenito", PISCINA.x[0] - 0.25, -0.05, PISCINA.z[1], PISCINA.x[1] + 0.25, 0.12, PISCINA.z[1] + 0.25, { cor: CORES.arenito });
-  kit.colisor(PISCINA.x[0], -0.4, PISCINA.z[0], PISCINA.x[1], 0.2, PISCINA.z[1], "agua");
+  for (const p of POCOS) poco(kit, p);
+  kit.bloco("arenito", 21.2, PODIO, -1.6, 49.2, PODIO + 0.045, -0.4, { cor: CORES.arenito });
+  kit.bloco("arenito", 35.4, PODIO, -18.6, 36.8, PODIO + 0.045, 13.6, { cor: CORES.arenito });
+  kit.bloco("adobe", 20.0, PODIO, -20.0, 50.0, PODIO + 1.15, -19.55, { cor: CORES.adobe });
+  kit.bloco("adobe", 20.0, PODIO, 14.05, 50.0, PODIO + 1.15, 14.5, { cor: CORES.adobe });
+  kit.bloco("adobe", 49.55, PODIO, -20.0, 50.0, PODIO + 1.15, 14.5, { cor: CORES.adobe });
 }
 
 function montarColunas(kit) {
   kit.zona("colunas");
-  kit.prototipo("coluna-patio", () => colunaPapiriforme(kit, 0, 0, 5.2, 0.42, false));
+  kit.prototipo("coluna-patio", () => colunaPapiriforme(kit, 0, 0, 5.6, 0.44, false, 0));
   for (const c of COLUNAS) {
+    const base = salaPorId[c.sala].y;
     if (c.sala === "patio") {
-      kit.instancia("coluna-patio", c.x, 0, c.z);
-      kit.colisor(c.x - c.raio, 0, c.z - c.raio, c.x + c.raio, c.altura, c.z + c.raio, "coluna");
-    } else colunaPapiriforme(kit, c.x, c.z, c.altura, c.raio);
+      kit.instancia("coluna-patio", c.x, base, c.z);
+      kit.colisor(c.x - c.raio, base, c.z - c.raio, c.x + c.raio, base + c.altura, c.z + c.raio, "coluna");
+    } else colunaPapiriforme(kit, c.x, c.z, c.altura, c.raio, true, base);
   }
 }
 
 export function montarPalacio(kit) {
   kit.zona("chao");
-  kit.bloco("arenito", -16, -0.06, 25.6, 16, 0.01, 34, { cor: CORES.arenito });
+  kit.bloco("arenito", -22, -0.06, 43.8, 22, 0.01, 56, { cor: CORES.arenito });
   montarSalas(kit);
   montarExterior(kit);
   montarColunas(kit);
@@ -179,7 +319,7 @@ export function montarPalacio(kit) {
   kit.zona("portas");
   for (const p of PORTAS) {
     if (!p.folhas) continue;
-    const porta = portaMadeira(kit, p);
+    const porta = portaMadeira(kit, { ...p, y: PODIO });
     if (p.aberta) porta.abrir(true);
     portas.set(p.id, porta);
   }

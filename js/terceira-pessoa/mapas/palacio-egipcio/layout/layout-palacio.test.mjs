@@ -40,8 +40,10 @@ test("rota pública alcança pátio, trono e depósitos", () => {
   const nav = criarNavegacao(0.3);
   const chega = nav.alcancaveis(L.PONTO_INICIAL);
   for (const p of L.ROTA_PUBLICA) assert.ok(chega(p), `rota ${p}`);
-  assert.ok(chega([-17.0, 0, -0.4]), "pé da escada do terraço");
+  assert.ok(chega([-17.0, L.PODIO, -0.4]), "pé da escada do terraço");
   assert.ok(chega(L.PONTOS.terraco.posicao), "terraço");
+  assert.ok(chega([0, 0, 43.4]), "pé da escadaria da fachada");
+  assert.ok(chega([0, L.PODIO, 27.4]), "patamar da entrada");
   assert.equal(chega(L.PONTOS.quarto.posicao), false);
   assert.equal(chega(L.PONTOS.tesouro.posicao), false);
 });

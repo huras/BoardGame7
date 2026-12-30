@@ -37,9 +37,9 @@ function andar(cap, alvo) {
 }
 
 test("o chão do pátio responde ao raio", () => {
-  const hit = fisica.lancarRaio({ x: 0, y: 2, z: 6.4 }, { x: 0, y: -1, z: 0 }, 5);
+  const hit = fisica.lancarRaio({ x: 0, y: 5.4, z: 6.4 }, { x: 0, y: -1, z: 0 }, 5);
   assert.ok(hit);
-  assert.ok(Math.abs(hit.ponto.y) < 0.08);
+  assert.ok(Math.abs(hit.ponto.y - 3.4) < 0.08);
   assert.equal(predio.planta.salaEm(0, 6.4), "patio");
 });
 
@@ -69,10 +69,10 @@ function caixaDasFolhas(id) {
 test("a porta dos aposentos começa fechada", () => {
   const porta = predio.portas.get("trono-antessala");
   assert.equal(porta.aberta, false);
-  const hit = fisica.lancarRaio({ x: -7.4, y: 1.2, z: -17.3 }, { x: -1, y: 0, z: 0 }, 3);
+  const hit = fisica.lancarRaio({ x: -7.4, y: 4.6, z: -17.3 }, { x: -1, y: 0, z: 0 }, 3);
   assert.ok(hit);
   porta.abrir(true);
-  assert.equal(fisica.lancarRaio({ x: -7.4, y: 1.2, z: -17.3 }, { x: -1, y: 0, z: 0 }, 3), null);
+  assert.equal(fisica.lancarRaio({ x: -7.4, y: 4.6, z: -17.3 }, { x: -1, y: 0, z: 0 }, 3), null);
   porta.fechar(true);
 });
 

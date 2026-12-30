@@ -9,10 +9,12 @@ import {
   DIRECAO_SOL,
   GRADES,
   PALACIO,
+  PODIO,
   PONTO_INICIAL,
   PONTOS,
   PORTAS,
   RUMO_INICIAL,
+  TERRACO_Y,
   VOLUME_INTERNO,
   salaEm,
   superficieEm,
@@ -22,7 +24,7 @@ import { montarPalacio } from "./secoes/montar-palacio.js";
 import { SONDA, assarLuzPalacio } from "./sistemas/iluminacao.js";
 import { criarPlantaPalacio } from "./sistemas/minimapa.js";
 
-const LIMITES = { min: [PALACIO.x0 - 2, -0.4, PALACIO.z0 - 2], max: [PALACIO.x1 + 2, 17, PALACIO.z1 + 8] };
+const LIMITES = { min: [PALACIO.x0 - 2, -1.8, PALACIO.z0 - 2], max: [PALACIO.x1 + 2, 38, PALACIO.z1 + 20] };
 
 export function montarPredioPalacio({ fisica = null, origem = [0, 0, 0], giro = 0, recursos = null, sol = DIRECAO_SOL } = {}) {
   const pos = criarPosicionamento(origem, giro);
@@ -45,8 +47,8 @@ export function montarPredioPalacio({ fisica = null, origem = [0, 0, 0], giro = 
 
   const feixes = criarFeixes({
     aberturas: [
-      { centro: [0, 7.0, -5.5], u: [3.0, 0, 0], v: [0, 0, 5.2], alcance: 7.2, forca: 1 },
-      { centro: [0, 3.4, 1.0], u: [2.2, 0, 0], v: [0, 1.8, 0], alcance: 8, forca: 0.7 },
+      { centro: [0, PODIO + 7.0, -5.5], u: [3.0, 0, 0], v: [0, 0, 5.2], alcance: 7.2, forca: 1 },
+      { centro: [0, PODIO + 3.4, 1.0], u: [2.2, 0, 0], v: [0, 1.8, 0], alcance: 8, forca: 0.7 },
     ],
     direcao: [-sol[0], -sol[1], -sol[2]],
     ruido: rec.ruido,
@@ -78,7 +80,7 @@ export function montarPredioPalacio({ fisica = null, origem = [0, 0, 0], giro = 
     pontos,
     portas,
     luz,
-    permiteBorda: (labio) => !pertoDeGrade(kit.grades, pos.paraLocal(labio, tmp), 0.8) && !dentroDaCaixa({ min: [-13, TERRACO_MIN, -22.4], max: [13, 8, 1.4] }, tmp, 0.2),
+    permiteBorda: (labio) => !pertoDeGrade(kit.grades, pos.paraLocal(labio, tmp), 0.8) && !dentroDaCaixa({ min: [-13, TERRACO_MIN, -22.4], max: [13, TERRACO_Y + 1, 1.4] }, tmp, 0.2),
     superficieEm: (p) => superficieEm(pos.paraLocal(p, tmp)),
     salaEm: (p) => salaEm(pos.paraLocal(p, tmp).x, tmp.z, tmp.y),
     capturarSonda: (renderer, cena) => luz.capturar(renderer, cena, { ocultar: [feixes.grupo] }),
@@ -115,6 +117,6 @@ export function montarPredioPalacio({ fisica = null, origem = [0, 0, 0], giro = 
   return validarPredio(predio);
 }
 
-const TERRACO_MIN = 6.8;
+const TERRACO_MIN = TERRACO_Y - 0.65;
 
 export { GRADES, plantaNoMundo };

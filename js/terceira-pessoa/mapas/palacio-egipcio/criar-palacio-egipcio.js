@@ -10,6 +10,7 @@ import { criarPoeiraPalacio, criarVegetacaoPalacio, geometriaSavanaPalacio } fro
 import {
   AREA,
   DIRECAO_SOL,
+  PODIO,
   PONTO_INICIAL,
   PORTAS,
   RUMO_INICIAL,
@@ -94,11 +95,11 @@ export function criarPalacioEgipcio(fisica, { renderer, efeitos, jogador }) {
   const fill = new THREE.DirectionalLight(0xffb070, 0.72);
   fill.position.set(-0.4, 0.5, -0.6);
   const lampadas = [
-    [0, 3.2, -39.4],
-    [0, 3.4, -29.2],
-    [-14.2, 3.0, -36.2],
-    [-14.2, 3.0, -26.8],
-    [16.2, 3.0, -15.0],
+    [0, PODIO + 3.2, -39.4],
+    [0, PODIO + 3.4, -29.2],
+    [-14.2, PODIO + 3.0, -36.2],
+    [-14.2, PODIO + 3.0, -26.8],
+    [16.2, PODIO + 3.0, -15.0],
   ].map(([x, y, z]) => {
     const luz = new THREE.PointLight(0xffc078, 8, 14, 1.6);
     luz.position.set(x, y, z);
@@ -153,7 +154,7 @@ export function criarPalacioEgipcio(fisica, { renderer, efeitos, jogador }) {
   const itens = [
     {
       id: "mesa-trono",
-      posicao: { x: 0, y: 1, z: -16.4 },
+      posicao: { x: 0, y: PODIO + 1, z: -16.4 },
       raio: 2.2,
       rotulo: "Ler a mesa de oferendas",
       interagir: () => {
@@ -163,7 +164,7 @@ export function criarPalacioEgipcio(fisica, { renderer, efeitos, jogador }) {
     },
     {
       id: "selo-real",
-      posicao: { x: 14.6, y: 1, z: -18.8 },
+      posicao: { x: 14.6, y: PODIO + 1, z: -18.8 },
       raio: 2.1,
       rotulo: "Pegar o selo real",
       disponivel: () => !misterio.feito.has("selo"),
@@ -174,7 +175,7 @@ export function criarPalacioEgipcio(fisica, { renderer, efeitos, jogador }) {
     },
     {
       id: "estela-banho",
-      posicao: { x: -14.2, y: 1.1, z: -39.4 },
+      posicao: { x: -14.2, y: PODIO + 1.1, z: -39.4 },
       raio: 2.2,
       rotulo: "Ler a estela",
       interagir: () => {
@@ -184,7 +185,7 @@ export function criarPalacioEgipcio(fisica, { renderer, efeitos, jogador }) {
     },
     {
       id: "oferenda-capela",
-      posicao: { x: 0, y: 1, z: -30.6 },
+      posicao: { x: 0, y: PODIO + 1, z: -30.6 },
       raio: 2.2,
       rotulo: "Fazer a oferenda",
       interagir: () => {
@@ -194,7 +195,7 @@ export function criarPalacioEgipcio(fisica, { renderer, efeitos, jogador }) {
     },
     {
       id: "tesouro",
-      posicao: { x: 0, y: 1, z: -40.4 },
+      posicao: { x: 0, y: PODIO + 1, z: -40.4 },
       raio: 2.4,
       rotulo: "Contemplar o tesouro",
       interagir: () => {
@@ -208,7 +209,7 @@ export function criarPalacioEgipcio(fisica, { renderer, efeitos, jogador }) {
     const c = centroPorta(p);
     itens.push({
       id: `porta-${p.id}`,
-      posicao: { x: c.x, y: 1.1, z: c.z },
+      posicao: { x: c.x, y: c.y + 1.1, z: c.z },
       raio: 2.3,
       rotulo: p.tranca ? "Abrir porta" : "Porta",
       disponivel: () => !portaDe(p.id)?.aberta,
@@ -272,7 +273,10 @@ export function criarPalacioEgipcio(fisica, { renderer, efeitos, jogador }) {
       audio.atualizar(dt, quadro.foco, jogador?.velocidade);
       hud?.definir(Math.min(misterio.passo, misterio.total), misterio.total, misterio.objetivo);
       hud?.atualizar(dt);
-      if (misterio.trancaLivre("jardim")) portaDe("patio-jardim")?.abrir();
+      if (misterio.trancaLivre("jardim")) {
+        portaDe("patio-jardim")?.abrir();
+        portaDe("passagem-jardim")?.abrir();
+      }
       if (misterio.trancaLivre("capela")) portaDe("trono-capela")?.abrir();
       if (misterio.trancaLivre("tesouro")) portaDe("capela-tesouro")?.abrir();
     },

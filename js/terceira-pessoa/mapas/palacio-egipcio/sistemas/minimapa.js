@@ -7,6 +7,6 @@ export function criarPlantaPalacio({ posicionamento, ocultar, preparar, estadoPo
     portas: PORTAS.filter((p) => p.b).map((p) => ({ id: p.id, a: p.a, b: p.b, eixo: p.eixo, plano: p.plano, faixa: p.faixa, largura: p.largura })),
     salaEm: (x, z) => salaEm(x, z)?.id ?? null,
     estadoPorta,
-    captura: { modo: "corte", altura: 18, fundo: 22, ocultar, preparar },
+    captura: { modo: "corte", altura: 32, fundo: 22, ocultar, preparar },
   });
 }

@@ -70,7 +70,7 @@ export function criarMateriaisPalacio(recursos, luz) {
   brilho.userData.semReceber = true;
   m.brilho = brilho;
   const agua = new THREE.MeshStandardMaterial({
-    color: 0x2a6a72,
+    color: 0x1f7a82,
     roughness: 0.12,
     metalness: 0.15,
     transparent: true,

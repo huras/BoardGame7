@@ -1,4 +1,7 @@
+import { SALAS, TERRACO_Y } from "../layout/layout-palacio.js";
 import { CORES } from "../materiais/materiais.js";
+
+const salaPorId = Object.fromEntries(SALAS.map((s) => [s.id, s]));
 
 /** Mobiliário e objetos de um palácio do Reino Novo. Cada peça olha para +Z. */
 
@@ -9,7 +12,7 @@ function pernas(kit, x, z, y, dx, dz) {
 }
 
 export function montarMovel(kit, m) {
-  const y = m.sala === "terraco" ? 7.45 : 0;
+  const y = m.sala === "terraco" ? TERRACO_Y : (salaPorId[m.sala]?.y ?? 0);
   kit.em(m.x, y, m.z, m.giro, () => {
     switch (m.tipo) {
       case "banco":
