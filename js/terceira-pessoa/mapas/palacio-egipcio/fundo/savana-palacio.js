@@ -182,29 +182,110 @@ export function criarVegetacaoPalacio({ grupo: pai, atmosfera, materiais }) {
   };
 }
 
-export function criarPoeiraPalacio(grupo) {
-  const n = 180;
+function criarCamadaNevoa(grupo, { n, semente, alturaMin, alturaMax, tamanhoMin, tamanhoMax, forca, tetoPx }) {
   const pos = new Float32Array(n * 3);
-  const s = criarSorteio(91);
+  const sem = new Float32Array(n);
+  const s = criarSorteio(semente);
   for (let i = 0; i < n; i += 1) {
-    pos[i * 3] = (s() - 0.5) * 70;
-    pos[i * 3 + 1] = 0.4 + s() * 3.2;
-    pos[i * 3 + 2] = 8 + s() * 28;
+    pos[i * 3] = (s() - 0.5) * 78;
+    pos[i * 3 + 1] = alturaMin + s() * (alturaMax - alturaMin);
+    pos[i * 3 + 2] = 4 + s() * 52;
+    sem[i] = s();
   }
   const geo = new THREE.BufferGeometry();
   geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
-  const mat = new THREE.PointsMaterial({ color: 0xe0b070, size: 0.55, transparent: true, opacity: 0.28, depthWrite: false });
+  geo.setAttribute("aSemente", new THREE.BufferAttribute(sem, 1));
+  const mat = new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    uniforms: {
+      uTempo: { value: 0 },
+      uEscala: { value: 720 },
+      uCor: { value: new THREE.Color(0xe8c48a) },
+      uTamanhoMin: { value: tamanhoMin },
+      uTamanhoMax: { value: tamanhoMax },
+      uForca: { value: forca },
+      uTetoPx: { value: tetoPx },
+    },
+    vertexShader: /* glsl */ `
+      uniform float uTempo, uEscala, uTamanhoMin, uTamanhoMax, uForca, uTetoPx;
+      attribute float aSemente;
+      varying float vAlpha;
+      varying float vSemente;
+      void main() {
+        float f = aSemente * 80.0;
+        vec3 p = position;
+        p.x += sin(uTempo * 0.18 + f) * 1.4 + uTempo * 0.22;
+        p.y += sin(uTempo * 0.31 + f * 1.7) * 0.35;
+        p.z += cos(uTempo * 0.14 + f * 0.8) * 0.9;
+        p.x = mod(p.x + 40.0, 80.0) - 40.0;
+        vec4 mv = modelViewMatrix * vec4(p, 1.0);
+        gl_Position = projectionMatrix * mv;
+        float tamanho = mix(uTamanhoMin, uTamanhoMax, aSemente);
+        gl_PointSize = clamp(uEscala * tamanho / max(1.0, -mv.z), 2.0, uTetoPx);
+        vAlpha = uForca * (0.45 + aSemente * 0.55) * smoothstep(86.0, 12.0, -mv.z) * smoothstep(1.2, 4.0, -mv.z);
+        vSemente = aSemente;
+      }`,
+    fragmentShader: /* glsl */ `
+      uniform vec3 uCor;
+      varying float vAlpha;
+      varying float vSemente;
+      void main() {
+        vec2 q = gl_PointCoord - 0.5;
+        float d = length(q);
+        if (d > 0.5) discard;
+        float nucleo = 1.0 - smoothstep(0.0, 0.5, d);
+        nucleo *= nucleo;
+        float veio = 0.62 + 0.38 * sin((q.x * 9.0 + vSemente * 6.0) * 2.8) * cos((q.y * 7.0 - vSemente * 4.0) * 2.3);
+        float a = nucleo * veio * vAlpha;
+        if (a < 0.004) discard;
+        gl_FragColor = vec4(uCor * a, 1.0);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }`,
+  });
   const pontos = new THREE.Points(geo, mat);
   pontos.frustumCulled = false;
+  pontos.renderOrder = 3;
   grupo.add(pontos);
+  return { pontos, geo, mat };
+}
+
+export function criarPoeiraPalacio(grupo) {
+  const poeira = criarCamadaNevoa(grupo, {
+    n: 280,
+    semente: 91,
+    alturaMin: 0.35,
+    alturaMax: 3.8,
+    tamanhoMin: 0.07,
+    tamanhoMax: 0.16,
+    forca: 0.9,
+    tetoPx: 20,
+  });
+  const nevoa = criarCamadaNevoa(grupo, {
+    n: 48,
+    semente: 117,
+    alturaMin: 0.5,
+    alturaMax: 2.8,
+    tamanhoMin: 0.85,
+    tamanhoMax: 1.75,
+    forca: 0.34,
+    tetoPx: 84,
+  });
   return {
-    atualizar(dt) {
-      pontos.rotation.y += dt * 0.01;
+    atualizar(dt, altura = 720) {
+      for (const camada of [poeira, nevoa]) {
+        camada.mat.uniforms.uTempo.value += dt;
+        camada.mat.uniforms.uEscala.value = altura;
+      }
     },
     liberar() {
-      pontos.removeFromParent();
-      geo.dispose();
-      mat.dispose();
+      for (const camada of [poeira, nevoa]) {
+        camada.pontos.removeFromParent();
+        camada.geo.dispose();
+        camada.mat.dispose();
+      }
     },
   };
 }

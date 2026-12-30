@@ -267,7 +267,7 @@ export function criarPalacioEgipcio(fisica, { renderer, efeitos, jogador }) {
       atmosfera.atualizar(dt, false);
       renderer?.getDrawingBufferSize(tamanho);
       efeitosSavana.atualizar(dt, false, tamanho.y || 720);
-      poeira.atualizar(dt);
+      poeira.atualizar(dt, tamanho.y || 720);
       predio.atualizar(dt, quadro);
       audio.atualizar(dt, quadro.foco, jogador?.velocidade);
       hud?.definir(Math.min(misterio.passo, misterio.total), misterio.total, misterio.objetivo);
