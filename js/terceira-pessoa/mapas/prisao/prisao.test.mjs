@@ -56,6 +56,7 @@ test("as salas da prisão não se sobrepõem e as portas ligam salas vizinhas", 
   for (const d of DETENTAS) {
     assert.equal(salaEm(d.x, d.z), d.cela, d.id);
     assert.equal(pontoNaArea(d.area, d.x, d.z), true, `${d.id} começa no chão livre`);
+    if (d.id === "fenda") assert.equal(d.y, 0.36, "fenda anda sobre a base do campo");
   }
 });
 

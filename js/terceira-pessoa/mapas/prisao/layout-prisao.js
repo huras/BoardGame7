@@ -30,6 +30,7 @@ export const CELAS_ESPECIAIS = [
 /**
  * Super-vilãs presas nas celas especiais. `area` é o chão em que cada uma pode andar:
  * caixa `{ x, z, obstaculos }` ou anel `{ cx, cz, raio, furo }` dentro da câmara.
+ * `y` é a altura do piso quando a cela tem uma base elevada.
  */
 export const DETENTAS = [
   {
@@ -60,6 +61,7 @@ export const DETENTAS = [
     id: "fenda",
     cela: "cela-teleporte",
     x: 6.85,
+    y: 0.36,
     z: -21.5,
     rumo: -Math.PI / 2,
     area: { cx: 8.0, cz: -21.5, raio: 1.78, furo: 0.52 },

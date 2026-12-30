@@ -166,7 +166,7 @@ function criarDetenta(cfg, animacao) {
   traje.cobrir(MACACAO_PRISAO);
 
   base.rosto.definirSeguirCursor?.(false);
-  base.grupo.position.set(cfg.x, 0, cfg.z);
+  base.grupo.position.set(cfg.x, cfg.y ?? 0, cfg.z);
   base.grupo.rotation.y = cfg.rumo;
   base.grupo.scale.setScalar(visual.escala ?? 1);
   base.grupo.name = `detenta-${cfg.id}`;
@@ -190,6 +190,7 @@ function criarDetenta(cfg, animacao) {
     passeio: criarPasseioCela(cfg.area, cfg, visual.semente),
     posePasso: guardarPasso(base.articulacoes),
     fase: visual.semente,
+    piso: cfg.y ?? 0,
     mixamo,
   };
 }
@@ -208,7 +209,7 @@ export function criarDetentasPrisao(animacao = null) {
       for (const detenta of lista) {
         const passeio = detenta.passeio;
         passeio.atualizar(dt);
-        detenta.grupo.position.set(passeio.x, 0, passeio.z);
+        detenta.grupo.position.set(passeio.x, detenta.piso, passeio.z);
         detenta.grupo.rotation.y = passeio.rumo;
         detenta.fase += dt * (passeio.andando ? 8.2 : 1.6);
 
