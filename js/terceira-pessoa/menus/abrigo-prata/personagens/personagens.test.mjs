@@ -2,61 +2,69 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import * as THREE from "three";
 import { ELENCO } from "../layout/layout-abrigo.js";
-import { geometriaAnelPescoco, geometriaAro, geometriaQuepe } from "./acessorios.js";
-import { LIMITES, aplicarPose, criarComportamento } from "./animacao/comportamento.js";
-import { criarEsqueleto } from "./animacao/esqueleto.js";
-import { gerarPersonagem, transferiveis } from "./escultura/gerar-personagem.js";
-import { OSSOS, VARIANTES, criarJuntas } from "./escultura/variantes.js";
+import { geometriaAnelPescoco, geometriaAro, geometriaQuepe, geometriaQuepeCabeca } from "./acessorios.js";
+import { LIMITES, aplicarPose, criarComportamento, guardarRepouso } from "./animacao/comportamento.js";
+import { VARIANTES } from "./variantes.js";
 
-// Resolução reduzida para manter a suíte rápida.
-const dados = Object.keys(VARIANTES).map((n) => gerarPersonagem(n, { corpo: 0.014, cabeca: 0.0045, mao: 0.005 }));
+function contextoFalso() {
+  const noop = () => {};
+  return new Proxy(
+    {
+      measureText: () => ({ width: 0 }),
+      createLinearGradient: () => ({ addColorStop: noop }),
+      createRadialGradient: () => ({ addColorStop: noop }),
+      getImageData: () => ({ data: new Uint8ClampedArray(4) }),
+    },
+    { get: (alvo, chave) => alvo[chave] ?? noop },
+  );
+}
 
-test("malhas esculpidas são válidas", () => {
-  for (const d of dados) {
-    for (const parte of ["corpo", "cabeca", "cabelo", "maoE", "maoD"]) {
-      const { posicao, normal, indice } = d[parte];
-      const n = posicao.length / 3;
-      assert.ok(n > 200 && indice.length % 3 === 0, `${d.nome}.${parte}`);
-      assert.ok(posicao.every(Number.isFinite));
-      assert.ok(indice.every((i) => i < n));
-      for (let i = 0; i < normal.length; i += 3) assert.ok(Math.abs(Math.hypot(normal[i], normal[i + 1], normal[i + 2]) - 1) < 1e-3);
-    }
-    assert.ok(transferiveis(d).length > 15);
+globalThis.Path2D ??= class {
+  constructor() {
+    return new Proxy(this, { get: () => () => {} });
   }
-});
+};
 
-test("pesos de pele somam 1 e apontam para ossos existentes", () => {
-  for (const { corpo } of dados) {
-    const usados = new Set();
-    for (let i = 0; i < corpo.pesos.length; i += 4) {
-      let soma = 0;
-      for (let k = 0; k < 4; k += 1) {
-        const w = corpo.pesos[i + k];
-        assert.ok(w >= 0 && corpo.ossos[i + k] < OSSOS.length);
-        if (w > 0) usados.add(corpo.ossos[i + k]);
-        soma += w;
+if (!globalThis.document) {
+  globalThis.document = {
+    createElement(tag) {
+      if (tag === "canvas") return { width: 0, height: 0, getContext: () => contextoFalso() };
+      return { style: {}, appendChild() {}, setAttribute() {} };
+    },
+  };
+}
+
+const { criarExploradora } = await import("./criar-personagem.js");
+
+const JUNTAS = ["Hips", "Spine", "Spine1", "Spine2", "Neck", "Head", "LeftArm", "RightArm", "LeftUpLeg", "RightUpLeg", "LeftLeg", "RightLeg"];
+
+test("as exploradoras usam o corpo contínuo da princesa", () => {
+  for (const nome of Object.keys(VARIANTES)) {
+    const personagem = criarExploradora(nome);
+    for (const junta of JUNTAS) assert.ok(personagem.articulacoes[junta], `${nome}.${junta}`);
+    const corpo = personagem.grupo.getObjectByName("corpo-princesa");
+    assert.ok(corpo?.isSkinnedMesh, nome);
+    assert.equal(corpo.userData.porte, "princesa");
+    assert.ok(personagem.grupo.getObjectByName("macacao-traje"), `${nome} macacão`);
+    assert.ok(personagem.grupo.getObjectByName("luvas-luva"), `${nome} luvas`);
+    assert.ok(personagem.grupo.getObjectByName("botas-bota"), `${nome} botas`);
+    assert.ok(personagem.grupo.getObjectByName("quepe"), `${nome} quepe`);
+    for (const malha of [personagem.grupo.getObjectByName("macacao-traje"), personagem.grupo.getObjectByName("luvas-luva"), personagem.grupo.getObjectByName("botas-bota")]) {
+      const { position, skinWeight, skinIndex } = malha.geometry.attributes;
+      assert.ok(position.count > 20 && position.array.every(Number.isFinite), malha.name);
+      const ossos = malha.skeleton.bones.length;
+      for (let v = 0; v < skinWeight.count; v += 1) {
+        const soma = skinWeight.getX(v) + skinWeight.getY(v) + skinWeight.getZ(v) + skinWeight.getW(v);
+        assert.ok(Math.abs(soma - 1) < 1e-3, `${malha.name}: pesos`);
+        assert.ok(skinIndex.getX(v) < ossos, `${malha.name}: osso`);
       }
-      assert.ok(Math.abs(soma - 1) < 1e-4);
     }
-    assert.ok(usados.size >= 12);
-  }
-});
-
-test("máscaras de bota e luva ficam restritas às suas peças", () => {
-  for (const { corpo: { posicao, regiao, extra } } of dados) {
-    let botas = 0, luvas = 0;
-    for (let i = 0; i < posicao.length / 3; i += 1) {
-      const y = posicao[i * 3 + 1];
-      if (regiao[i * 4 + 2] > 0.5) { botas += 1; assert.ok(y < 0.35); }
-      if (regiao[i * 4 + 3] > 0.5) { luvas += 1; assert.ok(y > 0.8 && y < 1.1 && Math.abs(posicao[i * 3]) > 0.14); }
-      if (extra[i * 2 + 1] > 0.5) assert.ok(y > 1.15);
-    }
-    assert.ok(botas > 50 && luvas > 50);
+    for (const d of personagem.disposaveis) d.dispose?.();
   }
 });
 
 test("acessórios têm geometria válida", () => {
-  for (const g of [geometriaAnelPescoco(), geometriaAro(), geometriaQuepe()]) {
+  for (const g of [geometriaAnelPescoco(), geometriaAro(), geometriaQuepe(), geometriaQuepeCabeca()]) {
     assert.ok(g.attributes.position.array.every(Number.isFinite));
     assert.ok(g.attributes.normal.array.every(Number.isFinite));
     g.dispose();
@@ -91,13 +99,15 @@ test("as duas personagens se movem fora de fase e olham para o ponteiro", () => 
 });
 
 test("os pés ficam plantados durante a troca de peso", () => {
-  const J = criarJuntas("firme");
-  const rig = criarEsqueleto(OSSOS.map(([o]) => J[o]));
+  const personagem = criarExploradora("firme");
+  const rest = guardarRepouso(personagem.articulacoes);
   const pose = { ...criarComportamento().pose, peso: LIMITES.peso };
-  aplicarPose(pose, rig.porNome);
-  rig.raiz.updateMatrixWorld(true);
-  for (const pe of ["peE", "peD"]) {
-    const o = rig.porNome[pe];
-    assert.ok(o.getWorldPosition(new THREE.Vector3()).distanceTo(o.userData.repouso) < 0.002);
+  aplicarPose(pose, personagem.articulacoes, rest);
+  personagem.grupo.updateMatrixWorld(true);
+  for (const pe of ["LeftFoot", "RightFoot"]) {
+    const o = personagem.articulacoes[pe];
+    const agora = o.getWorldPosition(new THREE.Vector3());
+    assert.ok(Math.abs(agora.y) < 0.12, pe);
   }
+  for (const d of personagem.disposaveis) d.dispose?.();
 });

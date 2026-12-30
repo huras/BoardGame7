@@ -1,4 +1,6 @@
 import * as THREE from "three";
+import { perfilCabecaEm } from "../../../../manequim-lowpoly/armadura-comum.js";
+import { anelY, criarSorteio, malhaDeAneis } from "../../../../manequim-lowpoly/geometria.js";
 import { criarConstrutor } from "../../comum/construtor.js";
 
 /** Anel torneado em torno de Y. perfil = [[raio, y, tom], ...]. */
@@ -43,6 +45,25 @@ export function geometriaAro() {
     [0.9, -0.12, 0.6], [1.04, -0.12, 1], [1.07, -0.08, 1], [1.07, -0.02, 0.05], [1.05, 0.03, 1], [1.07, 0.05, 1],
     [1.07, 0.1, 1], [1.03, 0.14, 0.8], [0.85, 0.14, 0.5],
   ], 36).geometria();
+}
+
+/** Quepe justo no crânio do manequim, da testa ao topo. */
+export function geometriaQuepeCabeca() {
+  const sorteio = criarSorteio(5);
+  const aneis = [1.508, 1.532, 1.558, 1.586, 1.614, 1.64, 1.662].map((y, i) => {
+    const { rx, zf, zb } = perfilCabecaEm(y);
+    const folga = 0.048 + i * 0.001;
+    const cz = Math.min(0.02, (zf + zb) / 2 + 0.03);
+    const centro = Math.max(cz, (zf + zb) / 2);
+    return anelY({
+      y,
+      rx: rx + folga,
+      zf: zf - centro + folga,
+      zb: centro - zb + folga,
+      cz: centro,
+    }, 24, 2.3);
+  });
+  return malhaDeAneis(aneis, { cor: new THREE.Color(1, 1, 1), sorteio, variacao: 0 });
 }
 
 /** Quepe dobrado sobre o alto da cabeça: uma faixa em arco com a aba frontal virada. */

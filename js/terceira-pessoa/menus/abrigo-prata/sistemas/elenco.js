@@ -3,8 +3,8 @@ import { ELENCO } from "../layout/layout-abrigo.js";
 import { criarFabricaPersonagens } from "../personagens/criar-personagem.js";
 
 /** Reúne as duas exploradoras e reveza a atenção entre elas. */
-export function criarElenco({ cena, ...opcoes }) {
-  const fabrica = criarFabricaPersonagens(opcoes);
+export function criarElenco({ cena }) {
+  const fabrica = criarFabricaPersonagens();
   const grupo = new THREE.Group();
   grupo.name = "abrigo-prata:elenco";
   cena.add(grupo);
@@ -34,7 +34,8 @@ export function criarElenco({ cena, ...opcoes }) {
       const menu = Math.min(1, atencao * 1.5);
       alvo.x = ponteiro.x * 0.8 + menu * 0.7;
       alvo.y = ponteiro.y * 0.7 + menu * (item - 1.5) * 0.3;
-      for (const m of membros) m.atualizar(dt, alvo, reduzido ? 0.2 : 1);
+      const intensidade = reduzido ? 0.2 : 1;
+      for (const m of membros) m.atualizar(dt, alvo, intensidade);
     },
     liberar() {
       grupo.removeFromParent();

@@ -5,7 +5,6 @@ import { criarTerreno } from "./fundo/terreno.js";
 import { DISTANCIA_FOCO } from "./layout/enquadramento.js";
 import { criarAtmosfera } from "./materiais/atmosfera.js";
 import { criarMateriais } from "./materiais/materiais.js";
-import { carregarElenco } from "./personagens/criar-personagem.js";
 import { criarCameraAbrigo } from "./sistemas/camera-abrigo.js";
 import { criarEfeitos } from "./sistemas/efeitos.js";
 import { criarElenco } from "./sistemas/elenco.js";
@@ -26,10 +25,6 @@ export async function criarAbrigoPrata({ renderer, qualidade, progresso }) {
   const cam = criarCameraAbrigo();
   const atmosfera = criarAtmosfera();
 
-  // A escultura corre em paralelo enquanto o cenário é montado.
-  const escultura = carregarElenco(perfil);
-  escultura.catch(() => {});
-
   await progresso(0.1, "Erguendo o sol…");
   const ceu = criarCeu({ cena, renderer, atmosfera });
   const luz = criarIluminacao({ cena, qualidade, reflexo: ceu.reflexo });
@@ -49,8 +44,7 @@ export async function criarAbrigoPrata({ renderer, qualidade, progresso }) {
   const efeitos = criarEfeitos({ cena, atmosfera, perfil });
 
   await progresso(0.75, "Chamando as exploradoras…");
-  const dados = await escultura;
-  const elenco = criarElenco({ cena, dados, atmosfera, ruido: materiais.texturas.ruido, sonda: sonda.textura });
+  const elenco = criarElenco({ cena });
 
   const tamanho = new THREE.Vector2();
   const lente = { foco: DISTANCIA_FOCO, abertura: 0.004, maximo: 0.004, zona: 0.8 };

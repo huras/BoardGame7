@@ -72,18 +72,28 @@ export function criarComportamento({ semente = 1 } = {}) {
   };
 }
 
-export function aplicarPose(p, o) {
-  o.quadril.position.x = o.quadril.userData.base.x + p.peso;
+/** Guarda a pose de pé das juntas do manequim para a animação ociosa. */
+export function guardarRepouso(articulacoes) {
+  const nomes = ["Hips", "Spine", "Spine2", "LeftArm", "RightArm", "LeftUpLeg", "RightUpLeg", "LeftFoot", "RightFoot"];
+  return Object.fromEntries(nomes.map((nome) => {
+    const o = articulacoes[nome];
+    return [nome, { x: o.position.x, y: o.position.y, rx: o.rotation.x, rz: o.rotation.z }];
+  }));
+}
+
+export function aplicarPose(p, articulacoes, repouso) {
+  const hips = articulacoes.Hips;
+  hips.position.x = repouso.Hips.x + p.peso;
   // As pernas compensam o deslocamento para os pés ficarem plantados.
   const comp = -p.peso / 0.82;
-  o.coxaE.rotation.z = o.coxaD.rotation.z = comp;
-  o.peE.rotation.z = o.peD.rotation.z = -comp;
-  o.coluna.rotation.z = -p.peso * 1.2;
-  o.peito.rotation.z = p.peso * 0.6;
-  o.peito.rotation.x = -p.respiro * 0.008;
-  o.peito.position.y = o.peito.userData.base.y + p.respiro * 0.002;
-  o.bracoE.rotation.z = p.bracos;
-  o.bracoD.rotation.z = -p.bracos;
-  o.pescoco.rotation.set(p.arfagem * 0.4, p.guinada * 0.4, p.inclina * 0.4, "YXZ");
-  o.cabeca.rotation.set(p.arfagem * 0.6, p.guinada * 0.6, p.inclina * 0.6, "YXZ");
+  articulacoes.LeftUpLeg.rotation.z = repouso.LeftUpLeg.rz + comp;
+  articulacoes.RightUpLeg.rotation.z = repouso.RightUpLeg.rz + comp;
+  articulacoes.LeftFoot.rotation.z = repouso.LeftFoot.rz - comp;
+  articulacoes.RightFoot.rotation.z = repouso.RightFoot.rz - comp;
+  articulacoes.Spine.rotation.z = repouso.Spine.rz - p.peso * 1.2;
+  articulacoes.Spine2.rotation.z = repouso.Spine2.rz + p.peso * 0.6;
+  articulacoes.Spine2.rotation.x = repouso.Spine2.rx - p.respiro * 0.008;
+  articulacoes.Spine2.position.y = repouso.Spine2.y + p.respiro * 0.002;
+  articulacoes.LeftArm.rotation.z = repouso.LeftArm.rz + p.bracos;
+  articulacoes.RightArm.rotation.z = repouso.RightArm.rz - p.bracos;
 }

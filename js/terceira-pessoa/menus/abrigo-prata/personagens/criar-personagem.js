@@ -1,126 +1,148 @@
 import * as THREE from "three";
-import { geometriaAnelPescoco, geometriaAro, geometriaQuepe } from "./acessorios.js";
-import { aplicarPose, criarComportamento } from "./animacao/comportamento.js";
-import { criarEsqueleto, prender } from "./animacao/esqueleto.js";
-import { CENTRO_CABECA, ESCALA_CABECA } from "./escultura/cabeca.js";
-import { carregarPersonagem } from "./escultura/carregar.js";
-import { VARIANTES } from "./escultura/variantes.js";
-import { criarMaterialCabelo, criarMaterialLuva, criarMaterialMetal, criarMaterialPele, criarMaterialTouca, criarMaterialTraje } from "./materiais-personagem.js";
-import { PALPEBRA_ABERTA, PALPEBRA_FECHADA, criarGeometriasOlho, criarMaterialOlho, montarOlhos } from "./olhos.js";
+import { tingirCabelo, tingirPele } from "../../../../manequim-lowpoly/aparencia.js";
+import { criarCorpoPrincesa } from "../../../../manequim-lowpoly/corpo-princesa.js";
+import { criarOlharCabeca } from "../../../../manequim-lowpoly/expressao/olhar-cabeca.js";
+import { SECOES_CORPO, criarManequimLowPoly } from "../../../../manequim-lowpoly/malha-manequim.js";
+import { PALETA } from "../materiais/paleta.js";
+import { geometriaAnelPescoco, geometriaAro, geometriaQuepeCabeca } from "./acessorios.js";
+import { aplicarPose, criarComportamento, guardarRepouso } from "./animacao/comportamento.js";
+import { criarTrajeExploradora } from "./traje-exploradora.js";
+import { VARIANTES } from "./variantes.js";
 
-export const carregarElenco = (perfil) => Promise.all(Object.keys(VARIANTES).map((n) => carregarPersonagem(n, perfil)));
+const CIMA = new THREE.Vector3(0, 1, 0);
 
-function geometria(m) {
-  const g = new THREE.BufferGeometry();
-  const at = (nome, a, n) => a && g.setAttribute(nome, new THREE.BufferAttribute(a, n));
-  at("position", m.posicao, 3);
-  at("normal", m.normal, 3);
-  at("skinIndex", m.ossos, 4);
-  at("skinWeight", m.pesos, 4);
-  at("aRegiao", m.regiao, 4);
-  at("aExtra", m.extra, 2);
-  at("aOclusao", m.oclusao, 1);
-  g.setIndex(new THREE.BufferAttribute(m.indice, 1));
-  g.computeBoundingSphere();
-  return g;
+function esconderPeleOriginal(base) {
+  const { modelo, materialPele, seios } = base;
+  for (const seio of seios.malhas) seio.visible = false;
+  for (const nome of ["Hips", "Spine", "Spine1", "Spine2"]) {
+    for (const o of modelo[nome].children) if (o.isMesh && o.material === materialPele) o.visible = false;
+  }
 }
 
-const CIMA = new THREE.Vector3(0, 1, 0), BAIXO = new THREE.Vector3(0, -1, 0);
+function materialSimples(cor, extras = {}) {
+  return new THREE.MeshStandardMaterial({ color: cor, roughness: 0.4, metalness: 0.35, ...extras });
+}
 
-export function criarFabricaPersonagens({ dados, atmosfera, ruido, sonda }) {
+/** Exploradora no corpo contínuo da princesa, com o traje prateado do abrigo. */
+export function criarExploradora(nome) {
+  const V = VARIANTES[nome];
+  const base = criarManequimLowPoly({
+    detalhesPele: false,
+    coresRosto: V.rosto,
+    expressao: "serena",
+    escalaSeio: 0.92,
+    escalaGluteo: 0.96,
+  });
+  tingirPele(base, V.pele);
+  base.trocarCabelo(V.cabelo);
+  tingirCabelo(base, PALETA.cabelo, { raiz: 0.22, tinta: 0.1, brilho: 0.18, corBrilho: [0.18, 0.14, 0.12] });
+  base.articulacoes.Head.traverse((o) => {
+    if (o.isMesh && o.material === base.materialCabelo) o.visible = true;
+  });
+  esconderPeleOriginal(base);
+
+  const { TORAX, CANELA } = SECOES_CORPO;
+  const corpo = criarCorpoPrincesa(base, TORAX, CANELA, { liso: true, molde: "abrigo-prata" });
+  corpo.userData.porte = "princesa";
+  criarTrajeExploradora(base, corpo, V);
+
+  const matMetal = materialSimples(PALETA.metal, { metalness: 0.7, roughness: 0.32 });
+  const matTouca = materialSimples(0xf2f3f5, { metalness: 0.12, roughness: 0.46, side: THREE.DoubleSide });
+  const matFaixa = materialSimples(PALETA.ziper, { metalness: 0.2, roughness: 0.55 });
+  base.disposaveis.push(matMetal, matTouca, matFaixa);
+
+  const anel = new THREE.Mesh(geometriaAnelPescoco(), matMetal);
+  anel.name = "anel-pescoco";
+  anel.scale.setScalar(0.52);
+  anel.position.set(0, 1.392, -0.01);
+  anel.castShadow = anel.receiveShadow = true;
+  base.modelo.Neck.add(anel);
+  base.disposaveis.push(anel.geometry);
+
+  const quepe = new THREE.Mesh(geometriaQuepeCabeca(), matTouca);
+  quepe.name = "quepe";
+  quepe.castShadow = quepe.receiveShadow = true;
+  base.modelo.Head.add(quepe);
+  base.disposaveis.push(quepe.geometry);
+
+  const faixa = new THREE.Mesh(new THREE.TorusGeometry(0.112, 0.007, 8, 28), matFaixa);
+  faixa.name = "faixa-quepe";
+  faixa.rotation.x = Math.PI / 2;
+  faixa.position.set(0, 1.514, -0.008);
+  faixa.scale.set(1.02, 0.96, 1);
+  base.modelo.Head.add(faixa);
+  base.disposaveis.push(faixa.geometry);
+
+  const ziper = new THREE.Mesh(new THREE.BoxGeometry(0.008, 0.28, 0.004), matFaixa);
+  ziper.name = "ziper";
+  ziper.position.set(0, 1.22, 0.092);
+  base.modelo.Spine2.add(ziper);
+  base.disposaveis.push(ziper.geometry);
+
+  for (const lado of ["Left", "Right"]) {
+    const punho = new THREE.Mesh(geometriaAro(), matMetal);
+    punho.name = `punho${lado}`;
+    punho.scale.setScalar(0.028);
+    punho.position.set(0, -0.188, 0);
+    punho.quaternion.setFromUnitVectors(CIMA, new THREE.Vector3(0, -1, 0));
+    base.articulacoes[`${lado}ForeArm`].add(punho);
+    base.disposaveis.push(punho.geometry);
+
+    const bota = new THREE.Mesh(geometriaAro(), matMetal);
+    bota.name = `bota${lado}`;
+    bota.scale.setScalar(0.042);
+    bota.position.set(0, -0.2, -0.008);
+    base.articulacoes[`${lado}Leg`].add(bota);
+    base.disposaveis.push(bota.geometry);
+  }
+
+  base.articulacoes.LeftArm.rotation.z = V.pose.braco;
+  base.articulacoes.RightArm.rotation.z = -V.pose.braco;
+  base.articulacoes.Head.rotation.y = V.pose.giro;
+  base.articulacoes.Head.rotation.x = V.pose.arfagem;
+  base.grupo.updateMatrixWorld(true);
+  base.grupo.name = `exploradora-${nome}`;
+  base.seios = { lados: [], malhas: [] };
+  base.gluteos = { lados: [] };
+  return base;
+}
+
+export function criarFabricaPersonagens() {
   const descartaveis = [];
-  const g = (x) => (descartaveis.push(x), x);
-  const rec = { ruido, sonda };
-  const matLuva = g(criarMaterialLuva(atmosfera, rec));
-  const matMetal = g(criarMaterialMetal(atmosfera, rec));
-  const matTouca = g(criarMaterialTouca(atmosfera, rec));
-  const matCabelo = g(criarMaterialCabelo(atmosfera, rec));
-  const matOlho = g(criarMaterialOlho(atmosfera, rec));
-  const geoAnel = g(geometriaAnelPescoco()), geoAro = g(geometriaAro());
-  const geosOlho = criarGeometriasOlho();
-  Object.values(geosOlho).forEach(g);
-
-  const malha = (geo, mat, nome) => {
-    const m = new THREE.Mesh(geo, mat);
-    m.name = nome;
-    m.castShadow = m.receiveShadow = true;
-    return m;
-  };
-  const aro = (marco, rx, rz, nome) => {
-    const m = malha(geoAro, matMetal, nome);
-    m.position.set(...marco.centro);
-    m.quaternion.setFromUnitVectors(CIMA, new THREE.Vector3(...marco.eixo));
-    m.scale.set(rx, rx, rz);
-    return m;
-  };
-
   return {
     criar(cfg) {
-      const d = dados.find((x) => x.nome === cfg.variante);
-      const V = VARIANTES[cfg.variante];
-      const nome = (p) => `abrigo-prata:${cfg.id}-${p}`;
+      const base = criarExploradora(cfg.variante);
+      descartaveis.push(...base.disposaveis);
       const grupo = new THREE.Group();
       grupo.name = `abrigo-prata:${cfg.id}`;
-      const rig = criarEsqueleto(d.juntas);
-      g(rig.esqueleto);
-      const o = rig.porNome;
-
-      const corpo = new THREE.SkinnedMesh(g(geometria(d.corpo)), g(criarMaterialTraje(atmosfera, d, V, rec)));
-      corpo.name = nome("corpo");
-      corpo.frustumCulled = false;
-      corpo.castShadow = corpo.receiveShadow = true;
-      grupo.add(corpo);
-      corpo.add(rig.raiz);
-      grupo.updateMatrixWorld(true);
-      corpo.bind(rig.esqueleto);
-
-      const anel = malha(geoAnel, matMetal, nome("anel"));
-      anel.position.copy(o.pescoco.userData.repouso).add(new THREE.Vector3(0, 0.012, 0.0));
-      anel.rotation.x = 0.12;
-      anel.scale.set(0.95, 0.9, 0.95);
-      prender(o.peito, anel);
-
-      for (const S of ["E", "D"]) {
-        prender(o[`antebraco${S}`], aro(d.marcos.punhos[S], 0.046, 0.049, nome(`punho${S}`)));
-        prender(o[`canela${S}`], aro(d.marcos.botas[S], 0.052, 0.054, nome(`bota${S}`)));
-        const mao = malha(g(geometria(d[`mao${S}`])), matLuva, nome(`mao${S}`));
-        mao.position.set(...d.punhos[S]);
-        const dir = mao.position.clone().sub(o[`antebraco${S}`].userData.repouso).normalize();
-        mao.quaternion.setFromUnitVectors(BAIXO, dir.lerp(BAIXO, 0.4).normalize());
-        prender(o[`antebraco${S}`], mao);
-      }
-
-      const cabeca = new THREE.Group();
-      cabeca.position.set(...CENTRO_CABECA);
-      cabeca.scale.setScalar(ESCALA_CABECA);
-      cabeca.rotation.set(V.cabeca.arfagem, V.cabeca.giro, 0, "YXZ");
-      o.cabeca.add(cabeca);
-      cabeca.add(
-        malha(g(geometria(d.cabeca)), g(criarMaterialPele(atmosfera, V, rec)), nome("cabeca")),
-        malha(g(geometria(d.cabelo)), matCabelo, nome("cabelo")),
-        malha(g(geometriaQuepe(V.rosto.largura)), matTouca, nome("quepe")),
-      );
-      const matPalpebra = g(new THREE.MeshStandardMaterial({ color: new THREE.Color(V.pele).multiplyScalar(0.8), roughness: 0.6, envMap: sonda }));
-      const olhos = montarOlhos({ cabeca, geos: geosOlho, matOlho, matPalpebra });
-
+      grupo.add(base.grupo);
       grupo.position.set(cfg.x, 0, cfg.z);
       grupo.rotation.y = cfg.rumo;
       grupo.scale.setScalar(cfg.escala);
 
+      const rest = guardarRepouso(base.articulacoes);
+      const olhar = criarOlharCabeca(base.articulacoes);
       const comportamento = criarComportamento({ semente: cfg.semente });
-      const atualizar = (dt, alvo, intensidade) => {
+      const pontoOlhar = new THREE.Vector3();
+      base.rosto.definirSeguirCursor?.(false);
+      base.rosto.definirCabecaAcompanha?.(false);
+
+      const atualizar = (dt, alvo, intensidade = 1) => {
+        olhar.desfazer();
         const p = comportamento.atualizar(dt, alvo, intensidade);
-        aplicarPose(p, o);
-        for (const { globo, palpebra } of olhos) {
-          globo.rotation.set(p.olhoY, p.olhoX, 0, "YXZ");
-          palpebra.rotation.x = PALPEBRA_ABERTA + (PALPEBRA_FECHADA - PALPEBRA_ABERTA) * p.piscar;
-        }
+        aplicarPose(p, base.articulacoes, rest);
+        pontoOlhar.set(alvo.x * 1.4, 1.48 - alvo.y * 0.35, 3.2);
+        grupo.localToWorld(pontoOlhar);
+        base.rosto.definirAlvoOlhar(olhar.medirAlvo(pontoOlhar));
+        if (p.piscar > 0.85) base.rosto.piscar();
+        const estado = base.rosto.atualizar(dt);
+        olhar.aplicar(estado.cabeca);
       };
-      atualizar(0, { x: 0, y: 0 }, 1);
+      atualizar(0, { x: 0, y: 0 });
       return { cfg, grupo, comportamento, atualizar };
     },
     liberar() {
-      for (const x of descartaveis) x.dispose();
+      for (const x of descartaveis) x.dispose?.();
     },
   };
 }
