@@ -60,7 +60,10 @@ export function criarTrajeAldeia(base, malhaCorpo) {
         /* A faixa cobre a frente do peito; a parte de baixo do seio fica visível. */
         if (ctx.corpo.normais[i].y < -0.08) return false;
         const a = Math.atan2(p.x, p.z - centroEnv(p.y));
-        return p.y < topoFaixa(a) - 0.012 && p.y > baseFaixa(a) + 0.028 && Math.abs(a) < 1.15;
+        if (!(p.y < topoFaixa(a) - 0.03 && p.y > baseFaixa(a) + 0.04 && Math.abs(a) < 1.05)) return false;
+        /* O vão do decote e a curva interna do seio ficam à mostra entre os bojos. */
+        if (p.z > 0.07 && Math.abs(p.x) < 0.048) return false;
+        return true;
       });
     }],
     ["tanga-aldeia", (it) => {

@@ -5,7 +5,7 @@
 import * as THREE from "three";
 import { pesosDoTronco } from "./corpo-princesa.js";
 import { naCabeca } from "./malha-guerreira.js";
-import { alisar, criarPeca, criarSuperficieCorpo, dobrarBorda, lerCorpo, misturarPesos, recortar, vestirPeca } from "./peca-vestida.js";
+import { alisar, criarPeca, criarSuperficieCorpo, dobrarBorda, indicesSemPeleCoberta, lerCorpo, misturarPesos, recortar, vestirPeca } from "./peca-vestida.js";
 import { gradeDaTanga, montarTanga } from "./tanga-continua.js";
 import { tubo } from "./traje-ossos.js";
 import { amostrar, contornar, faixa, friso, losango, membro, placa, superficieEsferica, superficiePlana } from "./traje-princesa-lilas.js";
@@ -787,17 +787,38 @@ export function sandalias(ctx, id, material) {
  */
 export function coberturaDaPele(ctx, coberta) {
   const geo = ctx.malhaCorpo.geometry;
-  const todos = geo.index;
-  const escondido = ctx.corpo.pontos.map((p, i) => coberta(p, ctx.corpo.pesos[i], i));
-  const idx = todos.array;
-  const visiveis = [];
-  for (let i = 0; i < idx.length; i += 3) {
-    if (escondido[idx[i]] && escondido[idx[i + 1]] && escondido[idx[i + 2]]) continue;
-    visiveis.push(idx[i], idx[i + 1], idx[i + 2]);
-  }
-  const parcial = new THREE.Uint32BufferAttribute(visiveis, 1);
-  geo.setIndex(parcial);
-  return (vestida) => geo.setIndex(vestida ? parcial : todos);
+  const estado = ctx.peleCoberta ?? (ctx.peleCoberta = {
+    todos: geo.index,
+    regras: new Map(),
+    vestidas: new Set(),
+    cache: new Map(),
+  });
+  const id = ctx.itemAtual;
+  estado.regras.set(id, coberta);
+  estado.vestidas.add(id);
+  const aplicar = () => {
+    if (!estado.vestidas.size) {
+      geo.setIndex(estado.todos);
+      return;
+    }
+    const chave = [...estado.vestidas].sort().join("|");
+    let parcial = estado.cache.get(chave);
+    if (!parcial) {
+      const cobertaAgora = (p, w, i) => {
+        for (const nome of estado.vestidas) if (estado.regras.get(nome)(p, w, i)) return true;
+        return false;
+      };
+      parcial = new THREE.Uint32BufferAttribute(indicesSemPeleCoberta({ pontos: ctx.corpo.pontos, pesos: ctx.corpo.pesos, indices: estado.todos.array }, cobertaAgora), 1);
+      estado.cache.set(chave, parcial);
+    }
+    geo.setIndex(parcial);
+  };
+  aplicar();
+  return (vestida) => {
+    if (vestida) estado.vestidas.add(id);
+    else estado.vestidas.delete(id);
+    aplicar();
+  };
 }
 
 export { ehBraco, noAntebraco, angulo, centroEnv };

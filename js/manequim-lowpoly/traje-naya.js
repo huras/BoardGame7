@@ -372,7 +372,10 @@ export function criarTrajeNaya(base, malhaCorpo) {
       cobertura["top-naya"] = coberturaDaPele(ctx, (p, w) => {
         if (ctx.corpo.pesoDe(w, ehBraco) > 0.05) return false;
         const a = Math.atan2(p.x, p.z - centroEnv(p.y));
-        return p.y < topoFaixa(a) - 0.015 && p.y > baseFaixa(a) + 0.015;
+        if (!(p.y < topoFaixa(a) - 0.032 && p.y > baseFaixa(a) + 0.028)) return false;
+        /* A faixa não fecha o vão do decote; a pele dessa curva continua à mostra. */
+        if (p.z > 0.065 && Math.abs(p.x) < 0.05 && Math.abs(a) < 0.55) return false;
+        return true;
       });
     }],
     ["cinto-naya", (it) => {

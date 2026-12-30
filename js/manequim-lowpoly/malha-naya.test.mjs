@@ -76,6 +76,16 @@ test("Naya veste o traje de juta preso ao esqueleto e guarda a machadinha", () =
 
   const inv = criarInventario(naya.pecas);
   assert.deepEqual(Object.values(inv.equipados).filter(Boolean).sort(), Object.keys(naya.pecas).sort());
+  const usados = new Set(corpo.geometry.index.array);
+  const pos = corpo.geometry.attributes.position;
+  let decote = 0;
+  let decotePresente = 0;
+  for (let i = 0; i < pos.count; i += 1) {
+    if (Math.abs(pos.getX(i)) > 0.04 || pos.getY(i) < 1.19 || pos.getY(i) > 1.27 || pos.getZ(i) < 0.08) continue;
+    decote += 1;
+    if (usados.has(i)) decotePresente += 1;
+  }
+  assert.ok(decote > 30 && decotePresente === decote, "pele do decote continua fechada");
   for (const encaixe of Object.keys(inv.equipados)) inv.desequipar(encaixe);
   assert.ok(traje.every((m) => !m.visible));
   assert.equal(machadinha.grupo.visible, false);

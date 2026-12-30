@@ -4,7 +4,7 @@
  */
 import * as THREE from "three";
 import { pesosDoTronco } from "./corpo-princesa.js";
-import { alisar, criarPeca, criarSuperficieCorpo, dobrarBorda, misturarPesos, recortar, vestirPeca } from "./peca-vestida.js";
+import { alisar, criarPeca, criarSuperficieCorpo, dobrarBorda, indicesSemPeleCoberta, misturarPesos, recortar, vestirPeca } from "./peca-vestida.js";
 import { angulo, centroEnv, criarContextoRoupa, decoteV, ehBraco, noAntebraco, pano, pecaJusta, pesCobertos, vestirItens } from "./roupas-planetas.js";
 import { gradeDaTanga, montarTanga } from "./tanga-continua.js";
 import { criarMetal, criarTecido } from "./tecidos-planetas.js";
@@ -487,14 +487,7 @@ function botas(ctx, item) {
 /* ---------- montagem ---------- */
 
 function indicesVisiveis(ctx, coberta) {
-  const escondido = ctx.corpo.pontos.map((p, i) => coberta(p, ctx.corpo.pesos[i]));
-  const idx = ctx.corpo.indices;
-  const visiveis = [];
-  for (let i = 0; i < idx.length; i += 3) {
-    if (escondido[idx[i]] && escondido[idx[i + 1]] && escondido[idx[i + 2]]) continue;
-    visiveis.push(idx[i], idx[i + 1], idx[i + 2]);
-  }
-  return new THREE.Uint32BufferAttribute(visiveis, 1);
+  return new THREE.Uint32BufferAttribute(indicesSemPeleCoberta(ctx.corpo, coberta), 1);
 }
 
 /**

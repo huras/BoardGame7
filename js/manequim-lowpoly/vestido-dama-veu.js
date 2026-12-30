@@ -6,7 +6,7 @@ import * as THREE from "three";
 import { secaoEm } from "./armadura-comum.js";
 import { pontoNoCranio } from "./cabelo.js";
 import { pesosDoTronco } from "./corpo-princesa.js";
-import { alisar, arestasDeBorda, criarPeca, criarSuperficieCorpo, dobrarBorda, grade, lerCorpo, misturarPesos, recortar, vestirPeca } from "./peca-vestida.js";
+import { alisar, arestasDeBorda, criarPeca, criarSuperficieCorpo, dobrarBorda, grade, indicesSemPeleCoberta, lerCorpo, misturarPesos, recortar, vestirPeca } from "./peca-vestida.js";
 import { normaisDaMalha } from "./refinamento-malha.js";
 import { PERFIL_CABECA } from "./rosto.js";
 
@@ -1117,15 +1117,7 @@ function esconderPeleCoberta(malha, corpo, bracos) {
     }
     return p.y < BARRA + 0.03 || p.y > GOLA - 0.015;
   });
-  const indices = [];
-  const todos = corpo.indices;
-  for (let i = 0; i < todos.length; i += 3) {
-    const a = todos[i];
-    const b = todos[i + 1];
-    const c = todos[i + 2];
-    if (visivel[a] || visivel[b] || visivel[c]) indices.push(a, b, c);
-  }
-  malha.geometry.setIndex(new THREE.Uint32BufferAttribute(indices, 1));
+  malha.geometry.setIndex(indicesSemPeleCoberta(corpo, (_p, _w, i) => !visivel[i]));
 }
 
 /**

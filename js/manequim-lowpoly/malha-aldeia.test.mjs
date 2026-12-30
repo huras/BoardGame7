@@ -79,6 +79,16 @@ test("cada mulher veste o traje de pelo e o cabelo do seu estilo", () => {
     const inv = criarInventario(mulher.pecas);
     assert.deepEqual(Object.values(inv.equipados).filter(Boolean).sort(), Object.keys(mulher.pecas).sort());
     const corpoPele = grupo.getObjectByName("corpo-princesa");
+    const usadosDecote = new Set(corpoPele.geometry.index.array);
+    const posDecote = corpoPele.geometry.attributes.position;
+    let decote = 0;
+    let decotePresente = 0;
+    for (let i = 0; i < posDecote.count; i += 1) {
+      if (Math.abs(posDecote.getX(i)) > 0.04 || posDecote.getY(i) < 1.19 || posDecote.getY(i) > 1.26 || posDecote.getZ(i) < 0.08) continue;
+      decote += 1;
+      if (usadosDecote.has(i)) decotePresente += 1;
+    }
+    assert.ok(decote > 30 && decotePresente === decote, `${id} pele do decote continua fechada`);
     const usados = () => new Set(corpoPele.geometry.index.array);
     const contar = (pred) => {
       const dentro = usados();

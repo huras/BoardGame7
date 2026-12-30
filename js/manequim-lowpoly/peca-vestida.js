@@ -28,6 +28,45 @@ export function lerCorpo(corpo, base) {
   return { pontos, normais, pesos, indices: geo.index.array, nomes, indice, porNome, pesoDe, paraModelo };
 }
 
+/**
+ * Índices da pele sem o miolo coberto pela roupa. A margem deixa uma borda de pele
+ * para o corte ficar debaixo do tecido, e o decote à mostra continua fechado.
+ */
+export function indicesSemPeleCoberta(corpo, coberta, margem = 1) {
+  const n = corpo.pontos.length;
+  let escondido = corpo.pontos.map((p, i) => coberta(p, corpo.pesos[i], i));
+  if (margem > 0) {
+    const viz = Array.from({ length: n }, () => []);
+    const base = corpo.indices;
+    for (let i = 0; i < base.length; i += 3) {
+      const a = base[i];
+      const b = base[i + 1];
+      const c = base[i + 2];
+      viz[a].push(b, c);
+      viz[b].push(a, c);
+      viz[c].push(a, b);
+    }
+    for (let vez = 0; vez < margem; vez += 1) {
+      const prox = escondido.slice();
+      for (let i = 0; i < n; i += 1) {
+        if (!escondido[i]) continue;
+        if (viz[i].some((j) => !escondido[j])) prox[i] = false;
+      }
+      escondido = prox;
+    }
+  }
+  const visiveis = [];
+  const idx = corpo.indices;
+  for (let i = 0; i < idx.length; i += 3) {
+    const a = idx[i];
+    const b = idx[i + 1];
+    const c = idx[i + 2];
+    if (escondido[a] && escondido[b] && escondido[c]) continue;
+    visiveis.push(a, b, c);
+  }
+  return visiveis;
+}
+
 export function misturarPesos(a, b, t) {
   const soma = new Map();
   for (const [o, v] of a) soma.set(o, (soma.get(o) ?? 0) + v * (1 - t));
