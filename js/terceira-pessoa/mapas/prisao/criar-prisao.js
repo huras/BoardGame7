@@ -4,6 +4,7 @@ import { criarCampoInteracao } from "../../interacao/campo-interacao.js";
 import { criarPortaSeguranca } from "../fabrica/laboratorio/porta-seguranca.js";
 import { criarMateriaisFabrica } from "../fabrica/materiais-fabrica.js";
 import { criarEfeitosGelo } from "./efeitos-gelo.js";
+import { criarDetentasPrisao } from "./detentas-prisao.js";
 import { montarPrisao } from "./estrutura-prisao.js";
 import { criarGuardasPrisao } from "./guardas-prisao.js";
 import { criarHudPrisao } from "./hud-prisao.js";
@@ -188,6 +189,8 @@ export function criarPrisao(fisica, { renderer, efeitos: efeitosMundo, jogador, 
     : null;
   const inimigos = guardas?.campo ?? null;
   if (inimigos) grupo.add(inimigos.grupo);
+  const detentas = criarDetentasPrisao();
+  grupo.add(detentas.grupo);
 
   const quente = new THREE.Color(0xff7a3a);
   const frio = new THREE.Color(0x6ac8ff);
@@ -236,6 +239,7 @@ export function criarPrisao(fisica, { renderer, efeitos: efeitosMundo, jogador, 
     gelo.atualizar(dt);
     hud?.atualizar(dt);
     inimigos?.atualizar(dt, quadro);
+    detentas.atualizar(dt, foco);
   }
 
   const pontoInicial = V(...PONTO_INICIAL);
@@ -290,6 +294,7 @@ export function criarPrisao(fisica, { renderer, efeitos: efeitosMundo, jogador, 
     seguirSombra: luz.seguirSombra,
     liberar() {
       inimigos?.liberar();
+      detentas.liberar();
       hud?.liberar();
       for (const p of listaPortas) p.liberarRecursos();
       gelo.liberar();

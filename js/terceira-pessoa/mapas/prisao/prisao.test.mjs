@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { ALVOS, CELAS_ESPECIAIS, FIM_CORREDOR, GUARDAS, PONTO_INICIAL, PORTAS, RETORNOS, SALA, SALAS, salaEm } from "./layout-prisao.js";
+import { ALVOS, CELAS_ESPECIAIS, DETENTAS, FIM_CORREDOR, GUARDAS, PONTO_INICIAL, PORTAS, RETORNOS, SALA, SALAS, salaEm } from "./layout-prisao.js";
 import { ETAPAS, TEMPERATURA, criarMaquinaFuga } from "./maquina-fuga.js";
 
 test("a fuga segue as etapas em ordem", () => {
@@ -51,6 +51,8 @@ test("as salas da prisão não se sobrepõem e as portas ligam salas vizinhas", 
     if (p.etapa) assert.ok(ETAPAS.some((e) => e.id === p.etapa));
   }
   assert.equal(CELAS_ESPECIAIS.length, 4);
+  assert.equal(DETENTAS.length, 4);
+  for (const d of DETENTAS) assert.equal(salaEm(d.x, d.z), d.cela, d.id);
 });
 
 test("objetivos, retornos e guardas ficam dentro das salas", () => {

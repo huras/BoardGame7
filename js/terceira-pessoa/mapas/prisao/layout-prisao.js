@@ -21,10 +21,18 @@ export const SALA = Object.fromEntries(SALAS.map((s) => [s.id, s]));
 
 /** Celas especiais vistas do corredor. `lado` é o lado do corredor em que ficam. */
 export const CELAS_ESPECIAIS = [
-  { id: "cela-fogo", lado: -1, titulo: "CONTENÇÃO · FOGO", detalhe: "OXIGÊNIO 12% · SUPRESSÃO A GÁS", cor: "#ff8a4a" },
-  { id: "cela-eletricidade", lado: 1, titulo: "CONTENÇÃO · ELETRICIDADE", detalhe: "GAIOLA DE FARADAY ATIVA", cor: "#ffe04a" },
-  { id: "cela-forca", lado: -1, titulo: "CONTENÇÃO · SUPERFORÇA", detalhe: "ESCORAS HIDRÁULICAS 400 BAR", cor: "#ff5a5a" },
-  { id: "cela-teleporte", lado: 1, titulo: "CONTENÇÃO · TELETRANSPORTE", detalhe: "CAMPO SUPRESSOR ESTÁVEL", cor: "#c08aff" },
+  { id: "cela-fogo", lado: -1, titulo: "CONTENÇÃO · FOGO", detalhe: "BRASA · OXIGÊNIO 12% · GÁS", cor: "#ff8a4a" },
+  { id: "cela-eletricidade", lado: 1, titulo: "CONTENÇÃO · ELETRICIDADE", detalhe: "FULMINA · GAIOLA DE FARADAY", cor: "#ffe04a" },
+  { id: "cela-forca", lado: -1, titulo: "CONTENÇÃO · SUPERFORÇA", detalhe: "ROCHA · ESCORAS 400 BAR", cor: "#ff5a5a" },
+  { id: "cela-teleporte", lado: 1, titulo: "CONTENÇÃO · TELETRANSPORTE", detalhe: "FENDA · CAMPO SUPRESSOR", cor: "#c08aff" },
+];
+
+/** Super-vilãs presas nas celas especiais, de frente para o corredor. */
+export const DETENTAS = [
+  { id: "brasa", cela: "cela-fogo", x: -6.7, z: -8.5, rumo: Math.PI / 2 },
+  { id: "fulmina", cela: "cela-eletricidade", x: 6.7, z: -8.5, rumo: -Math.PI / 2 },
+  { id: "rocha", cela: "cela-forca", x: -6.9, z: -21.5, rumo: Math.PI / 2 },
+  { id: "fenda", cela: "cela-teleporte", x: 8.0, z: -21.5, rumo: -Math.PI / 2 },
 ];
 
 /** Portas de segurança no eixo da fuga. `etapa` é a etapa da fuga que destranca a porta. */
