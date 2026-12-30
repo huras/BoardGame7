@@ -18,6 +18,8 @@ import { criarSavanaCacada } from "./mapas/savana-cacada/criar-savana-cacada.js"
 import { PONTO_INICIAL as PONTO_INICIAL_SAVANA } from "./mapas/savana-cacada/layout-cacada.js";
 import { criarGinasio } from "./mapas/universidade/ginasio/criar-ginasio.js";
 import { PONTO_INICIAL as PONTO_INICIAL_GINASIO } from "./mapas/universidade/ginasio/layout/layout-ginasio.js";
+import { criarPalacioEgipcio } from "./mapas/palacio-egipcio/criar-palacio-egipcio.js";
+import { PONTO_INICIAL as PONTO_INICIAL_PALACIO } from "./mapas/palacio-egipcio/layout/layout-palacio.js";
 
 /**
  * Mapas da terceira pessoa. Os de teste são listas de caixas: a mesma definição gera a malha e
@@ -207,5 +209,6 @@ export const MAPAS = {
   prisao: { rotulo: "Prisão de Segurança Máxima", criar: criarPrisao, pontoInicial: PONTO_INICIAL_PRISAO, corpo: "glacia" },
   "savana-cacada": { rotulo: "Caçada de Zebras", criar: criarSavanaCacada, pontoInicial: PONTO_INICIAL_SAVANA, corpo: "guerreira-savana" },
   ginasio: { rotulo: "Ginásio da Universidade", criar: criarGinasio, pontoInicial: PONTO_INICIAL_GINASIO },
+  "palacio-egipcio": { rotulo: "Palácio Egípcio", criar: criarPalacioEgipcio, pontoInicial: PONTO_INICIAL_PALACIO, corpo: "princesa-egipcia" },
 };
 export const MAPA_PADRAO = "patio";

@@ -1,0 +1,70 @@
+/* Palácio egípcio: objetivo do mistério e inscrições. */
+
+.palacio-objetivo,
+.palacio-aviso {
+  --palacio-ouro: #e0b04a;
+  --palacio-fundo: rgb(28 16 8 / 84%);
+
+  box-sizing: border-box;
+  position: absolute;
+  left: 50%;
+  translate: -50% 0;
+  font-family: var(--fonte-corpo, "Nunito Sans", sans-serif);
+  color: #f6ead2;
+  background: var(--palacio-fundo);
+  box-shadow:
+    inset 0 0 0 1px rgb(224 176 74 / 40%),
+    0 4px 14px rgb(0 0 0 / 45%);
+  border-radius: 0.45rem;
+  text-align: center;
+  pointer-events: none;
+  user-select: none;
+}
+
+.palacio-objetivo {
+  top: calc(3.4rem + var(--safe-top, 0px));
+  width: min(32rem, 62vw);
+  padding: 0.45rem 1rem 0.55rem;
+}
+
+.palacio-objetivo__passo {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--palacio-ouro);
+}
+
+.palacio-objetivo__texto {
+  margin-top: 0.15rem;
+  font-size: 0.98rem;
+  font-weight: 600;
+}
+
+.palacio-objetivo--livre {
+  box-shadow:
+    inset 0 0 0 1px #6aff9a,
+    0 0 16px rgb(106 255 154 / 40%);
+}
+
+.palacio-objetivo--livre .palacio-objetivo__passo {
+  color: #6aff9a;
+}
+
+.palacio-aviso {
+  top: 20%;
+  max-width: min(36rem, 90vw);
+  padding: 0.5rem 1.2rem;
+  font-weight: 600;
+  color: var(--palacio-ouro);
+}
+
+.palacio-aviso[hidden] {
+  display: none;
+}
+
+@media (max-width: 720px) {
+  .palacio-objetivo {
+    width: calc(100vw - 2rem);
+  }
+}

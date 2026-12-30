@@ -9,6 +9,7 @@ const MAPAS_DEMOS = [
   ["aldeia-savana", "Aldeia da Savana", "Aldeia de cabanas redondas de palha aberta para exploração livre.", ["exploração"]],
   ["ginasio", "Ginásio da Universidade", "Ginásio poliesportivo banhado de sol, com quadra de madeira envernizada, arquibancadas e galerias para explorar.", ["exploração"]],
   ["savana-cacada", "Caçada de Zebras", "Savana aberta ao amanhecer para explorar e caçar zebras com a Guerreira da Savana.", ["caça"]],
+  ["palacio-egipcio", "Palácio Egípcio", "Cidadela de adobe ao pôr do sol, com pátios, salas mobiliadas e um mistério leve para a Princesa Egípcia.", ["exploração"]],
   ["fabrica", "Fábrica de Androides Pratas", "Linha de montagem, fundição e laboratório subterrâneo num mapa feito para combate.", ["combate"]],
   ["caverna", "Caverna de Magma", "Câmaras de lava, escotilhas e plataformas móveis no estilo Metroid. Feita para a Androide Foguete.", ["plataforma", "combate"]],
   ["prisao", "Prisão de Segurança Máxima", "Fuja com Glacia da cela de contenção térmica até o pátio externo.", ["fuga"]],
