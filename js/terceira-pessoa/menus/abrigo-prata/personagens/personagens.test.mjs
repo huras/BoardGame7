@@ -48,6 +48,8 @@ test("as exploradoras usam o corpo contínuo da princesa", () => {
     assert.ok(personagem.grupo.getObjectByName("macacao-traje"), `${nome} macacão`);
     assert.ok(personagem.grupo.getObjectByName("luvas-luva"), `${nome} luvas`);
     assert.ok(personagem.grupo.getObjectByName("botas-bota"), `${nome} botas`);
+    assert.ok(personagem.grupo.getObjectByName("bico-botaLeft"), `${nome} bico esquerdo`);
+    assert.ok(personagem.grupo.getObjectByName("bico-botaRight"), `${nome} bico direito`);
     assert.ok(personagem.grupo.getObjectByName("quepe"), `${nome} quepe`);
     for (const malha of [personagem.grupo.getObjectByName("macacao-traje"), personagem.grupo.getObjectByName("luvas-luva"), personagem.grupo.getObjectByName("botas-bota")]) {
       const { position, skinWeight, skinIndex } = malha.geometry.attributes;
@@ -69,6 +71,36 @@ test("acessórios têm geometria válida", () => {
     assert.ok(g.attributes.normal.array.every(Number.isFinite));
     g.dispose();
   }
+});
+
+test("o quepe fica no alto da cabeça, acima da testa", () => {
+  const g = geometriaQuepeCabeca();
+  g.computeBoundingBox();
+  const { min, max } = g.boundingBox;
+  assert.ok(min.y > 1.54, "a aba não desce até os olhos");
+  assert.ok(max.y < 1.74, "o topo acompanha o crânio");
+  assert.ok(max.x - min.x < 0.32, "a largura cabe na cabeça");
+  assert.ok(max.z > 0.05, "a aba avança sobre a testa");
+  g.dispose();
+});
+
+test("as botas fecham a ponta e escondem os dedos", () => {
+  const personagem = criarExploradora("alta");
+  const corpo = personagem.grupo.getObjectByName("corpo-princesa");
+  const pos = corpo.geometry.attributes.position;
+  const idx = corpo.geometry.index;
+  for (let i = 0; i < idx.count; i += 3) {
+    const ys = [idx.getX(i), idx.getX(i + 1), idx.getX(i + 2)].map((v) => pos.getY(v));
+    assert.ok(ys.some((y) => y >= 0.08), "a pele do pé ficou coberta");
+  }
+  for (const lado of ["Left", "Right"]) {
+    const bico = personagem.grupo.getObjectByName(`bico-bota${lado}`);
+    bico.geometry.computeBoundingBox();
+    assert.ok(bico.geometry.boundingBox.max.z > 0.16, lado);
+    assert.ok(bico.geometry.boundingBox.max.y > 0.05, `${lado} cano baixo`);
+    assert.ok(bico.geometry.boundingBox.max.x - bico.geometry.boundingBox.min.x > 0.06, `${lado} largura`);
+  }
+  for (const d of personagem.disposaveis) d.dispose?.();
 });
 
 test("animação permanece dentro dos limites", () => {

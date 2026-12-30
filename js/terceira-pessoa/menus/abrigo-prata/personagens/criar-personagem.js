@@ -65,14 +65,6 @@ export function criarExploradora(nome) {
   base.modelo.Head.add(quepe);
   base.disposaveis.push(quepe.geometry);
 
-  const faixa = new THREE.Mesh(new THREE.TorusGeometry(0.112, 0.007, 8, 28), matFaixa);
-  faixa.name = "faixa-quepe";
-  faixa.rotation.x = Math.PI / 2;
-  faixa.position.set(0, 1.514, -0.008);
-  faixa.scale.set(1.02, 0.96, 1);
-  base.modelo.Head.add(faixa);
-  base.disposaveis.push(faixa.geometry);
-
   const ziper = new THREE.Mesh(new THREE.BoxGeometry(0.008, 0.28, 0.004), matFaixa);
   ziper.name = "ziper";
   ziper.position.set(0, 1.22, 0.092);
