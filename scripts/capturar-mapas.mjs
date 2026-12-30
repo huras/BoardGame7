@@ -33,7 +33,7 @@ const VISTAS = {
   "vila-selva": { camera: [1, 4.54, 17], alvo: [2, 4.15, -20], fov: 60 },
   "aldeia-savana": { camera: [-10, 4.5, 14], alvo: [2, 2.79, -10], fov: 60 },
   ginasio: { camera: [16.5, 5.6, 16], alvo: [-4, 4.2, -14], fov: 62 },
-  "palacio-egipcio": { camera: [-6, 26, 102], alvo: [0, 14, 8], fov: 40, espera: 4000 },
+  "palacio-egipcio": { camera: [-8, 28, 118], alvo: [0, 14, 16], fov: 40, espera: 4000 },
   "savana-cacada": { camera: [-40, 2.65, -100], alvo: [-44, 3.85, -120], fov: 45, espera: 3000 },
   fabrica: { corpo: "androide", jogador: [-4, 0, 3, 3.64], camera: [-1.03, 2, 5.94], alvo: [-7.92, 2.2, -6.26] },
   caverna: { corpo: "foguete", camera: [24, 4, 8], alvo: [46, 1, -6], fov: 65, espera: 6000 },

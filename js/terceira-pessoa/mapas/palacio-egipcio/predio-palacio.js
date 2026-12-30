@@ -24,7 +24,7 @@ import { montarPalacio } from "./secoes/montar-palacio.js";
 import { SONDA, assarLuzPalacio } from "./sistemas/iluminacao.js";
 import { criarPlantaPalacio } from "./sistemas/minimapa.js";
 
-const LIMITES = { min: [PALACIO.x0 - 2, -1.8, PALACIO.z0 - 2], max: [PALACIO.x1 + 2, 38, PALACIO.z1 + 20] };
+const LIMITES = { min: [PALACIO.x0 - 2, -1.8, PALACIO.z0 - 2], max: [PALACIO.x1 + 2, 38, PALACIO.z1 + 22] };
 
 export function montarPredioPalacio({ fisica = null, origem = [0, 0, 0], giro = 0, recursos = null, sol = DIRECAO_SOL } = {}) {
   const pos = criarPosicionamento(origem, giro);

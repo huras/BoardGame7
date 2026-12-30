@@ -4,19 +4,29 @@ import { PAREDE } from "../layout/layout-palacio.js";
 
 /** Peças de arquitetura egípcia: paredes com vãos, cornija, pilono, coluna papiriforme e porta de madeira. */
 
-export function parede(kit, { eixo, plano, faixa, y0, y1, vaos = [], dentro = "reboco", fora = "adobe", corDentro = CORES.reboco, corFora = CORES.adobe, espessura = PAREDE, solido = true }) {
+export function parede(kit, { eixo, plano, faixa, y0, y1, vaos = [], dentro = "reboco", fora = "adobe", corDentro = CORES.reboco, corFora = CORES.adobe, espessura = PAREDE, solido = true, foraNegativo = true }) {
   const u = faixa;
   const v = [y0, y1];
   const recortes = vaos.map((vao) => ({ u: vao.faixa, v: [y0, y0 + vao.altura] }));
+  const meio = 0.012;
+  const ext = espessura / 2;
   for (const t of recortarVaos(u, v, recortes)) {
     if (eixo === "z") {
-      kit.bloco(fora, t.u[0], t.v[0], plano - espessura / 2, t.u[1], t.v[1], plano, { cor: corFora });
-      kit.bloco(dentro, t.u[0], t.v[0], plano, t.u[1], t.v[1], plano + espessura / 2, { cor: corDentro });
-      if (solido) kit.colisor(t.u[0], t.v[0], plano - espessura / 2, t.u[1], t.v[1], plano + espessura / 2, "parede");
+      const zFora0 = foraNegativo ? plano - ext : plano + meio;
+      const zFora1 = foraNegativo ? plano - meio : plano + ext;
+      const zDentro0 = foraNegativo ? plano + meio : plano - ext;
+      const zDentro1 = foraNegativo ? plano + ext : plano - meio;
+      kit.bloco(fora, t.u[0], t.v[0], Math.min(zFora0, zFora1), t.u[1], t.v[1], Math.max(zFora0, zFora1), { cor: corFora });
+      kit.bloco(dentro, t.u[0], t.v[0], Math.min(zDentro0, zDentro1), t.u[1], t.v[1], Math.max(zDentro0, zDentro1), { cor: corDentro });
+      if (solido) kit.colisor(t.u[0], t.v[0], plano - ext, t.u[1], t.v[1], plano + ext, "parede");
     } else {
-      kit.bloco(fora, plano - espessura / 2, t.v[0], t.u[0], plano, t.v[1], t.u[1], { cor: corFora });
-      kit.bloco(dentro, plano, t.v[0], t.u[0], plano + espessura / 2, t.v[1], t.u[1], { cor: corDentro });
-      if (solido) kit.colisor(plano - espessura / 2, t.v[0], t.u[0], plano + espessura / 2, t.v[1], t.u[1], "parede");
+      const xFora0 = foraNegativo ? plano - ext : plano + meio;
+      const xFora1 = foraNegativo ? plano - meio : plano + ext;
+      const xDentro0 = foraNegativo ? plano + meio : plano - ext;
+      const xDentro1 = foraNegativo ? plano + ext : plano - meio;
+      kit.bloco(fora, Math.min(xFora0, xFora1), t.v[0], t.u[0], Math.max(xFora0, xFora1), t.v[1], t.u[1], { cor: corFora });
+      kit.bloco(dentro, Math.min(xDentro0, xDentro1), t.v[0], t.u[0], Math.max(xDentro0, xDentro1), t.v[1], t.u[1], { cor: corDentro });
+      if (solido) kit.colisor(plano - ext, t.v[0], t.u[0], plano + ext, t.v[1], t.u[1], "parede");
     }
   }
 }

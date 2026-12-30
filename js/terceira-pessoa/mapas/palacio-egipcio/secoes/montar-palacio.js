@@ -7,6 +7,7 @@ import {
   COLUNAS,
   ESCADA_FACHADA,
   ESCADA_TERRACO,
+  FACHADA_Z,
   MOVEIS,
   PALACIO,
   PODIO,
@@ -20,18 +21,23 @@ import { CORES } from "../materiais/materiais.js";
 
 const salaPorId = Object.fromEntries(SALAS.map((s) => [s.id, s]));
 
-function vaosDaParede(sala, eixo, lado) {
-  const plano = eixo === "z" ? sala.z[lado] : sala.x[lado];
-  return PORTAS.filter((p) => p.eixo === eixo && Math.abs(p.plano - plano) < 0.05 && p.faixa[0] < (eixo === "z" ? sala.x[1] : sala.z[1]) && p.faixa[1] > (eixo === "z" ? sala.x[0] : sala.z[0]));
+function mesclarFaixas(faixas) {
+  const ord = faixas.slice().sort((a, b) => a[0] - b[0]);
+  const saida = [];
+  for (const f of ord) {
+    const ultimo = saida[saida.length - 1];
+    if (!ultimo || f[0] > ultimo[1] + 0.04) saida.push([f[0], f[1]]);
+    else ultimo[1] = Math.max(ultimo[1], f[1]);
+  }
+  return saida;
 }
 
 function montarSalas(kit) {
-  const feitas = new Set();
   for (const s of SALAS) {
     if (s.id === "terraco") continue;
     kit.zona(s.id);
     if (s.id !== "jardim") {
-      kit.bloco("calcario", s.x[0], s.y - 0.08, s.z[0], s.x[1], s.y + 0.02, s.z[1], { cor: s.superficie === "madeira" ? CORES.madeira : CORES.arenito });
+      kit.bloco("calcario", s.x[0] + 0.02, s.y + 0.03, s.z[0] + 0.02, s.x[1] - 0.02, s.y + 0.07, s.z[1] - 0.02, { cor: s.superficie === "madeira" ? CORES.madeira : CORES.arenito });
     }
     if (s.teto) {
       const y = s.y + s.altura;
@@ -43,33 +49,48 @@ function montarSalas(kit) {
         kit.bloco("adobe", s.x[0] - 0.1, y, s.z[0] - 0.1, s.x[1] + 0.1, y + 0.28, s.z[1] + 0.1, { cor: CORES.adobeEscuro });
       }
     }
-    for (const lado of [0, 1]) {
-      const chaveZ = `z:${s.z[lado].toFixed(2)}:${s.x[0]}:${s.x[1]}`;
-      if (!feitas.has(chaveZ)) {
-        feitas.add(chaveZ);
-        parede(kit, {
-          eixo: "z",
-          plano: s.z[lado],
-          faixa: [s.x[0], s.x[1]],
-          y0: s.y,
-          y1: s.y + s.altura,
-          vaos: vaosDaParede(s, "z", lado),
-          dentro: s.teto ? "reboco" : "arenito",
-          fora: "adobe",
-        });
-      }
-      const chaveX = `x:${s.x[lado].toFixed(2)}:${s.z[0]}:${s.z[1]}`;
-      if (!feitas.has(chaveX)) {
-        feitas.add(chaveX);
-        parede(kit, {
-          eixo: "x",
-          plano: s.x[lado],
-          faixa: [s.z[0], s.z[1]],
-          y0: s.y,
-          y1: s.y + s.altura,
-          vaos: vaosDaParede(s, "x", lado),
-        });
-      }
+  }
+
+  const grupos = new Map();
+  const registrar = (eixo, plano, faixa, sala) => {
+    const chave = `${eixo}:${plano.toFixed(2)}`;
+    if (!grupos.has(chave)) grupos.set(chave, { eixo, plano, faixas: [], salas: [] });
+    const g = grupos.get(chave);
+    g.faixas.push(faixa);
+    g.salas.push(sala);
+  };
+  for (const s of SALAS) {
+    if (s.id === "terraco") continue;
+    registrar("z", s.z[0], [s.x[0], s.x[1]], s);
+    registrar("z", s.z[1], [s.x[0], s.x[1]], s);
+    registrar("x", s.x[0], [s.z[0], s.z[1]], s);
+    registrar("x", s.x[1], [s.z[0], s.z[1]], s);
+  }
+  kit.zona("paredes");
+  for (const g of grupos.values()) {
+    for (const faixa of mesclarFaixas(g.faixas)) {
+      const salas = g.salas.filter((s) => {
+        const span = g.eixo === "z" ? s.x : s.z;
+        return span[0] < faixa[1] - 0.04 && span[1] > faixa[0] + 0.04 && (Math.abs((g.eixo === "z" ? s.z[0] : s.x[0]) - g.plano) < 0.05 || Math.abs((g.eixo === "z" ? s.z[1] : s.x[1]) - g.plano) < 0.05);
+      });
+      const altura = Math.max(...salas.map((s) => s.altura));
+      const y0 = salas[0]?.y ?? PODIO;
+      const interior = salas.length > 1;
+      const sala = salas[0];
+      const ladoAlto = sala && Math.abs((g.eixo === "z" ? sala.z[1] : sala.x[1]) - g.plano) < 0.05;
+      parede(kit, {
+        eixo: g.eixo,
+        plano: g.plano,
+        faixa,
+        y0,
+        y1: y0 + altura,
+        vaos: PORTAS.filter((p) => p.eixo === g.eixo && Math.abs(p.plano - g.plano) < 0.05 && p.faixa[0] < faixa[1] && p.faixa[1] > faixa[0]),
+        dentro: interior || sala?.teto ? "reboco" : "arenito",
+        fora: interior ? "reboco" : "adobe",
+        corDentro: CORES.reboco,
+        corFora: interior ? CORES.reboco : CORES.adobe,
+        foraNegativo: !ladoAlto,
+      });
     }
   }
 }
@@ -136,7 +157,7 @@ function montarPodio(kit) {
   for (const r of retangulosMenosPocos(PALACIO.x0, PALACIO.x1, PALACIO.z0, PALACIO.z1)) {
     kit.bloco("adobe", r.x[0], 0.2, r.z[0], r.x[1], PODIO, r.z[1], { cor: CORES.adobeEscuro });
     kit.colisor(r.x[0], 0, r.z[0], r.x[1], PODIO, r.z[1], "podio");
-    kit.bloco("arenito", r.x[0], PODIO - 0.1, r.z[0], r.x[1], PODIO + 0.03, r.z[1], { cor: 0xc4a882 });
+    kit.bloco("arenito", r.x[0], PODIO - 0.12, r.z[0], r.x[1], PODIO + 0.01, r.z[1], { cor: 0xc4a882 });
   }
   kit.bloco("arenito", PALACIO.x0 - 1.1, 0, PALACIO.z0 - 1.1, PALACIO.x1 + 1.1, 0.42, PALACIO.z0 - 0.15, { cor: CORES.arenito });
   kit.bloco("arenito", PALACIO.x0 - 1.1, 0, PALACIO.z1 + 0.15, PALACIO.x0 - 5.4, 0.42, PALACIO.z1 + 1.1, { cor: CORES.arenito });
@@ -178,19 +199,19 @@ function montarEscadaFachada(kit) {
 }
 
 function alaFachada(kit, x0, x1) {
-  const z0 = 16.2;
-  const z1 = 28.0;
-  const frente = z1 - 1.85;
+  const z0 = 28.6;
+  const z1 = FACHADA_Z;
+  const frente = z1 - 2.15;
   kit.bloco("adobe", x0, PODIO, z0, x1, PODIO + 13.6, frente, { cor: CORES.adobe });
   kit.bloco("adobe", x0, PODIO + 5.55, frente, x1, PODIO + 13.6, z1, { cor: CORES.adobe });
   kit.bloco("adobe", x0, PODIO, frente, x0 + 1.15, PODIO + 5.55, z1, { cor: CORES.adobe });
   kit.bloco("adobe", x1 - 1.15, PODIO, frente, x1, PODIO + 5.55, z1, { cor: CORES.adobe });
   cornija(kit, x0, x1, z0, z1, PODIO + 13.6);
   ameias(kit, x0, x1, z0, z1, PODIO + 14.08, 1.28);
-  galeriaArcada(kit, x0 + 1.3, x1 - 1.3, z1 - 0.02, PODIO + 0.12, 6, 1.7);
-  fileiraJanelas(kit, "z", z1 + 0.02, x0 + 2.2, x1 - 2.2, PODIO + 6.35, 7, 0.82, 1.55);
-  fileiraJanelas(kit, "z", z1 + 0.02, x0 + 2.2, x1 - 2.2, PODIO + 9.25, 7, 0.78, 1.42);
-  fileiraJanelas(kit, "z", z1 + 0.02, x0 + 2.4, x1 - 2.4, PODIO + 11.65, 6, 0.7, 1.22);
+  galeriaArcada(kit, x0 + 1.3, x1 - 1.3, z1 - 0.04, PODIO + 0.12, 6, 2.05);
+  fileiraJanelas(kit, "z", z1 + 0.06, x0 + 2.2, x1 - 2.2, PODIO + 6.35, 7, 0.82, 1.55, -1);
+  fileiraJanelas(kit, "z", z1 + 0.06, x0 + 2.2, x1 - 2.2, PODIO + 9.25, 7, 0.78, 1.42, -1);
+  fileiraJanelas(kit, "z", z1 + 0.06, x0 + 2.4, x1 - 2.4, PODIO + 11.65, 6, 0.7, 1.22, -1);
   const faceX = x0 < 0 ? x0 : x1;
   const dentroX = x0 < 0 ? 1 : -1;
   fileiraJanelas(kit, "x", faceX + (x0 < 0 ? -0.02 : 0.02), z0 + 1.6, z1 - 1.6, PODIO + 6.35, 4, 0.8, 1.5, dentroX);
@@ -204,12 +225,18 @@ function montarExterior(kit) {
 
   kit.zona("casca");
   muralhaBatida(kit, PALACIO.x0, -22.0, PALACIO.z0, -12.4, PODIO + 16.8, 1.35);
-  muralhaBatida(kit, 20.4, PALACIO.x1, PALACIO.z0, -21.8, PODIO + 16.8, 1.25);
+  muralhaBatida(kit, 28.2, PALACIO.x1, PALACIO.z0, -21.8, PODIO + 16.8, 1.25);
   muralhaBatida(kit, PALACIO.x0, -21.4, -12.2, 16.0, PODIO + 15.2, 1.05);
   muralhaBatida(kit, 51.3, PALACIO.x1, -21.6, 16.0, PODIO + 14.4, 0.85);
   muralhaBatida(kit, -22.0, 20.2, PALACIO.z0, PALACIO.z0 + 4.4, PODIO + 18.6, 0.95);
 
   kit.zona("alas");
+  for (const [x0, x1] of [[-52.4, -17.2], [17.2, 52.4]]) {
+    kit.bloco("adobe", x0, PODIO, 16.2, x1, PODIO + 11.8, 28.75, { cor: CORES.adobe });
+    cornija(kit, x0, x1, 16.2, 28.75, PODIO + 11.8);
+    fileiraJanelas(kit, "z", 28.58, x0 + 2.2, x1 - 2.2, PODIO + 6.2, 6, 0.8, 1.45, -1);
+    kit.colisor(x0, PODIO, 16.2, x1, PODIO + 11.8, 28.55, "ala");
+  }
   alaFachada(kit, -52.4, -17.2);
   alaFachada(kit, 17.2, 52.4);
 
@@ -230,23 +257,23 @@ function montarExterior(kit) {
   fileiraJanelas(kit, "x", -16.88, -40.4, -20.4, PODIO + 18.4, 5, 0.82, 1.6, 1);
   fileiraJanelas(kit, "x", 16.88, -40.4, -20.4, PODIO + 18.4, 5, 0.82, 1.6, -1);
 
-  pilono(kit, -16.8, -5.15, 21.6, 28.2, PODIO + 18.8);
-  pilono(kit, 5.15, 16.8, 21.6, 28.2, PODIO + 18.8);
-  fileiraJanelas(kit, "z", 28.22, -14.6, -7.4, PODIO + 8.4, 2, 0.78, 1.45, -1);
-  fileiraJanelas(kit, "z", 28.22, -14.6, -7.4, PODIO + 12.2, 2, 0.74, 1.35, -1);
-  fileiraJanelas(kit, "z", 28.22, 7.4, 14.6, PODIO + 8.4, 2, 0.78, 1.45, -1);
-  fileiraJanelas(kit, "z", 28.22, 7.4, 14.6, PODIO + 12.2, 2, 0.74, 1.35, -1);
-  kit.bloco("arenito", -5.15, PODIO + 6.05, 21.8, 5.15, PODIO + 7.15, 28.05, { cor: CORES.arenito });
-  kit.bloco("arenito", -5.35, PODIO + 7.15, 21.7, 5.35, PODIO + 8.55, 28.15, { cor: CORES.ocre });
-  kit.bloco("arenito", -4.55, PODIO + 8.55, 22.4, 4.55, PODIO + 8.95, 27.6, { cor: CORES.arenito });
-  cornija(kit, -5.4, 5.4, 21.6, 28.2, PODIO + 8.95);
+  pilono(kit, -16.8, -5.72, 34.55, FACHADA_Z + 0.2, PODIO + 18.8);
+  pilono(kit, 5.72, 16.8, 34.55, FACHADA_Z + 0.2, PODIO + 18.8);
+  fileiraJanelas(kit, "z", FACHADA_Z + 0.24, -14.6, -7.4, PODIO + 8.4, 2, 0.78, 1.45, -1);
+  fileiraJanelas(kit, "z", FACHADA_Z + 0.24, -14.6, -7.4, PODIO + 12.2, 2, 0.74, 1.35, -1);
+  fileiraJanelas(kit, "z", FACHADA_Z + 0.24, 7.4, 14.6, PODIO + 8.4, 2, 0.78, 1.45, -1);
+  fileiraJanelas(kit, "z", FACHADA_Z + 0.24, 7.4, 14.6, PODIO + 12.2, 2, 0.74, 1.35, -1);
+  kit.bloco("arenito", -5.55, PODIO + 6.05, 34.7, 5.55, PODIO + 7.15, FACHADA_Z + 0.05, { cor: CORES.arenito });
+  kit.bloco("arenito", -5.7, PODIO + 7.15, 34.6, 5.7, PODIO + 8.55, FACHADA_Z + 0.12, { cor: CORES.ocre });
+  kit.bloco("arenito", -4.55, PODIO + 8.55, 35.2, 4.55, PODIO + 8.95, FACHADA_Z - 0.4, { cor: CORES.arenito });
+  cornija(kit, -5.5, 5.5, 34.55, FACHADA_Z + 0.2, PODIO + 8.95);
   for (const x of [-11.2, 11.2]) {
-    kit.cilindro("madeira", x, PODIO + 19.6, 27.6, 0.08, 4.4, { cor: CORES.madeira, lados: 8 });
-    kit.bloco("linho", x, PODIO + 20.8, 27.6, x + 1.35, PODIO + 21.7, 27.72, { cor: 0xc45a38 });
+    kit.cilindro("madeira", x, PODIO + 19.6, FACHADA_Z - 0.4, 0.08, 4.4, { cor: CORES.madeira, lados: 8 });
+    kit.bloco("linho", x, PODIO + 20.8, FACHADA_Z - 0.4, x + 1.35, PODIO + 21.7, FACHADA_Z - 0.28, { cor: 0xc45a38 });
   }
 
-  torreCanto(kit, -48.2, 22.4, 10.4, PODIO + 18.8);
-  torreCanto(kit, 48.2, 22.4, 10.4, PODIO + 18.8);
+  torreCanto(kit, -48.2, 36.4, 10.4, PODIO + 18.8);
+  torreCanto(kit, 48.2, 36.4, 10.4, PODIO + 18.8);
   torreCanto(kit, -48.2, -52.2, 10.4, PODIO + 19.8);
   torreCanto(kit, 48.2, -52.2, 10.4, PODIO + 19.8);
 
@@ -279,11 +306,8 @@ function montarExterior(kit) {
 
   kit.zona("jardim");
   for (const p of POCOS) poco(kit, p);
-  kit.bloco("arenito", 21.2, PODIO, -1.6, 49.2, PODIO + 0.045, -0.4, { cor: CORES.arenito });
-  kit.bloco("arenito", 35.4, PODIO, -18.6, 36.8, PODIO + 0.045, 13.6, { cor: CORES.arenito });
-  kit.bloco("adobe", 20.0, PODIO, -20.0, 50.0, PODIO + 1.15, -19.55, { cor: CORES.adobe });
-  kit.bloco("adobe", 20.0, PODIO, 14.05, 50.0, PODIO + 1.15, 14.5, { cor: CORES.adobe });
-  kit.bloco("adobe", 49.55, PODIO, -20.0, 50.0, PODIO + 1.15, 14.5, { cor: CORES.adobe });
+  kit.bloco("arenito", 28.0, PODIO + 0.02, 6.55, 49.2, PODIO + 0.055, 8.45, { cor: CORES.arenito });
+  kit.bloco("arenito", 32.2, PODIO + 0.02, -18.6, 33.4, PODIO + 0.055, 13.6, { cor: CORES.arenito });
 }
 
 function montarColunas(kit) {
@@ -300,7 +324,7 @@ function montarColunas(kit) {
 
 export function montarPalacio(kit) {
   kit.zona("chao");
-  kit.bloco("arenito", -22, -0.06, 43.8, 22, 0.01, 56, { cor: CORES.arenito });
+  kit.bloco("arenito", -22, -0.06, 59.4, 22, 0.01, 74, { cor: CORES.arenito });
   montarSalas(kit);
   montarExterior(kit);
   montarColunas(kit);

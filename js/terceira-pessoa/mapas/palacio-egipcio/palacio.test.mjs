@@ -39,7 +39,7 @@ function andar(cap, alvo) {
 test("o chão do pátio responde ao raio", () => {
   const hit = fisica.lancarRaio({ x: 0, y: 5.4, z: 6.4 }, { x: 0, y: -1, z: 0 }, 5);
   assert.ok(hit);
-  assert.ok(Math.abs(hit.ponto.y - 3.4) < 0.08);
+  assert.ok(Math.abs(hit.ponto.y - 3.47) < 0.08);
   assert.equal(predio.planta.salaEm(0, 6.4), "patio");
 });
 

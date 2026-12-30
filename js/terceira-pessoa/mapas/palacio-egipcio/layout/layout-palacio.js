@@ -5,8 +5,10 @@
 
 import { rumoDe } from "../../universidade/comum/posicionamento.js";
 
-export const AREA = Object.freeze({ x0: -84, x1: 84, z0: -72, z1: 86 });
-export const PALACIO = Object.freeze({ x0: -54, x1: 54, z0: -58, z1: 28 });
+export const AREA = Object.freeze({ x0: -84, x1: 84, z0: -72, z1: 100 });
+export const PALACIO = Object.freeze({ x0: -54, x1: 54, z0: -58, z1: 42 });
+export const PORTAL_Z = 34;
+export const FACHADA_Z = 42;
 export const PAREDE = 0.86;
 export const PODIO = 3.4;
 export const ALTURA_SALA = 5.4;
@@ -16,7 +18,7 @@ export const PEITORIL = 1.12;
 export const DIRECAO_SOL = Object.freeze([0.42, 0.28, 0.86]);
 
 export const SALAS = Object.freeze([
-  { id: "vestibulo", nome: "Vestíbulo da guarda", x: [-5.2, 5.2], z: [12.2, 22.0], y: PODIO, altura: 6.8, teto: true, superficie: "pedra" },
+  { id: "vestibulo", nome: "Vestíbulo da guarda", x: [-5.2, 5.2], z: [12.2, 34.0], y: PODIO, altura: 6.8, teto: true, superficie: "pedra" },
   { id: "patio", nome: "Primeiro pátio", x: [-16.4, 16.4], z: [1.0, 12.2], y: PODIO, altura: 8.4, teto: false, superficie: "pedra" },
   { id: "hipostilo", nome: "Sala hipóstila", x: [-12.6, 12.6], z: [-12.2, 1.0], y: PODIO, altura: ALTURA_HIPOSTILO, teto: true, superficie: "pedra" },
   { id: "trono", nome: "Sala do trono", x: [-8.6, 8.6], z: [-22.0, -12.2], y: PODIO, altura: 6.4, teto: true, superficie: "pedra" },
@@ -27,8 +29,8 @@ export const SALAS = Object.freeze([
   { id: "depositos", nome: "Depósitos", x: [12.6, 19.9], z: [-22.0, -8.2], y: PODIO, altura: ALTURA_SALA, teto: true, superficie: "pedra" },
   { id: "capela", nome: "Capela palaciana", x: [-6.6, 6.6], z: [-35.4, -22.0], y: PODIO, altura: 6.0, teto: true, superficie: "pedra" },
   { id: "tesouro", nome: "Tesouro", x: [-5.2, 5.2], z: [-43.6, -35.4], y: PODIO, altura: 4.8, teto: true, superficie: "pedra" },
-  { id: "passagem", nome: "Passagem do jardim", x: [16.4, 20.0], z: [5.6, 9.4], y: PODIO, altura: 4.4, teto: true, superficie: "pedra" },
-  { id: "jardim", nome: "Jardim com lago", x: [20.0, 50.0], z: [-20.0, 14.5], y: PODIO, altura: 8, teto: false, superficie: "pedra" },
+  { id: "passagem", nome: "Passagem do jardim", x: [16.4, 27.4], z: [5.2, 9.8], y: PODIO, altura: 4.6, teto: true, superficie: "pedra" },
+  { id: "jardim", nome: "Jardim com lago", x: [27.4, 50.0], z: [-20.0, 14.5], y: PODIO, altura: 8, teto: false, superficie: "pedra" },
   { id: "terraco", nome: "Terraço", x: [-12.6, 12.6], z: [-22.0, 1.0], y: TERRACO_Y, altura: 3.2, teto: false, superficie: "pedra" },
 ]);
 
@@ -37,7 +39,7 @@ export const SALAS = Object.freeze([
  * `tranca` aponta a chave do mistério que libera a folha.
  */
 export const PORTAS = Object.freeze([
-  { id: "pilono", a: "vestibulo", b: null, eixo: "z", plano: 22.0, faixa: [-2.6, 2.6], largura: 5.2, altura: 5.8, folhas: false },
+  { id: "pilono", a: "vestibulo", b: null, eixo: "z", plano: 34.0, faixa: [-2.6, 2.6], largura: 5.2, altura: 5.8, folhas: false },
   { id: "vestibulo-patio", a: "vestibulo", b: "patio", eixo: "z", plano: 12.2, faixa: [-2.2, 2.2], largura: 4.4, altura: 4.6, folhas: false },
   { id: "patio-hipostilo", a: "patio", b: "hipostilo", eixo: "z", plano: 1.0, faixa: [-2.4, 2.4], largura: 4.8, altura: 4.8, folhas: false },
   { id: "hipostilo-trono", a: "hipostilo", b: "trono", eixo: "z", plano: -12.2, faixa: [-2.2, 2.2], largura: 4.4, altura: 4.6, folhas: false },
@@ -45,7 +47,7 @@ export const PORTAS = Object.freeze([
   { id: "cozinha-depositos", a: "cozinha", b: "depositos", eixo: "z", plano: -8.2, faixa: [14.8, 17.4], largura: 2.6, altura: 3.2, folhas: true, aberta: true },
   { id: "hipostilo-escada", a: "hipostilo", b: null, eixo: "x", plano: -12.6, faixa: [-1.4, 0.6], largura: 2.0, altura: 3.2, folhas: false },
   { id: "patio-jardim", a: "patio", b: "passagem", eixo: "x", plano: 16.4, faixa: [6.2, 8.8], largura: 2.6, altura: 3.4, folhas: true, tranca: "jardim" },
-  { id: "passagem-jardim", a: "passagem", b: "jardim", eixo: "x", plano: 20.0, faixa: [6.2, 8.8], largura: 2.6, altura: 3.4, folhas: true, aberta: true },
+  { id: "passagem-jardim", a: "passagem", b: "jardim", eixo: "x", plano: 27.4, faixa: [6.2, 8.8], largura: 2.6, altura: 3.4, folhas: true, aberta: true },
   { id: "trono-antessala", a: "trono", b: "antessala", eixo: "x", plano: -8.6, faixa: [-18.6, -16.0], largura: 2.6, altura: 3.4, folhas: true, tranca: "apartamentos" },
   { id: "antessala-quarto", a: "antessala", b: "quarto", eixo: "z", plano: -22.0, faixa: [-16.0, -13.4], largura: 2.6, altura: 3.2, folhas: true, aberta: true },
   { id: "quarto-banho", a: "quarto", b: "banho", eixo: "z", plano: -31.6, faixa: [-16.0, -13.4], largura: 2.6, altura: 3.2, folhas: true, aberta: true },
@@ -54,10 +56,12 @@ export const PORTAS = Object.freeze([
 ]);
 
 export const MOVEIS = Object.freeze([
-  { id: "banco-guarda-e", sala: "vestibulo", tipo: "banco", x: -2.6, z: 15.0, giro: Math.PI / 2, solido: true, medidas: [0.55, 0.48, 1.8] },
-  { id: "banco-guarda-d", sala: "vestibulo", tipo: "banco", x: 2.6, z: 15.0, giro: -Math.PI / 2, solido: true, medidas: [0.55, 0.48, 1.8] },
-  { id: "jarro-guarda", sala: "vestibulo", tipo: "jarro", x: -3.2, z: 13.2, giro: 0, solido: false, medidas: [0.4, 0.9, 0.4] },
-  { id: "lanca-guarda", sala: "vestibulo", tipo: "lanceiro", x: 3.2, z: 13.4, giro: 0, solido: true, medidas: [0.4, 2.2, 0.4] },
+  { id: "banco-guarda-e", sala: "vestibulo", tipo: "banco", x: -2.6, z: 18.4, giro: Math.PI / 2, solido: true, medidas: [0.55, 0.48, 1.8] },
+  { id: "banco-guarda-d", sala: "vestibulo", tipo: "banco", x: 2.6, z: 18.4, giro: -Math.PI / 2, solido: true, medidas: [0.55, 0.48, 1.8] },
+  { id: "banco-guarda-e2", sala: "vestibulo", tipo: "banco", x: -2.6, z: 27.6, giro: Math.PI / 2, solido: true, medidas: [0.55, 0.48, 1.8] },
+  { id: "banco-guarda-d2", sala: "vestibulo", tipo: "banco", x: 2.6, z: 27.6, giro: -Math.PI / 2, solido: true, medidas: [0.55, 0.48, 1.8] },
+  { id: "jarro-guarda", sala: "vestibulo", tipo: "jarro", x: -3.2, z: 14.2, giro: 0, solido: false, medidas: [0.4, 0.9, 0.4] },
+  { id: "lanca-guarda", sala: "vestibulo", tipo: "lanceiro", x: 3.2, z: 31.6, giro: 0, solido: true, medidas: [0.4, 2.2, 0.4] },
   { id: "bacia-patio-e", sala: "patio", tipo: "bacia", x: -8.5, z: 6.4, giro: 0, solido: true, medidas: [1.4, 0.7, 1.4] },
   { id: "bacia-patio-d", sala: "patio", tipo: "bacia", x: 8.5, z: 6.4, giro: 0, solido: true, medidas: [1.4, 0.7, 1.4] },
   { id: "braseiro-patio-e", sala: "patio", tipo: "braseiro", x: -4.2, z: 3.2, giro: 0, solido: true, medidas: [0.7, 1.1, 0.7] },
@@ -90,12 +94,12 @@ export const MOVEIS = Object.freeze([
   { id: "braseiro-capela", sala: "capela", tipo: "braseiro", x: -3.6, z: -28.4, giro: 0, solido: true, medidas: [0.7, 1.1, 0.7] },
   { id: "bau-tesouro", sala: "tesouro", tipo: "bau", x: 0, z: -40.6, giro: 0, solido: true, medidas: [1.4, 0.8, 0.7] },
   { id: "ouro-tesouro", sala: "tesouro", tipo: "jarros", x: -3.2, z: -40.8, giro: 0, solido: true, medidas: [1.2, 0.9, 0.7] },
-  { id: "palmeira-jardim", sala: "jardim", tipo: "palmeira", x: 22.6, z: 1.2, giro: 0.4, solido: true, medidas: [0.5, 5.5, 0.5] },
-  { id: "palmeira-jardim-2", sala: "jardim", tipo: "palmeira", x: 36.4, z: 12.6, giro: 1.2, solido: true, medidas: [0.5, 5.2, 0.5] },
-  { id: "palmeira-jardim-3", sala: "jardim", tipo: "palmeira", x: 46.6, z: -2.4, giro: 2.1, solido: true, medidas: [0.5, 5.8, 0.5] },
-  { id: "palmeira-jardim-4", sala: "jardim", tipo: "palmeira", x: 23.8, z: -16.4, giro: 0.7, solido: true, medidas: [0.5, 5.0, 0.5] },
-  { id: "palmeira-jardim-5", sala: "jardim", tipo: "palmeira", x: 44.8, z: -17.2, giro: 1.6, solido: true, medidas: [0.5, 5.4, 0.5] },
-  { id: "palmeira-jardim-6", sala: "jardim", tipo: "palmeira", x: 22.8, z: 12.2, giro: 2.4, solido: true, medidas: [0.5, 5.1, 0.5] },
+  { id: "palmeira-jardim", sala: "jardim", tipo: "palmeira", x: 29.6, z: 1.4, giro: 0.4, solido: true, medidas: [0.5, 5.5, 0.5] },
+  { id: "palmeira-jardim-2", sala: "jardim", tipo: "palmeira", x: 38.6, z: 12.6, giro: 1.2, solido: true, medidas: [0.5, 5.2, 0.5] },
+  { id: "palmeira-jardim-3", sala: "jardim", tipo: "palmeira", x: 46.8, z: -2.6, giro: 2.1, solido: true, medidas: [0.5, 5.8, 0.5] },
+  { id: "palmeira-jardim-4", sala: "jardim", tipo: "palmeira", x: 29.8, z: -16.4, giro: 0.7, solido: true, medidas: [0.5, 5.0, 0.5] },
+  { id: "palmeira-jardim-5", sala: "jardim", tipo: "palmeira", x: 47.2, z: -17.0, giro: 1.6, solido: true, medidas: [0.5, 5.4, 0.5] },
+  { id: "palmeira-jardim-6", sala: "jardim", tipo: "palmeira", x: 29.4, z: 12.4, giro: 2.4, solido: true, medidas: [0.5, 5.1, 0.5] },
   { id: "banco-terraco", sala: "terraco", tipo: "banco", x: 0, z: -8, giro: 0, solido: true, medidas: [1.8, 0.46, 0.5] },
 ]);
 
@@ -117,16 +121,16 @@ export const ESCADA_TERRACO = Object.freeze({
 export const ESCADA_FACHADA = Object.freeze({
   id: "escada-fachada",
   x: [-5.0, 5.0],
-  z0: 28.2,
-  z1: 43.6,
+  z0: 42.4,
+  z1: 59.2,
   y0: PODIO,
   y1: 0,
 });
 
 export const POCOS = Object.freeze([
-  { x: [25.4, 34.2], z: [3.6, 11.4], fundo: PODIO - 2.05, agua: PODIO - 0.48 },
-  { x: [38.0, 47.4], z: [2.8, 10.6], fundo: PODIO - 1.95, agua: PODIO - 0.44 },
-  { x: [29.6, 40.8], z: [-14.8, -7.2], fundo: PODIO - 2.1, agua: PODIO - 0.5 },
+  { x: [36.6, 45.0], z: [-5.6, 2.4], fundo: PODIO - 2.05, agua: PODIO - 0.48 },
+  { x: [44.6, 49.0], z: [9.8, 13.8], fundo: PODIO - 1.95, agua: PODIO - 0.44 },
+  { x: [35.6, 45.2], z: [-16.4, -8.8], fundo: PODIO - 2.1, agua: PODIO - 0.5 },
 ]);
 
 const salaPorId = Object.fromEntries(SALAS.map((s) => [s.id, s]));
@@ -280,13 +284,13 @@ export const BARREIRAS_FIXAS = [
     { x: p.x, z: p.z, y0: p.fundo, y1: p.agua + 0.04 },
   ]),
   { x: [-54, -22.0], z: [-58, -12.2], y0: 0, y1: 20 },
-  { x: [20.0, 54], z: [-58, -20.2], y0: 0, y1: 20 },
+  { x: [27.4, 54], z: [-58, -20.2], y0: 0, y1: 20 },
   { x: [-54, -16.4], z: [1.0, 16.0], y0: 0, y1: 16 },
-  { x: [-54, -18.0], z: [16.0, 28.2], y0: PODIO, y1: PODIO + 15 },
-  { x: [18.0, 54], z: [16.0, 28.2], y0: PODIO, y1: PODIO + 15 },
+  { x: [-54, -18.0], z: [16.0, 42.2], y0: PODIO, y1: PODIO + 15 },
+  { x: [18.0, 54], z: [16.0, 42.2], y0: PODIO, y1: PODIO + 15 },
   { x: [50.2, 54], z: [-20.0, 16.0], y0: 0, y1: 16 },
-  { x: [-16.8, -5.2], z: [21.6, 28.2], y0: 0, y1: 24 },
-  { x: [5.2, 16.8], z: [21.6, 28.2], y0: 0, y1: 24 },
+  { x: [-16.8, -5.7], z: [34.5, 42.2], y0: 0, y1: 24 },
+  { x: [5.7, 16.8], z: [34.5, 42.2], y0: 0, y1: 24 },
 ];
 
 export function barreirasComPortas(abertas = new Set()) {
@@ -308,11 +312,11 @@ export const GRADES = [
   { a: [12.6, TERRACO_Y, -22.0], b: [12.6, TERRACO_Y, 1.0], altura: PEITORIL },
 ];
 
-export const PONTO_INICIAL = [0, 0, 64];
+export const PONTO_INICIAL = [0, 0, 80];
 export const RUMO_INICIAL = rumoDe(0, -1);
 
 export const PONTOS = Object.freeze({
-  dromos: { posicao: [0, 0, 46], rumo: rumoDe(0, -1) },
+  dromos: { posicao: [0, 0, 62], rumo: rumoDe(0, -1) },
   patio: { posicao: [0, PODIO, 6.4], rumo: rumoDe(0, -1) },
   hipostilo: { posicao: [0, PODIO, -5.5], rumo: rumoDe(0, -1) },
   trono: { posicao: [0, PODIO, -15.2], rumo: rumoDe(0, -1) },
@@ -321,15 +325,15 @@ export const PONTOS = Object.freeze({
   quarto: { posicao: [-14.2, PODIO, -26.6], rumo: rumoDe(0, -1) },
   capela: { posicao: [0, PODIO, -28.8], rumo: rumoDe(0, -1) },
   tesouro: { posicao: [0, PODIO, -39.4], rumo: rumoDe(0, -1) },
-  jardim: { posicao: [23.4, PODIO, 7.4], rumo: rumoDe(1, 0) },
+  jardim: { posicao: [29.6, PODIO, 7.4], rumo: rumoDe(1, 0) },
 });
 
 export const ROTA_PUBLICA = [
   PONTO_INICIAL,
-  [0, 0, 46],
-  [0, 0, 43.4],
-  [0, PODIO, 27.4],
-  [0, PODIO, 18],
+  [0, 0, 62],
+  [0, 0, 59.0],
+  [0, PODIO, 41.0],
+  [0, PODIO, 24.0],
   [0, PODIO, 6.4],
   [0, PODIO, -5.5],
   [0, PODIO, -15.2],
@@ -340,7 +344,7 @@ export const ROTA_PUBLICA = [
 
 export const VOLUME_INTERNO = Object.freeze({
   min: [-22.4, PODIO - 0.2, -44.0],
-  max: [22.4, PODIO + 8.4, 22.4],
+  max: [28.0, PODIO + 8.4, 34.6],
 });
 
 export const INTERIORES = SALAS.filter((s) => s.teto);

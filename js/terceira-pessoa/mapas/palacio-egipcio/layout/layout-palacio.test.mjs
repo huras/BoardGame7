@@ -42,8 +42,14 @@ test("rota pública alcança pátio, trono e depósitos", () => {
   for (const p of L.ROTA_PUBLICA) assert.ok(chega(p), `rota ${p}`);
   assert.ok(chega([-17.0, L.PODIO, -0.4]), "pé da escada do terraço");
   assert.ok(chega(L.PONTOS.terraco.posicao), "terraço");
-  assert.ok(chega([0, 0, 43.4]), "pé da escadaria da fachada");
-  assert.ok(chega([0, L.PODIO, 27.4]), "patamar da entrada");
+  assert.ok(chega([0, 0, 59.0]), "pé da escadaria da fachada");
+  assert.ok(chega([0, L.PODIO, 41.0]), "patamar da entrada");
+  assert.ok(chega([0, L.PODIO, 24.0]), "corredor do vestíbulo");
+  assert.ok(L.SALAS.find((s) => s.id === "vestibulo").z[1] - L.SALAS.find((s) => s.id === "vestibulo").z[0] >= 20, "vestíbulo longo");
+  assert.ok(L.SALAS.find((s) => s.id === "passagem").x[1] - L.SALAS.find((s) => s.id === "passagem").x[0] >= 10, "passagem longa");
+  const pocoNoEixo = L.POCOS.some((p) => p.x[0] < 34.2 && p.z[0] < 8.8 && p.z[1] > 6.2);
+  assert.equal(pocoNoEixo, false, "pátio de chegada do jardim livre");
+  assert.equal(chega(L.PONTOS.jardim.posicao), false);
   assert.equal(chega(L.PONTOS.quarto.posicao), false);
   assert.equal(chega(L.PONTOS.tesouro.posicao), false);
 });

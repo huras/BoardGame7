@@ -32,7 +32,7 @@ export function cenaDeLuz(sol = DIRECAO_SOL) {
   if (deFrente > 0.1) emissores.push(emissor([0, PODIO + 0.06, 6], [8, 0, 0], [0, 0, 5], [0, 1, 0], k(quente, 1.6)));
   return {
     caixa: VOLUME_INTERNO,
-    resolucao: [22, 12, 32],
+    resolucao: [24, 12, 42],
     obstaculos: obstaculos(),
     emissores,
     preenchimento: { cima: [0.78, 0.62, 0.4], lado: [0.7, 0.54, 0.34], baixo: [0.62, 0.46, 0.28] },
