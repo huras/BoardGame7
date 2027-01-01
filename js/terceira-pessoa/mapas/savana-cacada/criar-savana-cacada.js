@@ -5,7 +5,7 @@ import { obterQualidade } from "../../menus/render/qualidade.js";
 import { criarCeu } from "../../menus/savana-amanhecer/fundo/ceu.js";
 import { criarRio } from "../../menus/savana-amanhecer/fundo/rio.js";
 import { criarTerreno } from "../../menus/savana-amanhecer/fundo/terreno.js";
-import { ALCANCE } from "../../menus/savana-amanhecer/layout/layout-amanhecer.js";
+import { ALCANCE, NIVEL_AGUA } from "../../menus/savana-amanhecer/layout/layout-amanhecer.js";
 import { criarAtmosfera } from "../../menus/savana-amanhecer/materiais/atmosfera.js";
 import { criarMateriais } from "../../menus/savana-amanhecer/materiais/materiais.js";
 import { PALETA } from "../../menus/savana-amanhecer/materiais/paleta.js";
@@ -14,10 +14,26 @@ import { criarIluminacao } from "../../menus/savana-amanhecer/sistemas/iluminaca
 import { criarCampoZebras } from "./campo-zebras.js";
 import { criarHudCacada } from "./hud-cacada.js";
 import { AREA, PONTO_INICIAL, RUMO_INICIAL, bordaLeste, dentroDaArea } from "./layout-cacada.js";
+import { criarAudioLicao } from "./licao/audio-licao.js";
+import { criarCacadoraNpc } from "./licao/cacadora-npc.js";
+import { criarCameraLicao } from "./licao/camera-licao.js";
+import { criarDialogoLicao, neutralizarEntradaLicao } from "./licao/dialogo-licao.js";
+import { criarDiretorLicao } from "./licao/diretor-licao.js";
+import { criarHudLicao } from "./licao/hud-licao.js";
+import { MARCAS_LICAO } from "./licao/roteiro-licao.js";
 import { colidirSavana, geometriaSavana } from "./terreno-cacada.js";
 import { criarVegetacaoCacada } from "./vegetacao-cacada.js";
 
 const SOMBRA = { distancia: 100, meia: 36, mapa: 2048 };
+/** Altura mínima da câmera sobre o rio, já que ela atravessa o limite invisível da margem. */
+const FOLGA_CAMERA_AGUA = 0.3;
+
+function modoLicao(contexto) {
+  if (contexto?.opcoes?.cena === "licao") return true;
+  if (typeof location === "undefined") return false;
+  const url = new URLSearchParams(location.search);
+  return url.get("mapa") === "savana-cacada" && url.get("cena") === "licao";
+}
 
 /** Pólen que envolve a jogadora, sem sair do lugar no mundo. */
 function envolverPolen(polen) {
@@ -61,7 +77,9 @@ function plantaDaSavana() {
  * @param {Awaited<ReturnType<typeof import("../../fisica-personagem.js").criarFisicaPersonagem>>} fisica
  * @param {import("../../cenario.js").ContextoCenario} contexto
  */
-export function criarSavanaCacada(fisica, { renderer, jogador }) {
+export function criarSavanaCacada(fisica, contexto) {
+  const { renderer, jogador } = contexto;
+  const licao = modoLicao(contexto);
   const grupo = new THREE.Group();
   grupo.name = "savana-cacada";
   const qualidade = { ...obterQualidade("media"), sombra: SOMBRA.mapa };
@@ -100,10 +118,42 @@ export function criarSavanaCacada(fisica, { renderer, jogador }) {
     sol.position.copy(p).addScaledVector(dirLuz, SOMBRA.distancia);
   }
 
-  const zebras = criarCampoZebras({ fisica, jogador, atmosfera });
+  const zebras = criarCampoZebras({
+    fisica,
+    jogador,
+    atmosfera,
+    licao,
+    pontoLicao: licao ? MARCAS_LICAO.zebra : null,
+  });
   grupo.add(zebras.grupo);
   const pai = renderer?.domElement?.parentElement ?? null;
-  const hud = pai ? criarHudCacada(pai) : null;
+  const hud = pai ? criarHudCacada(pai, { licao }) : null;
+  hud?.mostrar(!licao);
+
+  const pontoInicial = new THREE.Vector3(...PONTO_INICIAL);
+  const tamanho = new THREE.Vector2();
+  const vista = new THREE.Vector3();
+
+  let licaoCena = null;
+  if (licao && pai && contexto.animacao) {
+    zebras.rebanho.definirIgnorarCacadora(true);
+    licaoCena = montarLicao({ grupo, pai, contexto, zebras, hud, jogador });
+  }
+
+  const sincronizarVista = ({ camera, foco }) => {
+    licaoCena?.aplicarCamera(camera);
+    camera.getWorldPosition(vista);
+    if (vista.y < NIVEL_AGUA + FOLGA_CAMERA_AGUA) {
+      camera.position.y += NIVEL_AGUA + FOLGA_CAMERA_AGUA - vista.y;
+      camera.updateMatrixWorld();
+      camera.getWorldPosition(vista);
+    }
+    terreno.referencia.copy(vista);
+    vegetacao.seguir(foco);
+  };
+  terreno.referencia.copy(pontoInicial);
+  vegetacao.seguir(pontoInicial);
+  seguirSombra(pontoInicial);
 
   /** Sem névoa e com o detalhe do chão uniforme na foto do mapa. */
   function fotografarSavana() {
@@ -120,23 +170,10 @@ export function criarSavanaCacada(fisica, { renderer, jogador }) {
     };
   }
 
-  const pontoInicial = new THREE.Vector3(...PONTO_INICIAL);
-  const tamanho = new THREE.Vector2();
-  const vista = new THREE.Vector3();
-  const sincronizarVista = ({ camera, foco }) => {
-    camera.getWorldPosition(vista);
-    terreno.referencia.copy(vista);
-    vegetacao.seguir(foco);
-  };
-  terreno.referencia.copy(pontoInicial);
-  vegetacao.seguir(pontoInicial);
-  seguirSombra(pontoInicial);
-
   return {
     grupo,
     ambiente: {
       fundo: new THREE.Color(PALETA.nevoaLonge),
-      /* A savana e as zebras têm névoa própria; esta vale para a jogadora. */
       neblina: { tipo: "exponencial", cor: PALETA.nevoaMeio, densidade: 0.0006 },
       exposicao: 0.95,
       reflexo: ceu.reflexo,
@@ -158,6 +195,7 @@ export function criarSavanaCacada(fisica, { renderer, jogador }) {
       rotuloInimigas: "Zebras",
     },
     inimigos: zebras,
+    capturarEntrada: licaoCena ? (dt, e) => licaoCena.capturarEntrada(dt, e) : null,
     atualizar(dt, quadro) {
       atmosfera.atualizar(dt, false);
       renderer.getDrawingBufferSize(tamanho);
@@ -165,15 +203,159 @@ export function criarSavanaCacada(fisica, { renderer, jogador }) {
       seguirPolen(quadro.foco);
       zebras.atualizar(dt);
       hud?.definir(zebras.cacadas);
+      licaoCena?.atualizar(dt, quadro);
     },
     sincronizarVista,
     seguirSombra,
     liberar() {
+      licaoCena?.liberar();
       hud?.liberar();
       zebras.liberar();
       for (const parte of [efeitos, vegetacao, rio, terreno, luz, ceu, materiais]) parte.liberar();
       grupo.removeFromParent();
       for (const c of colisores) fisica.removerColisor(c);
+    },
+  };
+}
+
+function montarLicao({ grupo, pai, contexto, zebras, hud, jogador }) {
+  const diretor = criarDiretorLicao();
+  const dialogo = criarDialogoLicao(pai);
+  const cameraLicao = criarCameraLicao();
+  const audio = criarAudioLicao({ sintetizador: contexto.efeitos?.sintetizador ?? null });
+  const brekka = criarCacadoraNpc({
+    grupo,
+    animacao: contexto.animacao,
+    posto: MARCAS_LICAO.brekka,
+    rumo: diretor.rumoEncontro + Math.PI,
+  });
+  let pulou = false;
+  let dtCamera = 1 / 60;
+  let jaCacou = false;
+  let dicaCoach = "";
+  let tempoCoach = 0;
+  const olharNpc = new THREE.Vector3();
+
+  function corpoJogador() {
+    return contexto.obterCorpoJogador?.() ?? null;
+  }
+
+  function soltarFalas() {
+    corpoJogador()?.grafo.soltarEspecial();
+    brekka.falar(null);
+  }
+
+  function abrirFala() {
+    const fala = diretor.falaAtual();
+    if (!fala || dialogo.aberto) return;
+    dialogo.abrir(fala, () => {
+      soltarFalas();
+      const proxima = diretor.avancarFala();
+      if (!proxima && !diretor.cinematografica) entrarNaCaca({ teleportar: !jaCacou });
+    });
+    if (fala.quem === "Brika") corpoJogador()?.grafo.tocarEspecial(fala.clipe, { repetir: true });
+    else {
+      corpoJogador()?.grafo.soltarEspecial();
+      brekka.falar(fala.clipe);
+    }
+  }
+
+  function entrarNaCaca({ teleportar = true } = {}) {
+    soltarFalas();
+    dialogo.fechar();
+    cameraLicao.soltar();
+    zebras.rebanho.definirIgnorarCacadora(false);
+    hud?.mostrar(true);
+    hudLicao.definirCena(false);
+    if (teleportar) {
+      const posto = diretor.postoCaca();
+      contexto.levarJogador?.(posto.brika, posto.rumo);
+      brekka.definirPosto(MARCAS_LICAO.brekka, diretor.rumoZebra);
+    }
+    jaCacou = true;
+  }
+
+  function pularCena() {
+    if (!diretor.cinematografica) return;
+    pulou = true;
+    diretor.pular();
+    entrarNaCaca();
+  }
+
+  const hudLicao = criarHudLicao(pai, { aoPular: pularCena });
+  hudLicao.definirCena(true);
+  cameraLicao.definir(diretor.camera);
+
+  return {
+    capturarEntrada(dt, e) {
+      if (!diretor.cinematografica) return false;
+      if (dialogo.aberto) {
+        dialogo.capturar(dt, e);
+        neutralizarEntradaLicao(e);
+        return true;
+      }
+      const mover = diretor.passoAndar(dt, jogador.posicao, contexto.obterGuinada?.() ?? 0);
+      neutralizarEntradaLicao(e);
+      if (diretor.fase === "andar") {
+        e.mover.x = mover.x;
+        e.mover.y = mover.y;
+      }
+      return true;
+    },
+    atualizar(dt, quadro) {
+      dtCamera = dt;
+      audio.atualizar(dt);
+      cameraLicao.definir(diretor.camera);
+      hudLicao.definirCena(diretor.cinematografica);
+      hudLicao.definirDica(diretor.cinematografica ? "" : diretor.dica);
+
+      const brika = jogador.posicao;
+      olharNpc.set(brika.x, brika.y + 1.4, brika.z);
+      if (tempoCoach > 0) {
+        tempoCoach -= dt;
+        if (tempoCoach <= 0) brekka.falar(null);
+      }
+      if (diretor.estado === "caca" || diretor.estado === "pratica") {
+        const zebra = zebras.rebanho.zebras[0];
+        brekka.encarar(dt, zebra?.estado === "caida" ? brika : (zebra?.posicao ?? brika));
+        diretor.observarCaca({ zebra, cacadas: zebras.cacadas, agachado: jogador.agachado });
+        if (diretor.estado === "epilogo") {
+          tempoCoach = 0;
+          abrirFala();
+        } else if (diretor.dica && diretor.dica !== dicaCoach) {
+          dicaCoach = diretor.dica;
+          const clipe = zebra?.estado === "fugir" ? "gritando" : "falando";
+          brekka.falar(clipe);
+          tempoCoach = clipe === "gritando" ? 1.6 : 2.4;
+        }
+      } else if (diretor.estado === "epilogo") {
+        brekka.encarar(dt, brika);
+        abrirFala();
+      } else {
+        if (diretor.fase === "falar") abrirFala();
+        else soltarFalas();
+        if (diretor.estado === "caminhada") brekka.encarar(dt, MARCAS_LICAO.zebra);
+        else brekka.encarar(dt, brika);
+      }
+
+      brekka.animar(dt, { olharPara: diretor.estado === "caminhada" ? null : olharNpc });
+      if (pulou) pulou = false;
+    },
+    aplicarCamera(camera) {
+      if (!cameraLicao.ativa) return;
+      const zebra = zebras.rebanho.zebras[0]?.posicao ?? MARCAS_LICAO.zebra;
+      cameraLicao.aplicar(dtCamera, camera, {
+        brika: jogador.posicao,
+        brekka: brekka.posicao,
+        zebra,
+        rumoBrika: corpoJogador()?.controlador?.rumo ?? RUMO_INICIAL,
+      });
+    },
+    liberar() {
+      dialogo.liberar();
+      hudLicao.liberar();
+      audio.liberar();
+      brekka.liberar();
     },
   };
 }

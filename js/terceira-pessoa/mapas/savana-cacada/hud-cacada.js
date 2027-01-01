@@ -1,11 +1,11 @@
 /** Contador de zebras caçadas e dica dos controles. */
-export function criarHudCacada(pai) {
+export function criarHudCacada(pai, { licao = false } = {}) {
   const caixa = document.createElement("div");
   caixa.className = "cacada-placar";
   caixa.setAttribute("role", "status");
   const titulo = document.createElement("div");
   titulo.className = "cacada-placar__titulo";
-  titulo.textContent = "Zebras caçadas";
+  titulo.textContent = licao ? "Lesson hunt" : "Zebras caçadas";
   const total = document.createElement("div");
   total.className = "cacada-placar__total";
   const dica = document.createElement("div");
@@ -27,5 +27,11 @@ export function criarHudCacada(pai) {
     total.textContent = n;
   };
   definir(0);
-  return { definir, liberar: () => caixa.remove() };
+  return {
+    definir,
+    mostrar(visivel) {
+      caixa.hidden = !visivel;
+    },
+    liberar: () => caixa.remove(),
+  };
 }

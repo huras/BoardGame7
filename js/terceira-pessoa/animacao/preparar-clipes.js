@@ -33,7 +33,20 @@ const CICLICOS = [
 ];
 const VIRADAS = ["virar-esq", "virar-dir", "virar-esq-2", "virar-dir-2", "agachado-virar-esq", "agachado-virar-dir"];
 /** Clipes tocados uma vez, sem análise além da duração. */
-const UNICOS = ["parada", "agachado-parado", "agachar", "levantar", "agachado-para-corrida", "sentada"];
+const UNICOS = [
+  "parada",
+  "agachado-parado",
+  "agachar",
+  "levantar",
+  "agachado-para-corrida",
+  "sentada",
+  "falando",
+  "falando-2",
+  "falando-3",
+  "discutindo",
+  "discutindo-2",
+  "gritando",
+];
 /** Fração da altura final do quadril a partir da qual o levantar do chão já conta como de pé. */
 const FRACAO_DE_PE = 0.9;
 const AMOSTRAS = 64;
@@ -214,6 +227,19 @@ const URLS_LANCA = import.meta.glob("../../../assets/mixamo/lanca-feminino/*.fbx
 /** @returns {Promise<Map<string, THREE.AnimationClip>>} slot → clipe */
 export function carregarPackLanca() {
   return carregarPackOpcional(URLS_LANCA, SLOTS_LANCA, { rotulo: "de lança" });
+}
+
+/** Clipes de conversa em pé, do Female Basic Locomotion Pack. */
+export const SLOTS_FALA = ["falando", "falando-2", "falando-3", "discutindo", "discutindo-2", "gritando"];
+const URLS_FALA = import.meta.glob("../../../assets/mixamo/fala-feminina/*.fbx", {
+  query: "?url",
+  import: "default",
+  eager: true,
+});
+
+/** @returns {Promise<Map<string, THREE.AnimationClip>>} slot → clipe */
+export function carregarPackFala() {
+  return carregarPackOpcional(URLS_FALA, SLOTS_FALA, { rotulo: "de fala" });
 }
 
 export function mapearOssos(raiz) {

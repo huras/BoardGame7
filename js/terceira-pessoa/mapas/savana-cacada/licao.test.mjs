@@ -1,0 +1,106 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import test from "node:test";
+import { criarDiretorLicao, moverRelativo } from "./licao/diretor-licao.js";
+import { FALA_EPILOGO, MARCAS_LICAO, ROTEIRO_LICAO } from "./licao/roteiro-licao.js";
+import { BANDOS, chaoLivre } from "./layout-cacada.js";
+import { ZEBRA, criarRebanho } from "./rebanho-zebras.js";
+
+const SLOTS_FALA = ["falando", "falando-2", "falando-3", "discutindo", "discutindo-2", "gritando"];
+const raiz = new URL("../../../../", import.meta.url);
+const LONGE = { x: 1000, z: 1000, velocidade: 0, agachado: 0 };
+const correr = (r, s, c = LONGE) => {
+  for (let t = 0; t < s; t += 0.05) r.atualizar(0.05, c);
+};
+
+function avancarAteCaca(diretor) {
+  let guarda = 0;
+  while (diretor.cinematografica && guarda++ < 40) {
+    if (diretor.fase === "andar") {
+      diretor.passoAndar(0.016, diretor.destino, 0);
+      continue;
+    }
+    diretor.avancarFala();
+  }
+}
+
+test("marcas da lição ficam em chão livre", () => {
+  for (const [nome, p] of Object.entries(MARCAS_LICAO)) {
+    assert.ok(chaoLivre(p.x, p.z, 1.2), `${nome} bloqueada em ${p.x}, ${p.z}`);
+  }
+});
+
+test("o roteiro usa só os clipes de fala carregados", () => {
+  const clipes = new Set(SLOTS_FALA);
+  for (const bloco of ROTEIRO_LICAO) {
+    for (const fala of bloco.falas) assert.ok(clipes.has(fala.clipe), fala.clipe);
+  }
+  for (const fala of FALA_EPILOGO) assert.ok(clipes.has(fala.clipe), fala.clipe);
+  for (const slot of SLOTS_FALA) {
+    assert.ok(fs.existsSync(new URL(`assets/mixamo/fala-feminina/${slot}.fbx`, raiz)), slot);
+  }
+  const fonte = fs.readFileSync(new URL("js/terceira-pessoa/animacao/preparar-clipes.js", raiz), "utf8");
+  for (const slot of SLOTS_FALA) assert.match(fonte, new RegExp(`"${slot}"`));
+});
+
+test("o diretor caminha, encontra, avista e libera a caça", () => {
+  const diretor = criarDiretorLicao();
+  assert.equal(diretor.estado, "caminhada");
+  assert.equal(diretor.fase, "andar");
+  assert.equal(diretor.camera, "seguir");
+  avancarAteCaca(diretor);
+  assert.equal(diretor.estado, "caca");
+  assert.equal(diretor.cinematografica, false);
+  assert.equal(diretor.camera, null);
+  assert.match(diretor.dica, /Crouch/);
+});
+
+test("pular a cena cai na caçada com as irmãs no posto", () => {
+  const diretor = criarDiretorLicao();
+  diretor.pular();
+  assert.equal(diretor.estado, "caca");
+  assert.equal(diretor.fase, "livre");
+  const posto = diretor.postoCaca();
+  assert.equal(posto.brika.x, MARCAS_LICAO.caca.x);
+  assert.equal(posto.brekka.x, MARCAS_LICAO.brekka.x);
+});
+
+test("o abate abre o epílogo e depois a prática", () => {
+  const diretor = criarDiretorLicao();
+  diretor.pular();
+  diretor.observarCaca({ zebra: { estado: "pastar", posicao: MARCAS_LICAO.zebra }, cacadas: 0, agachado: false });
+  diretor.observarCaca({ zebra: { estado: "caida", posicao: MARCAS_LICAO.zebra }, cacadas: 1, agachado: false });
+  assert.equal(diretor.estado, "epilogo");
+  assert.equal(diretor.falaAtual().quem, "Brekka");
+  diretor.avancarFala();
+  assert.equal(diretor.estado, "pratica");
+  assert.equal(diretor.cinematografica, false);
+});
+
+test("o movimento roteirizado inverte o eixo da câmera orbital", () => {
+  const saida = moverRelativo(0, 1, 0);
+  assert.ok(Math.abs(saida.x) < 1e-6);
+  assert.ok(saida.y < -0.9);
+});
+
+test("a caçada livre continua com os cinco bandos", () => {
+  const r = criarRebanho();
+  assert.equal(r.zebras.length, BANDOS.length * ZEBRA.porBando);
+  assert.equal(r.bandos.length, BANDOS.length);
+  assert.equal(r.ignorandoCacadora, false);
+});
+
+test("a lição tem uma zebra, ignora a caçadora na cena e renasce longe se fugir", () => {
+  const r = criarRebanho({ licao: true, pontoLicao: MARCAS_LICAO.zebra });
+  assert.equal(r.zebras.length, 1);
+  assert.equal(r.bandos.length, 1);
+  r.definirIgnorarCacadora(true);
+  const z = r.zebras[0];
+  correr(r, 1.2, { x: z.posicao.x + 4, z: z.posicao.z, velocidade: 4, agachado: 0 });
+  assert.equal(z.estado, "pastar");
+  r.definirIgnorarCacadora(false);
+  const cacadora = { x: z.posicao.x + 3, z: z.posicao.z, velocidade: 4, agachado: 0 };
+  correr(r, ZEBRA.tempoFuga + 0.4, cacadora);
+  assert.notEqual(z.estado, "caida");
+  assert.ok(Math.hypot(z.posicao.x - cacadora.x, z.posicao.z - cacadora.z) > 20);
+});

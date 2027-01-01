@@ -117,6 +117,13 @@ test("o campo de zebras recebe a lança e assusta com o erro", () => {
   campo.liberar();
 });
 
+test("a caçada livre mantém os cinco bandos de quatro zebras", () => {
+  const r = criarRebanho();
+  assert.equal(r.bandos.length, BANDOS.length);
+  assert.equal(r.zebras.length, BANDOS.length * ZEBRA.porBando);
+  assert.equal(r.ignorandoCacadora, false);
+});
+
 test("a zebra expõe os pivôs", () => {
   const { pivos, disposaveis } = criarZebraLowPoly();
   assert.equal(pivos.pernas.length, 4);

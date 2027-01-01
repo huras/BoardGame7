@@ -8,10 +8,10 @@ const VIDA = 1;
  * Bandos de zebras no lugar das inimigas: a lança as enxerga e elas aparecem no minimapa,
  * sem ligar o HUD de combate.
  */
-export function criarCampoZebras({ fisica, jogador, atmosfera }) {
+export function criarCampoZebras({ fisica, jogador, atmosfera, licao = false, pontoLicao = null }) {
   const grupo = new THREE.Group();
   grupo.name = "savana-cacada:zebras";
-  const rebanho = criarRebanho();
+  const rebanho = criarRebanho(licao ? { licao: true, pontoLicao: pontoLicao ?? undefined } : {});
   const modelo = criarModeloZebra(atmosfera);
   const porHandle = new Map();
   const travaveis = [];

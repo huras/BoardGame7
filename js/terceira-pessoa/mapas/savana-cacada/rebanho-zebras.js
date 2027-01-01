@@ -63,14 +63,16 @@ export function sortearLonge(de, s, minimo = ZEBRA.distanciaRenascer) {
 }
 
 /** Comportamento dos bandos de zebras e contagem da caçada. */
-export function criarRebanho({ semente = 77 } = {}) {
+export function criarRebanho({ semente = 77, licao = false, pontoLicao = BANDOS[0] } = {}) {
   let s = criarSorteio(semente);
-  const bandos = BANDOS.map((b) => ({ x: b.x, z: b.z, membros: [] }));
+  const bandos = (licao ? [pontoLicao] : BANDOS).map((b) => ({ x: b.x, z: b.z, membros: [] }));
   const zebras = [];
   let cacadas = 0;
+  let ignorarCacadora = false;
+  const porBando = licao ? 1 : ZEBRA.porBando;
 
   for (const bando of bandos) {
-    for (let i = 0; i < ZEBRA.porBando; i += 1) {
+    for (let i = 0; i < porBando; i += 1) {
       const z = { bando, estado: "pastar", posicao: { x: 0, y: 0, z: 0 }, rumo: 0, velocidade: 0, tempo: 0, pasto: { x: 0, z: 0 }, destino: null, ameaca: { x: 0, z: 0 }, espera: 0, atraso: 0, lado: 1, geracao: 0 };
       bando.membros.push(z);
       zebras.push(z);
@@ -105,9 +107,11 @@ export function criarRebanho({ semente = 77 } = {}) {
     s = criarSorteio(semente);
     cacadas = 0;
     bandos.forEach((b, i) => {
-      b.x = BANDOS[i].x;
-      b.z = BANDOS[i].z;
-      for (const z of b.membros) colocar(z, sortearPerto(b.x, b.z, ZEBRA.raioPasto, s) ?? b);
+      const origem = licao ? pontoLicao : BANDOS[i];
+      b.x = origem.x;
+      b.z = origem.z;
+      const posto = licao ? (chaoLivre(origem.x, origem.z, 1.2) ? origem : sortearPerto(origem.x, origem.z, ZEBRA.raioPasto, s) ?? origem) : (sortearPerto(b.x, b.z, ZEBRA.raioPasto, s) ?? b);
+      for (const z of b.membros) colocar(z, posto);
     });
   }
   reiniciar();
@@ -227,7 +231,9 @@ export function criarRebanho({ semente = 77 } = {}) {
 
   /** @param {{ x: number, z: number, velocidade: number, agachado: number }} c */
   function atualizar(dt, c) {
-    const alcance = alcancePercepcao(c);
+    const cacadora = ignorarCacadora ? { x: 1e4, z: 1e4, velocidade: 0, agachado: 0 } : c;
+    const alcance = alcancePercepcao(cacadora);
+    c = cacadora;
     for (const z of zebras) {
       z.tempo += dt;
       const d = Math.hypot(c.x - z.posicao.x, c.z - z.posicao.z);
@@ -270,6 +276,10 @@ export function criarRebanho({ semente = 77 } = {}) {
         const fuga = Math.atan2(z.posicao.x - z.ameaca.x, z.posicao.z - z.ameaca.z);
         andar(z, dt, rumoLivre(z, fuga, 6), ZEBRA.galope, 3.2);
         if (z.tempo > ZEBRA.tempoFuga) {
+          if (licao && !ignorarCacadora) {
+            colocar(z, sortearLonge(c, s));
+            continue;
+          }
           z.pasto.x = z.posicao.x;
           z.pasto.z = z.posicao.z;
           z.espera = 2;
@@ -336,6 +346,12 @@ export function criarRebanho({ semente = 77 } = {}) {
     reiniciar,
     get cacadas() {
       return cacadas;
+    },
+    definirIgnorarCacadora(valor) {
+      ignorarCacadora = !!valor;
+    },
+    get ignorandoCacadora() {
+      return ignorarCacadora;
     },
   };
 }

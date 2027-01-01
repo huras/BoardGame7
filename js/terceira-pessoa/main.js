@@ -1,6 +1,7 @@
 import { criarJogoTerceiraPessoa } from "./jogo-terceira-pessoa.js";
 import { MAPAS, MAPA_PADRAO } from "./mapas.js";
 import { CORPOS, corposPorGrupo } from "./corpos.js";
+import { anexarLancaCaca } from "./personagem-jogavel.js";
 
 const canvas = document.querySelector("[data-canvas-jogo]");
 const elStatus = document.querySelector("[data-status]");
@@ -33,6 +34,7 @@ const personagens = new Map();
 const carregando = new Map();
 let pedido = 0;
 let corpoAtual = null;
+let licaoCaca = false;
 
 function obterCorpo(id) {
   if (personagens.has(id)) return personagens.get(id);
@@ -66,6 +68,7 @@ async function escolherCorpo(jogo, id) {
       personagem = await personagem;
     }
     if (meu !== pedido) return corpoAtual;
+    if (licaoCaca && id === "brika") anexarLancaCaca(personagem);
     jogo.trocarPersonagem(personagem);
     corpoAtual = id;
     avisar("");
@@ -112,7 +115,9 @@ async function iniciar() {
   ligarAjuda();
   const url = new URL(location.href);
   const mapaInicial = MAPAS[url.searchParams.get("mapa")] ? url.searchParams.get("mapa") : MAPA_PADRAO;
-  const inicial = CORPOS[url.searchParams.get("corpo")] ? url.searchParams.get("corpo") : (MAPAS[mapaInicial].corpo ?? CORPO_PADRAO);
+  const cena = url.searchParams.get("cena") ?? "";
+  licaoCaca = mapaInicial === "savana-cacada" && cena === "licao";
+  const inicial = licaoCaca ? "brika" : (CORPOS[url.searchParams.get("corpo")] ? url.searchParams.get("corpo") : (MAPAS[mapaInicial].corpo ?? CORPO_PADRAO));
   for (const { rotulo, corpos } of corposPorGrupo()) {
     const grupo = document.createElement("optgroup");
     grupo.label = rotulo;
@@ -135,6 +140,7 @@ async function iniciar() {
       inimigos: url.searchParams.get("inimigos") !== "0",
       dificuldade: url.searchParams.get("dificuldade") ?? "normal",
       modo: url.searchParams.get("modo") ?? "fuga",
+      cena,
     },
   });
   const mostrarCorpo = (id) => {
@@ -156,12 +162,13 @@ async function iniciar() {
   }
 
   ligarSeletor(elCorpo, url, "corpo", async (id) => {
-    const emUso = await escolherCorpo(jogo, id);
-    if (elCorpo.value === id) mostrarCorpo(emUso);
+    const pedidoCorpo = licaoCaca ? "brika" : id;
+    const emUso = await escolherCorpo(jogo, pedidoCorpo);
+    if (elCorpo.value === id || licaoCaca) mostrarCorpo(emUso);
   });
   ligarSeletor(elMapa, url, "mapa", async (id) => {
     jogo.trocarMapa(id);
-    const corpo = MAPAS[id]?.corpo;
+    const corpo = licaoCaca && id === "savana-cacada" ? "brika" : MAPAS[id]?.corpo;
     if (corpo && corpo !== corpoAtual) {
       if (elCorpo) elCorpo.value = corpo;
       mostrarCorpo(await escolherCorpo(jogo, corpo));

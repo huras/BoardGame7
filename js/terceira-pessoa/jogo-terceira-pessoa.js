@@ -5,6 +5,7 @@ import {
   carregarPackCombate,
   carregarPackEscada,
   carregarPackExtras,
+  carregarPackFala,
   carregarPackLanca,
   carregarPackLocomocao,
   carregarPackPilotagem,
@@ -126,7 +127,7 @@ export async function criarJogoTerceiraPessoa({
   });
 
   aoAvisar("Carregando animações…");
-  const [pack, clipesCombate, clipesExtras, clipesPilotagem, clipesEscada, clipesBorda, clipesLanca, clipesEspada] = await Promise.all([
+  const [pack, clipesCombate, clipesExtras, clipesPilotagem, clipesEscada, clipesBorda, clipesLanca, clipesEspada, clipesFala] = await Promise.all([
     carregarPackLocomocao(PASTA_LOCOMOCAO),
     carregarPackCombate(),
     carregarPackExtras(),
@@ -135,8 +136,9 @@ export async function criarJogoTerceiraPessoa({
     carregarPackBorda(),
     carregarPackLanca(),
     carregarPackEspada(),
+    carregarPackFala(),
   ]);
-  for (const [nome, clipe] of [...clipesExtras, ...clipesPilotagem, ...clipesEscada, ...clipesBorda]) pack.clipes.set(nome, clipe);
+  for (const [nome, clipe] of [...clipesExtras, ...clipesPilotagem, ...clipesEscada, ...clipesBorda, ...clipesFala]) pack.clipes.set(nome, clipe);
   const fonte = lerFonteMixamo(pack.raiz);
   // O reprodutor e as inimigas clonam o esqueleto ainda em repouso, antes de o grafo tocar nele.
   const reprodutor = clipesCombate.size ? criarReprodutorCombate(pack.raiz, clipesCombate) : null;
@@ -161,9 +163,12 @@ export async function criarJogoTerceiraPessoa({
     efeitos,
     jogador,
     animacao: { molde: moldeInimigas, analise },
-    opcoes: { inimigos: true, dificuldade: "normal", ...opcoesInimigos },
+    opcoes: { inimigos: true, dificuldade: "normal", cena: "", ...opcoesInimigos },
     botasColetadas: () => botasColetadas,
     vestir: (id) => vestirCorpo(id),
+    obterGuinada: () => cameraOrbital?.guinada ?? 0,
+    obterCorpoJogador: () => atual,
+    levarJogador: (posicao, rumo) => levarPara(posicao, rumo),
     aoGanharFoguete() {
       botasColetadas = true;
       const personagem = atual?.personagem;

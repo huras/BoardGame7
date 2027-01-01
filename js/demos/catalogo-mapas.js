@@ -20,12 +20,23 @@ const MAPAS_DEMOS = [
   ["arena", "Arena Murada", "Chão liso cercado por muros para testar movimento e combate.", ["teste"]],
 ];
 
-export const demosMapas = MAPAS_DEMOS.map(([mapa, titulo, descricao, tags]) => ({
-  mapa,
-  arquivo: `terceira-pessoa.html?mapa=${mapa}`,
-  capa: `assets/demos/mapas/${mapa}.webp`,
-  titulo,
-  descricao,
-  categoria: "mapas",
-  tags: ["mapa", ...tags],
-}));
+export const demosMapas = [
+  ...MAPAS_DEMOS.map(([mapa, titulo, descricao, tags]) => ({
+    mapa,
+    arquivo: `terceira-pessoa.html?mapa=${mapa}`,
+    capa: `assets/demos/mapas/${mapa}.webp`,
+    titulo,
+    descricao,
+    categoria: "mapas",
+    tags: ["mapa", ...tags],
+  })),
+  {
+    mapa: "savana-cacada",
+    arquivo: "terceira-pessoa.html?mapa=savana-cacada&cena=licao&corpo=brika",
+    capa: "assets/demos/mapas/savana-cacada.webp",
+    titulo: "Lição de Caça · Brika e Brekka",
+    descricao: "Cena na savana: Brika procura a irmã, as duas conversam e a jogadora caça uma zebra com a lição da lança.",
+    categoria: "mapas",
+    tags: ["mapa", "caça", "cena"],
+  },
+];

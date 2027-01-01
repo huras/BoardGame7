@@ -44,6 +44,10 @@
   opacity: 0.9;
 }
 
+.cacada-placar[hidden] {
+  display: none;
+}
+
 .cacada-placar__dica kbd {
   padding: 0 0.3rem;
   font-family: inherit;

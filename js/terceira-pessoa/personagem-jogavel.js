@@ -4,6 +4,7 @@ import { criarPrincesa } from "../manequim-lowpoly/malha-princesa.js";
 import { criarBrekka, criarBrika, criarChefeGoblin } from "../manequim-lowpoly/malha-goblins.js";
 import { criarCacadora } from "../manequim-lowpoly/malha-cacadoras.js";
 import { criarGuerreira } from "../manequim-lowpoly/malha-guerreira.js";
+import { criarLanca } from "../manequim-lowpoly/lanca.js";
 import { criarDamaVeu } from "../manequim-lowpoly/malha-dama-veu.js";
 import { criarDemoniaAmarela, criarDemoniaRoxa, criarDemoniaVerde } from "../manequim-lowpoly/malha-demonias.js";
 import { criarPrincesaLilas } from "../manequim-lowpoly/malha-princesa-lilas.js";
@@ -131,6 +132,22 @@ export function criarPersonagemBrekka() {
 export function criarPersonagemBrika() {
   const brika = criarBrika();
   return { ...montarPersonagem("brika", brika, [brika.cabelo]), pecas: brika.pecas };
+}
+
+/** Coloca a lança de caça na Brika da lição, sem mudar a vitrine da aldeia. */
+export function anexarLancaCaca(personagem) {
+  if (!personagem || personagem.lanca) return personagem;
+  const lanca = criarLanca();
+  personagem.grupo.add(lanca.grupo);
+  personagem.lanca = { ...lanca, tronco: personagem.articulacoes.Spine2 };
+  personagem.disposaveis.push(...lanca.disposaveis);
+  personagem.pecas = {
+    ...(personagem.pecas ?? {}),
+    "lanca-savana": (vestida) => {
+      lanca.grupo.visible = vestida;
+    },
+  };
+  return personagem;
 }
 
 /** Chefe goblin, de cabelo cacheado com física e traje de contas. */

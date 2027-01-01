@@ -31,7 +31,9 @@ test("todo mapa da terceira pessoa tem um atalho", () => {
   const bloco = fonte.slice(fonte.indexOf("export const MAPAS"), fonte.indexOf("export const MAPA_PADRAO"));
   const mapas = [...bloco.matchAll(/^ {2}"?([\w-]+)"?: \{/gm)].map((m) => m[1]);
   assert.ok(mapas.length > 0);
-  assert.deepEqual(demosMapas.map((d) => d.mapa).sort(), mapas.sort());
+  assert.deepEqual([...new Set(demosMapas.map((d) => d.mapa))].sort(), mapas.sort());
+  assert.ok(demosMapas.some((d) => d.arquivo === "terceira-pessoa.html?mapa=savana-cacada&cena=licao&corpo=brika"));
+  assert.ok(demosMapas.some((d) => d.titulo === "Lição de Caça · Brika e Brekka"));
 });
 
 test("toda capa declarada existe", () => {

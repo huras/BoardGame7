@@ -1,0 +1,135 @@
+/* Lição de caça: letterbox, diálogo e dica da Brekka. */
+
+.licao-hud,
+.licao-dialogo {
+  --licao-ouro: #e0b56a;
+  --licao-texto: #f6efe4;
+  --licao-suave: #c4b49a;
+  box-sizing: border-box;
+  font-family: var(--fonte-corpo, "Nunito Sans", sans-serif);
+  color: var(--licao-texto);
+  user-select: none;
+}
+
+.licao-hud {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  pointer-events: none;
+}
+
+.licao-hud__barra {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 0;
+  background: #070605;
+  transition: height 0.45s ease;
+}
+
+.licao-hud--cena .licao-hud__barra {
+  height: 9vh;
+}
+
+.licao-hud__barra--topo {
+  top: 0;
+}
+
+.licao-hud__barra--base {
+  bottom: 0;
+}
+
+.licao-hud__pular {
+  pointer-events: auto;
+  position: absolute;
+  z-index: 20;
+  top: calc(10vh + 0.6rem);
+  right: 1rem;
+  padding: 0.35rem 0.75rem;
+  border: 1px solid rgb(224 181 106 / 55%);
+  border-radius: 0.3rem;
+  font: inherit;
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--licao-ouro);
+  background: rgb(12 10 8 / 72%);
+  cursor: pointer;
+}
+
+.licao-hud__pular[hidden],
+.licao-hud__dica[hidden],
+.licao-dialogo[hidden] {
+  display: none;
+}
+
+.licao-hud__dica {
+  position: absolute;
+  left: 50%;
+  bottom: calc(1.2rem + var(--safe-bottom, 0px));
+  max-width: min(36rem, calc(100vw - 2rem));
+  padding: 0.45rem 0.9rem;
+  translate: -50% 0;
+  border-radius: 0.4rem;
+  font-size: 0.92rem;
+  text-align: center;
+  background: rgb(20 14 10 / 78%);
+  box-shadow: inset 0 0 0 1px rgb(224 181 106 / 35%);
+}
+
+.licao-dialogo {
+  position: absolute;
+  inset: 0;
+  z-index: 16;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 1rem 1rem calc(11vh + var(--safe-bottom, 0px));
+  background: linear-gradient(0deg, rgb(8 6 4 / 55%), transparent 42%);
+  pointer-events: none;
+}
+
+.licao-dialogo__caixa {
+  pointer-events: auto;
+  cursor: pointer;
+  width: min(42rem, 100%);
+  padding: 0.95rem 1.2rem 0.75rem;
+  border: 1px solid rgb(224 181 106 / 50%);
+  border-radius: 0.45rem;
+  background: rgb(16 12 9 / 92%);
+  box-shadow: 0 1rem 2.2rem rgb(0 0 0 / 45%);
+}
+
+.licao-dialogo__nome {
+  display: flex;
+  align-items: baseline;
+  gap: 0.65rem;
+}
+
+.licao-dialogo__quem {
+  font-family: var(--fonte-display, "Cinzel", serif);
+  font-size: 1.12rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--licao-ouro);
+}
+
+.licao-dialogo__papel {
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--licao-suave);
+}
+
+.licao-dialogo__texto {
+  min-height: 3em;
+  margin: 0.45rem 0 0.55rem;
+  font-size: 1.06rem;
+  line-height: 1.5;
+}
+
+.licao-dialogo__dica {
+  font-size: 0.72rem;
+  color: var(--licao-suave);
+  text-align: right;
+}
