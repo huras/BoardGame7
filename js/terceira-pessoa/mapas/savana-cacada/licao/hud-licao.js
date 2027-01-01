@@ -27,6 +27,7 @@ export function criarHudLicao(pai, { aoPular } = {}) {
   return {
     definirCena(ativa) {
       raiz.classList.toggle("licao-hud--cena", !!ativa);
+      pai.classList.toggle("licao-cena-ativa", !!ativa);
       pular.hidden = !ativa;
     },
     definirDica(texto) {
@@ -36,6 +37,7 @@ export function criarHudLicao(pai, { aoPular } = {}) {
     liberar() {
       window.removeEventListener("keydown", tecla);
       window.removeEventListener("keyup", tecla);
+      pai.classList.remove("licao-cena-ativa");
       raiz.remove();
     },
   };

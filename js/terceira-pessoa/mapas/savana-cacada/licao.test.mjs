@@ -47,7 +47,8 @@ test("o diretor caminha, encontra, avista e libera a caça", () => {
   const diretor = criarDiretorLicao();
   assert.equal(diretor.estado, "caminhada");
   assert.equal(diretor.fase, "andar");
-  assert.equal(diretor.camera, "seguir");
+  assert.equal(diretor.camera, "abre");
+  assert.equal(diretor.brekkaVisivel, false);
   avancarAteCaca(diretor);
   assert.equal(diretor.estado, "caca");
   assert.equal(diretor.cinematografica, false);
@@ -75,6 +76,38 @@ test("o abate abre o epílogo e depois a prática", () => {
   diretor.avancarFala();
   assert.equal(diretor.estado, "pratica");
   assert.equal(diretor.cinematografica, false);
+});
+
+test("o roteiro alterna planos de corpo, rosto, ombro e lente longa", () => {
+  const diretor = criarDiretorLicao();
+  const planos = new Set();
+  let guarda = 0;
+  while (diretor.cinematografica && guarda++ < 40) {
+    if (diretor.camera) planos.add(diretor.camera);
+    if (diretor.fase === "andar") {
+      diretor.passoAndar(0.016, diretor.destino, 0);
+      continue;
+    }
+    diretor.avancarFala();
+  }
+  for (const plano of ["abre", "seguir", "rosto", "corpo", "dois", "ombro", "ombro-inverso", "revelar", "longe"]) {
+    assert.ok(planos.has(plano), plano);
+  }
+});
+
+test("a caminhada esconde a Brekka e o encontro revela o plano", () => {
+  const diretor = criarDiretorLicao();
+  diretor.passoAndar(0.016, diretor.destino, 0);
+  assert.equal(diretor.fase, "falar");
+  assert.equal(diretor.camera, "rosto");
+  diretor.avancarFala();
+  assert.equal(diretor.fase, "andar");
+  assert.equal(diretor.camera, "seguir");
+  diretor.passoAndar(0.016, diretor.destino, 0);
+  diretor.avancarFala();
+  assert.equal(diretor.estado, "encontro");
+  assert.equal(diretor.brekkaVisivel, true);
+  assert.equal(diretor.camera, "revelar");
 });
 
 test("o movimento roteirizado inverte o eixo da câmera orbital", () => {

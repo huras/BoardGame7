@@ -25,6 +25,7 @@ export function criarDiretorLicao() {
   let dica = "";
   let epilogoFeito = false;
   let cacadasAntes = 0;
+  let cameraAndar = "abre";
   const mover = { x: 0, y: 0 };
 
   function blocoAtual() {
@@ -56,9 +57,11 @@ export function criarDiretorLicao() {
     if (atual.falas[0]?.anda) {
       fase = "andar";
       destino = MARCAS_LICAO[atual.falas[0].anda];
+      cameraAndar = atual.cameraAndar ?? atual.camera ?? "seguir";
     } else if (atual.anda) {
       fase = "andar";
       destino = MARCAS_LICAO[atual.anda];
+      cameraAndar = atual.cameraAndar ?? "seguir";
     } else {
       fase = "falar";
     }
@@ -72,6 +75,7 @@ export function criarDiretorLicao() {
       if (prox.anda) {
         fase = "andar";
         destino = MARCAS_LICAO[prox.anda];
+        cameraAndar = blocoAtual()?.cameraAndar === "abre" ? "seguir" : (blocoAtual()?.cameraAndar ?? "seguir");
       } else fase = "falar";
       return falaAtual();
     }
@@ -103,8 +107,11 @@ export function criarDiretorLicao() {
     },
     get camera() {
       if (estado === "caca" || estado === "pratica") return null;
-      if (estado === "epilogo") return "dois";
-      return blocoAtual()?.camera ?? "seguir";
+      if (fase === "andar") return cameraAndar;
+      return falaAtual()?.camera ?? blocoAtual()?.camera ?? "seguir";
+    },
+    get brekkaVisivel() {
+      return estado !== "caminhada";
     },
     get cinematografica() {
       return estado !== "caca" && estado !== "pratica";

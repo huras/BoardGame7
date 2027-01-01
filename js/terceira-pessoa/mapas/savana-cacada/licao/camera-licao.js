@@ -2,25 +2,36 @@ import * as THREE from "three";
 
 const olhar = new THREE.Vector3();
 const desejada = new THREE.Vector3();
-const frente = new THREE.Vector3();
+const cabecaFalante = new THREE.Vector3();
+const cabecaBrikaTmp = new THREE.Vector3();
+const cabecaBrekkaTmp = new THREE.Vector3();
+
+/** Altura da cabeça da goblin, medida do pé da cápsula. */
+const ALTURA_CABECA = 1.32;
 
 function rumoDe(a, b) {
   return Math.atan2(b.x - a.x, b.z - a.z);
 }
 
+function pontoCabeca(cabeca, corpo, saida, dy = 0) {
+  if (cabeca) return saida.set(cabeca.x, cabeca.y + dy, cabeca.z);
+  return saida.set(corpo.x, corpo.y + ALTURA_CABECA + dy, corpo.z);
+}
+
+function frenteDe(p, y, rumo, dist, saida) {
+  return saida.set(p.x + Math.sin(rumo) * dist, y, p.z + Math.cos(rumo) * dist);
+}
+
 /**
- * Planos da lição: segue a caminhada, dois personagens, ombro e lente longa na zebra.
+ * Planos da lição: abertura, corpo, rosto, dois, ombros, revelação e lente longa.
  */
 export function criarCameraLicao() {
   let plano = null;
   let mistura = 0;
+  let posePronta = false;
   const atual = { fov: 58 };
   const poseCena = { posicao: new THREE.Vector3(), quaternion: new THREE.Quaternion(), fov: 50 };
   const poseOrbital = { posicao: new THREE.Vector3(), quaternion: new THREE.Quaternion() };
-
-  function alvoCabeca(p, saida) {
-    return saida.set(p.x, p.y + 1.42, p.z);
-  }
 
   return {
     definir(nome) {
@@ -32,11 +43,14 @@ export function criarCameraLicao() {
     /**
      * @param {number} dt
      * @param {THREE.PerspectiveCamera} camera
-     * @param {{ brika: {x,y,z}, brekka: {x,y,z}, zebra: {x,y,z}, rumoBrika: number }} quadro
+     * @param {{ brika: {x,y,z}, brekka: {x,y,z}, zebra: {x,y,z}, rumoBrika: number, rumoBrekka: number, quem?: string, cabecaBrika?: {x,y,z}, cabecaBrekka?: {x,y,z} }} quadro
      */
     aplicar(dt, camera, quadro) {
       if (!plano) {
-        if (mistura <= 0) return;
+        if (mistura <= 0) {
+          posePronta = false;
+          return;
+        }
         poseOrbital.posicao.copy(camera.position);
         poseOrbital.quaternion.copy(camera.quaternion);
         const fovOrbital = camera.fov;
@@ -46,49 +60,91 @@ export function criarCameraLicao() {
         camera.fov = fovOrbital + (poseCena.fov - fovOrbital) * mistura;
         camera.updateProjectionMatrix();
         camera.updateMatrixWorld();
+        if (mistura <= 0) posePronta = false;
         return;
       }
+      if (!posePronta) {
+        poseCena.posicao.copy(camera.position);
+        poseCena.quaternion.copy(camera.quaternion);
+        poseCena.fov = camera.fov;
+        atual.fov = camera.fov;
+        posePronta = true;
+      }
       mistura = Math.min(1, mistura + dt * 2.2);
-      const { brika, brekka, zebra, rumoBrika } = quadro;
+      const { brika, brekka, zebra, rumoBrika, rumoBrekka, quem } = quadro;
+      const falaBrekka = quem === "Brekka";
+      const falante = falaBrekka ? brekka : brika;
+      const rumoFala = falaBrekka ? rumoBrekka : rumoBrika;
+      pontoCabeca(quadro.cabecaBrika, brika, cabecaBrikaTmp);
+      pontoCabeca(quadro.cabecaBrekka, brekka, cabecaBrekkaTmp);
+      pontoCabeca(falaBrekka ? quadro.cabecaBrekka : quadro.cabecaBrika, falante, cabecaFalante);
       let fov = 50;
-      if (plano === "seguir") {
-        const r = rumoBrika;
-        desejada.set(brika.x - Math.sin(r) * 4.4, brika.y + 2.15, brika.z - Math.cos(r) * 4.4);
-        alvoCabeca(brika, olhar);
-        fov = 48;
+      if (plano === "abre") {
+        const r = rumoBrika + 0.85;
+        desejada.set(brika.x - Math.sin(r) * 6.2, brika.y + 2.15, brika.z - Math.cos(r) * 6.2);
+        olhar.set(brika.x, brika.y + 1.05, brika.z);
+        fov = 50;
+      } else if (plano === "seguir") {
+        const r = rumoBrika + 0.35;
+        desejada.set(brika.x - Math.sin(r) * 3.3, brika.y + 1.62, brika.z - Math.cos(r) * 3.3);
+        olhar.set(cabecaBrikaTmp.x, cabecaBrikaTmp.y - 0.12, cabecaBrikaTmp.z);
+        fov = 42;
+      } else if (plano === "corpo") {
+        frenteDe(falante, cabecaFalante.y + 0.08, rumoFala + 0.72, 2.55, desejada);
+        olhar.set(cabecaFalante.x, cabecaFalante.y - 0.22, cabecaFalante.z);
+        fov = 36;
+      } else if (plano === "rosto") {
+        frenteDe(falante, cabecaFalante.y + 0.03, rumoFala + 0.32, 1.48, desejada);
+        olhar.set(cabecaFalante.x, cabecaFalante.y - 0.04, cabecaFalante.z);
+        fov = 30;
       } else if (plano === "dois") {
         const mx = (brika.x + brekka.x) / 2;
         const mz = (brika.z + brekka.z) / 2;
-        const my = (brika.y + brekka.y) / 2;
+        const my = (cabecaBrikaTmp.y + cabecaBrekkaTmp.y) / 2;
         const r = rumoDe(brika, brekka) + Math.PI / 2;
-        desejada.set(mx + Math.sin(r) * 3.6, my + 1.85, mz + Math.cos(r) * 3.6);
-        olhar.set(mx, my + 1.35, mz);
+        desejada.set(mx + Math.sin(r) * 4.1, my + 0.48, mz + Math.cos(r) * 4.1);
+        olhar.set(mx, my - 0.1, mz);
         fov = 42;
       } else if (plano === "ombro") {
         const r = rumoDe(brika, brekka);
-        desejada.set(brika.x - Math.sin(r) * 1.7 + Math.cos(r) * 0.7, brika.y + 1.7, brika.z - Math.cos(r) * 1.7 - Math.sin(r) * 0.7);
-        alvoCabeca(brekka, olhar);
+        desejada.set(
+          cabecaBrikaTmp.x - Math.sin(r) * 1.05 + Math.cos(r) * 0.48,
+          cabecaBrikaTmp.y + 0.18,
+          cabecaBrikaTmp.z - Math.cos(r) * 1.05 - Math.sin(r) * 0.48,
+        );
+        olhar.set(cabecaBrekkaTmp.x, cabecaBrekkaTmp.y - 0.04, cabecaBrekkaTmp.z);
+        fov = 32;
+      } else if (plano === "ombro-inverso") {
+        const r = rumoDe(brekka, brika);
+        desejada.set(
+          cabecaBrekkaTmp.x - Math.sin(r) * 1.05 + Math.cos(r) * 0.48,
+          cabecaBrekkaTmp.y + 0.18,
+          cabecaBrekkaTmp.z - Math.cos(r) * 1.05 - Math.sin(r) * 0.48,
+        );
+        olhar.set(cabecaBrikaTmp.x, cabecaBrikaTmp.y - 0.04, cabecaBrikaTmp.z);
+        fov = 32;
+      } else if (plano === "revelar") {
+        const r = rumoDe(brika, brekka);
+        desejada.set(brika.x - Math.sin(r) * 4.8 + Math.cos(r) * 1.4, Math.max(brika.y + 2.05, cabecaBrikaTmp.y + 0.55), brika.z - Math.cos(r) * 4.8 - Math.sin(r) * 1.4);
+        olhar.set((brika.x + brekka.x) / 2, (cabecaBrikaTmp.y + cabecaBrekkaTmp.y) / 2 - 0.18, (brika.z + brekka.z) / 2);
         fov = 40;
       } else {
         const r = rumoDe(brika, zebra);
-        desejada.set(brika.x - Math.sin(r) * 2.2, brika.y + 1.9, brika.z - Math.cos(r) * 2.2);
-        olhar.set(zebra.x, zebra.y + 1.1, zebra.z);
-        fov = 28;
+        desejada.set(cabecaBrikaTmp.x - Math.sin(r) * 1.25, cabecaBrikaTmp.y + 0.28, cabecaBrikaTmp.z - Math.cos(r) * 1.25);
+        olhar.set(zebra.x, zebra.y + 0.85, zebra.z);
+        fov = 26;
       }
-      const k = 1 - Math.exp(-6 * dt);
-      camera.position.lerp(desejada, mistura < 1 ? k * 0.65 + 0.2 : k);
+      const k = 1 - Math.exp(-7 * dt);
+      poseCena.posicao.lerp(desejada, k);
+      camera.position.copy(poseCena.posicao);
       camera.up.set(0, 1, 0);
       camera.lookAt(olhar);
-      frente.subVectors(olhar, camera.position);
-      atual.fov += (fov - atual.fov) * k;
-      if (Math.abs(camera.fov - atual.fov) > 0.05) {
-        camera.fov = atual.fov;
-        camera.updateProjectionMatrix();
-      }
-      camera.updateMatrixWorld();
-      poseCena.posicao.copy(camera.position);
       poseCena.quaternion.copy(camera.quaternion);
+      atual.fov += (fov - atual.fov) * k;
+      camera.fov = atual.fov;
       poseCena.fov = camera.fov;
+      camera.updateProjectionMatrix();
+      camera.updateMatrixWorld();
     },
     soltar() {
       plano = null;

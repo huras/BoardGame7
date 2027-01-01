@@ -31,6 +31,10 @@
   height: 9vh;
 }
 
+.licao-cena-ativa .terceira-pessoa__minimapa {
+  visibility: hidden;
+}
+
 .licao-hud__barra--topo {
   top: 0;
 }

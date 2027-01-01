@@ -53,10 +53,16 @@ export function criarCacadoraNpc({ grupo, animacao, posto, rumo: rumoInicial }) 
     get rumo() {
       return rumo;
     },
+    pontoCabeca(saida) {
+      return (articulacoes.Head ?? corpo).getWorldPosition(saida);
+    },
     definirPosto(p, nrumo = rumo) {
       posicao.set(p.x, p.y ?? alturaTerreno(p.x, p.z), p.z);
       velocidade.set(0, 0, 0);
       rumo = nrumo;
+    },
+    mostrar(visivel) {
+      corpo.visible = !!visivel;
     },
     falar(nome) {
       clipeFala = nome;

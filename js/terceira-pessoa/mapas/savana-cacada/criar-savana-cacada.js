@@ -226,15 +226,18 @@ function montarLicao({ grupo, pai, contexto, zebras, hud, jogador }) {
   const brekka = criarCacadoraNpc({
     grupo,
     animacao: contexto.animacao,
-    posto: MARCAS_LICAO.brekka,
+    posto: MARCAS_LICAO.espera,
     rumo: diretor.rumoEncontro + Math.PI,
   });
+  brekka.mostrar(false);
   let pulou = false;
   let dtCamera = 1 / 60;
   let jaCacou = false;
   let dicaCoach = "";
   let tempoCoach = 0;
   const olharNpc = new THREE.Vector3();
+  const cabecaBrika = new THREE.Vector3();
+  const cabecaBrekka = new THREE.Vector3();
 
   function corpoJogador() {
     return contexto.obterCorpoJogador?.() ?? null;
@@ -306,6 +309,7 @@ function montarLicao({ grupo, pai, contexto, zebras, hud, jogador }) {
       dtCamera = dt;
       audio.atualizar(dt);
       cameraLicao.definir(diretor.camera);
+      brekka.mostrar(diretor.brekkaVisivel || jaCacou);
       hudLicao.definirCena(diretor.cinematografica);
       hudLicao.definirDica(diretor.cinematografica ? "" : diretor.dica);
 
@@ -344,11 +348,19 @@ function montarLicao({ grupo, pai, contexto, zebras, hud, jogador }) {
     aplicarCamera(camera) {
       if (!cameraLicao.ativa) return;
       const zebra = zebras.rebanho.zebras[0]?.posicao ?? MARCAS_LICAO.zebra;
+      const cabecaJogador = corpoJogador()?.personagem?.articulacoes?.Head;
+      if (cabecaJogador) cabecaJogador.getWorldPosition(cabecaBrika);
+      else cabecaBrika.set(jogador.posicao.x, jogador.posicao.y + 1.32, jogador.posicao.z);
+      brekka.pontoCabeca(cabecaBrekka);
       cameraLicao.aplicar(dtCamera, camera, {
         brika: jogador.posicao,
         brekka: brekka.posicao,
         zebra,
         rumoBrika: corpoJogador()?.controlador?.rumo ?? RUMO_INICIAL,
+        rumoBrekka: brekka.rumo,
+        quem: dialogo.fala?.quem ?? diretor.falaAtual()?.quem ?? "Brika",
+        cabecaBrika,
+        cabecaBrekka,
       });
     },
     liberar() {
