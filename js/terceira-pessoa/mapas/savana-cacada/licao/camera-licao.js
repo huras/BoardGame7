@@ -23,7 +23,7 @@ function frenteDe(p, y, rumo, dist, saida) {
 }
 
 /**
- * Planos da lição: abertura, corpo, rosto, dois, ombros, revelação e lente longa.
+ * Planos da lição: abertura, vista da corrida, corpo, rosto, dois, ombros, revelação baixa e lente longa.
  */
 export function criarCameraLicao() {
   let plano = null;
@@ -89,6 +89,11 @@ export function criarCameraLicao() {
         desejada.set(brika.x - Math.sin(r) * 3.3, brika.y + 1.62, brika.z - Math.cos(r) * 3.3);
         olhar.set(cabecaBrikaTmp.x, cabecaBrikaTmp.y - 0.12, cabecaBrikaTmp.z);
         fov = 42;
+      } else if (plano === "vista") {
+        const r = rumoBrika + 1.15;
+        desejada.set(brika.x - Math.sin(r) * 8.4, brika.y + 2.45, brika.z - Math.cos(r) * 8.4);
+        olhar.set(brika.x + Math.sin(rumoBrika) * 7.5, brika.y + 1.15, brika.z + Math.cos(rumoBrika) * 7.5);
+        fov = 52;
       } else if (plano === "corpo") {
         frenteDe(falante, cabecaFalante.y + 0.08, rumoFala + 0.72, 2.55, desejada);
         olhar.set(cabecaFalante.x, cabecaFalante.y - 0.22, cabecaFalante.z);
@@ -124,9 +129,14 @@ export function criarCameraLicao() {
         olhar.set(cabecaBrikaTmp.x, cabecaBrikaTmp.y - 0.04, cabecaBrikaTmp.z);
         fov = 32;
       } else if (plano === "revelar") {
-        const r = rumoDe(brika, brekka);
-        desejada.set(brika.x - Math.sin(r) * 4.8 + Math.cos(r) * 1.4, Math.max(brika.y + 2.05, cabecaBrikaTmp.y + 0.55), brika.z - Math.cos(r) * 4.8 - Math.sin(r) * 1.4);
-        olhar.set((brika.x + brekka.x) / 2, (cabecaBrikaTmp.y + cabecaBrekkaTmp.y) / 2 - 0.18, (brika.z + brekka.z) / 2);
+        const r = rumoDe(brekka, brika);
+        desejada.set(brekka.x - Math.sin(r) * 1.85 + Math.cos(r) * 0.42, brekka.y + 0.58, brekka.z - Math.cos(r) * 1.85 - Math.sin(r) * 0.42);
+        olhar.set(brika.x, brika.y + 0.92, brika.z);
+        fov = 44;
+      } else if (plano === "encontrar") {
+        const r = rumoDe(brekka, brika);
+        desejada.set(brekka.x - Math.sin(r) * 3.4 + Math.cos(r) * 1.1, brekka.y + 1.72, brekka.z - Math.cos(r) * 3.4 - Math.sin(r) * 1.1);
+        olhar.set((brika.x + brekka.x) / 2, (cabecaBrikaTmp.y + cabecaBrekkaTmp.y) / 2 - 0.16, (brika.z + brekka.z) / 2);
         fov = 40;
       } else {
         const r = rumoDe(brika, zebra);

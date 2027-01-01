@@ -73,6 +73,9 @@ export function criarCacadoraNpc({ grupo, animacao, posto, rumo: rumoInicial }) 
       velocidade.set(0, 0, 0);
       virar(Math.atan2(alvo.x - posicao.x, alvo.z - posicao.z), dt, 6);
     },
+    get velocidadeCorrer() {
+      return grafo.velocidades.correr;
+    },
     irPara(dt, alvo, rapidez = grafo.velocidades.andar) {
       const dx = alvo.x - posicao.x;
       const dz = alvo.z - posicao.z;

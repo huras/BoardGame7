@@ -26,6 +26,8 @@ export function criarDiretorLicao() {
   let epilogoFeito = false;
   let cacadasAntes = 0;
   let cameraAndar = "abre";
+  let correAndar = true;
+  let esperaRevelar = 0;
   const mover = { x: 0, y: 0 };
 
   function blocoAtual() {
@@ -57,13 +59,15 @@ export function criarDiretorLicao() {
     if (atual.falas[0]?.anda) {
       fase = "andar";
       destino = MARCAS_LICAO[atual.falas[0].anda];
-      cameraAndar = atual.cameraAndar ?? atual.camera ?? "seguir";
+      cameraAndar = atual.cameraAndar ?? atual.camera ?? "vista";
+      correAndar = !!(atual.falas[0].corre || atual.correAndar);
     } else if (atual.anda) {
       fase = "andar";
       destino = MARCAS_LICAO[atual.anda];
-      cameraAndar = atual.cameraAndar ?? "seguir";
+      cameraAndar = atual.cameraAndar ?? "vista";
+      correAndar = !!atual.correAndar;
     } else {
-      fase = "falar";
+      fase = atual.aproximar ? "aproximar" : "falar";
     }
   }
 
@@ -75,7 +79,8 @@ export function criarDiretorLicao() {
       if (prox.anda) {
         fase = "andar";
         destino = MARCAS_LICAO[prox.anda];
-        cameraAndar = blocoAtual()?.cameraAndar === "abre" ? "seguir" : (blocoAtual()?.cameraAndar ?? "seguir");
+        cameraAndar = blocoAtual()?.cameraAndar === "abre" ? "vista" : (blocoAtual()?.cameraAndar ?? "vista");
+        correAndar = !!(prox.corre || blocoAtual()?.correAndar);
       } else fase = "falar";
       return falaAtual();
     }
@@ -108,10 +113,19 @@ export function criarDiretorLicao() {
     get camera() {
       if (estado === "caca" || estado === "pratica") return null;
       if (fase === "andar") return cameraAndar;
+      if (fase === "segurar") return "revelar";
+      if (fase === "aproximar") return "encontrar";
       return falaAtual()?.camera ?? blocoAtual()?.camera ?? "seguir";
     },
     get brekkaVisivel() {
       return estado !== "caminhada";
+    },
+    get correndo() {
+      return fase === "andar" && correAndar;
+    },
+    get destinoBrekka() {
+      const marca = blocoAtual()?.aproximar;
+      return marca ? MARCAS_LICAO[marca] : null;
     },
     get cinematografica() {
       return estado !== "caca" && estado !== "pratica";
@@ -121,6 +135,14 @@ export function criarDiretorLicao() {
     },
     get destino() {
       return destino;
+    },
+    marcarBrekkaNoPosto() {
+      if (fase === "aproximar") fase = "falar";
+    },
+    passoSegurar(dt) {
+      if (fase !== "segurar") return;
+      esperaRevelar -= dt;
+      if (esperaRevelar <= 0) fase = blocoAtual()?.aproximar ? "aproximar" : "falar";
     },
     falaAtual,
     /**
@@ -138,13 +160,16 @@ export function criarDiretorLicao() {
       const dz = destino.z - brika.z;
       const d = Math.hypot(dx, dz);
       if (d < 0.55) {
-        fase = "falar";
+        if (blocoAtual()?.aproximar) {
+          fase = "segurar";
+          esperaRevelar = 2.4;
+        } else fase = "falar";
         mover.x = 0;
         mover.y = 0;
         return mover;
       }
       moverRelativo(dx / d, dz / d, guinada, mover);
-      const passo = 0.38;
+      const passo = correAndar ? 0.96 : 0.42;
       mover.x *= passo;
       mover.y *= passo;
       return mover;

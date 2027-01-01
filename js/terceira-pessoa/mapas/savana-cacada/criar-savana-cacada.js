@@ -226,7 +226,7 @@ function montarLicao({ grupo, pai, contexto, zebras, hud, jogador }) {
   const brekka = criarCacadoraNpc({
     grupo,
     animacao: contexto.animacao,
-    posto: MARCAS_LICAO.espera,
+    posto: MARCAS_LICAO.vigia,
     rumo: diretor.rumoEncontro + Math.PI,
   });
   brekka.mostrar(false);
@@ -308,6 +308,7 @@ function montarLicao({ grupo, pai, contexto, zebras, hud, jogador }) {
     atualizar(dt, quadro) {
       dtCamera = dt;
       audio.atualizar(dt);
+      diretor.passoSegurar(dt);
       cameraLicao.definir(diretor.camera);
       brekka.mostrar(diretor.brekkaVisivel || jaCacou);
       hudLicao.definirCena(diretor.cinematografica);
@@ -338,7 +339,9 @@ function montarLicao({ grupo, pai, contexto, zebras, hud, jogador }) {
       } else {
         if (diretor.fase === "falar") abrirFala();
         else soltarFalas();
-        if (diretor.estado === "caminhada") brekka.encarar(dt, MARCAS_LICAO.zebra);
+        if (diretor.fase === "aproximar" && diretor.destinoBrekka) {
+          if (brekka.irPara(dt, diretor.destinoBrekka, brekka.velocidadeCorrer)) diretor.marcarBrekkaNoPosto();
+        } else if (diretor.estado === "caminhada") brekka.encarar(dt, brika);
         else brekka.encarar(dt, brika);
       }
 

@@ -20,6 +20,14 @@ function avancarAteCaca(diretor) {
       diretor.passoAndar(0.016, diretor.destino, 0);
       continue;
     }
+    if (diretor.fase === "segurar") {
+      diretor.passoSegurar(3);
+      continue;
+    }
+    if (diretor.fase === "aproximar") {
+      diretor.marcarBrekkaNoPosto();
+      continue;
+    }
     diretor.avancarFala();
   }
 }
@@ -48,6 +56,7 @@ test("o diretor caminha, encontra, avista e libera a caça", () => {
   assert.equal(diretor.estado, "caminhada");
   assert.equal(diretor.fase, "andar");
   assert.equal(diretor.camera, "abre");
+  assert.equal(diretor.correndo, true);
   assert.equal(diretor.brekkaVisivel, false);
   avancarAteCaca(diretor);
   assert.equal(diretor.estado, "caca");
@@ -88,26 +97,44 @@ test("o roteiro alterna planos de corpo, rosto, ombro e lente longa", () => {
       diretor.passoAndar(0.016, diretor.destino, 0);
       continue;
     }
+    if (diretor.fase === "segurar") {
+      diretor.passoSegurar(3);
+      continue;
+    }
+    if (diretor.fase === "aproximar") {
+      diretor.marcarBrekkaNoPosto();
+      continue;
+    }
     diretor.avancarFala();
   }
-  for (const plano of ["abre", "seguir", "rosto", "corpo", "dois", "ombro", "ombro-inverso", "revelar", "longe"]) {
+  for (const plano of ["abre", "vista", "rosto", "corpo", "dois", "ombro", "ombro-inverso", "revelar", "encontrar", "longe"]) {
     assert.ok(planos.has(plano), plano);
   }
 });
 
-test("a caminhada esconde a Brekka e o encontro revela o plano", () => {
+test("a corrida esconde a Brekka e a revelação mostra o plano baixo", () => {
   const diretor = criarDiretorLicao();
   diretor.passoAndar(0.016, diretor.destino, 0);
   assert.equal(diretor.fase, "falar");
   assert.equal(diretor.camera, "rosto");
   diretor.avancarFala();
   assert.equal(diretor.fase, "andar");
-  assert.equal(diretor.camera, "seguir");
+  assert.equal(diretor.camera, "vista");
+  assert.equal(diretor.correndo, true);
   diretor.passoAndar(0.016, diretor.destino, 0);
   diretor.avancarFala();
   assert.equal(diretor.estado, "encontro");
   assert.equal(diretor.brekkaVisivel, true);
   assert.equal(diretor.camera, "revelar");
+  diretor.passoAndar(0.016, diretor.destino, 0);
+  assert.equal(diretor.fase, "segurar");
+  assert.equal(diretor.camera, "revelar");
+  diretor.passoSegurar(3);
+  assert.equal(diretor.fase, "aproximar");
+  assert.equal(diretor.camera, "encontrar");
+  diretor.marcarBrekkaNoPosto();
+  assert.equal(diretor.fase, "falar");
+  assert.equal(diretor.falaAtual().quem, "Brekka");
 });
 
 test("o movimento roteirizado inverte o eixo da câmera orbital", () => {
