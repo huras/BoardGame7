@@ -92,3 +92,15 @@ for (const [nome, criar, extras, itens] of [
     assert.equal(corpo.morphTargetInfluences[corpo.morphTargetDictionary.semCalca], 0);
   });
 }
+
+test("a boca da goblin abre quando ela fala", () => {
+  const brika = criarBrika();
+  brika.rosto.definirEmocao("pensativa");
+  brika.rosto.falar("Brekka left before the sun cleared the ridge.");
+  let abertura = 0;
+  for (let i = 0; i < 45; i += 1) {
+    abertura = Math.max(abertura, brika.rosto.atualizar(1 / 30).pose.boca.abertura);
+  }
+  assert.equal(brika.rosto.emocao, "pensativa");
+  assert.ok(abertura > 0.28, `abertura ${abertura}`);
+});

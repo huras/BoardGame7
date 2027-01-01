@@ -31,8 +31,8 @@ export const ROTEIRO_LICAO = [
     correAndar: true,
     camera: "rosto",
     falas: [
-      { quem: "Brika", papel: "Huntress", texto: "Brekka left before the sun cleared the ridge. The grass is still bent where she passed.", clipe: "falando", anda: "pausa1", corre: true, camera: "rosto" },
-      { quem: "Brika", papel: "Huntress", texto: "If she meant to hunt alone, she could have said so. The herds already shifted west.", clipe: "falando-2", anda: "pausa2", corre: true, camera: "corpo" },
+      { quem: "Brika", papel: "Huntress", texto: "Brekka left before the sun cleared the ridge. The grass is still bent where she passed.", clipe: "falando", emocao: "pensativa", anda: "pausa1", corre: true, camera: "rosto" },
+      { quem: "Brika", papel: "Huntress", texto: "If she meant to hunt alone, she could have said so. The herds already shifted west.", clipe: "falando-2", emocao: "raiva", anda: "pausa2", corre: true, camera: "corpo" },
     ],
   },
   {
@@ -43,33 +43,33 @@ export const ROTEIRO_LICAO = [
     anda: "horizonte",
     aproximar: "espera",
     falas: [
-      { quem: "Brekka", papel: "Hunter", texto: "There you are. I saw you running the horizon like the grass was on fire.", clipe: "falando", camera: "dois" },
-      { quem: "Brika", papel: "Huntress", texto: "I called your name across half the slope. You were already gone.", clipe: "falando-3", camera: "ombro-inverso" },
-      { quem: "Brekka", papel: "Hunter", texto: "Keep your voice down. The chief already counted today's meat.", clipe: "discutindo", camera: "rosto" },
-      { quem: "Brekka", papel: "Hunter", texto: "Another hunter brought a zebra in at first light. The village does not need a second kill.", clipe: "discutindo-2", camera: "ombro" },
-      { quem: "Brika", papel: "Huntress", texto: "So we came all this way to watch the grass grow?", clipe: "falando-3", camera: "ombro-inverso" },
+      { quem: "Brekka", papel: "Hunter", texto: "There you are. I saw you running the horizon like the grass was on fire.", clipe: "falando", emocao: "sorriso", camera: "dois" },
+      { quem: "Brika", papel: "Huntress", texto: "I called your name across half the slope. You were already gone.", clipe: "falando-3", emocao: "triste", camera: "ombro-inverso" },
+      { quem: "Brekka", papel: "Hunter", texto: "Keep your voice down. The chief already counted today's meat.", clipe: "discutindo", emocao: "seria", camera: "rosto" },
+      { quem: "Brekka", papel: "Hunter", texto: "Another hunter brought a zebra in at first light. The village does not need a second kill.", clipe: "discutindo-2", emocao: "seria", camera: "ombro" },
+      { quem: "Brika", papel: "Huntress", texto: "So we came all this way to watch the grass grow?", clipe: "falando-3", emocao: "raiva", camera: "ombro-inverso" },
     ],
   },
   {
     estado: "licao",
     camera: "ombro",
     falas: [
-      { quem: "Brekka", papel: "Hunter", texto: "The meat is spoken for. The light is clean, and the wind is honest.", clipe: "discutindo", camera: "rosto" },
-      { quem: "Brekka", papel: "Hunter", texto: "That is a good day for a hunting lesson, not a feast. Watch how I hold the spear.", clipe: "falando", camera: "corpo" },
+      { quem: "Brekka", papel: "Hunter", texto: "The meat is spoken for. The light is clean, and the wind is honest.", clipe: "discutindo", emocao: "seria", camera: "rosto" },
+      { quem: "Brekka", papel: "Hunter", texto: "That is a good day for a hunting lesson, not a feast. Watch how I hold the spear.", clipe: "falando", emocao: "determinada", camera: "corpo" },
     ],
   },
   {
     estado: "avistar",
     camera: "longe",
     falas: [
-      { quem: "Brika", papel: "Huntress", texto: "Wait. There. One zebra, far, head down.", clipe: "falando-2", camera: "rosto" },
-      { quem: "Brekka", papel: "Hunter", texto: "Good eyes. Now you hunt her. I stay close and I talk you through it.", clipe: "falando", camera: "longe" },
+      { quem: "Brika", papel: "Huntress", texto: "Wait. There. One zebra, far, head down.", clipe: "falando-2", emocao: "surpresa", camera: "rosto" },
+      { quem: "Brekka", papel: "Hunter", texto: "Good eyes. Now you hunt her. I stay close and I talk you through it.", clipe: "falando", emocao: "sorriso", camera: "longe" },
     ],
   },
 ];
 
 export const FALA_EPILOGO = [
-  { quem: "Brekka", papel: "Hunter", texto: "Clean throw. The lesson is done. If you want another, she will come back to the grass.", clipe: "falando", camera: "rosto" },
+  { quem: "Brekka", papel: "Hunter", texto: "Clean throw. The lesson is done. If you want another, she will come back to the grass.", clipe: "falando", emocao: "sorriso", camera: "rosto" },
 ];
 
 export const DICAS_CACA = {

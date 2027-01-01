@@ -54,6 +54,7 @@ import { PULO_FOGUETE } from "./pulo/perfis-pulo.js";
  *   opcoesRetarget: { manterRepouso?: string[] },
  *   antesDaPose: () => void,
  *   depoisDaPose: (dt: number, contexto: { olharPara: import("three").Vector3 | null }) => void,
+ *   rosto?: ReturnType<typeof import("../manequim-lowpoly/expressao/rosto-expressivo.js").criarRostoExpressivo>,
  *   empurrar?: (deltaV: import("three").Vector3) => void,
  *   braco?: ReturnType<typeof import("../manequim-lowpoly/braco-armas.js").criarBracoArmas>,
  *   movimento?: { pulo: import("./pulo/perfis-pulo.js").PerfilPulo, dash?: import("./dash/perfis-dash.js").PerfilDash },
@@ -86,6 +87,7 @@ function montarPersonagem(nome, corpo, fisicas) {
     androide: nome.startsWith("androide"),
     grupo: corpo.grupo,
     articulacoes: corpo.articulacoes,
+    rosto: corpo.rosto,
     opcoesRetarget: {},
     antesDaPose: () => olhar.desfazer(),
     depoisDaPose(dt, { olharPara }) {

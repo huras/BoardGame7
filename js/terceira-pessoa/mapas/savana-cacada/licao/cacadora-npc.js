@@ -69,6 +69,17 @@ export function criarCacadoraNpc({ grupo, animacao, posto, rumo: rumoInicial }) 
       if (nome) grafo.tocarEspecial(nome, { repetir: true });
       else grafo.soltarEspecial();
     },
+    dizer(texto, emocao, velocidade = 1) {
+      if (emocao) rosto.definirEmocao(emocao);
+      if (texto) rosto.falar(texto, { velocidade });
+    },
+    calar() {
+      rosto.parar();
+      rosto.definirEmocao("seria");
+    },
+    get falando() {
+      return !!rosto.estado?.fala?.falando;
+    },
     encarar(dt, alvo) {
       velocidade.set(0, 0, 0);
       virar(Math.atan2(alvo.x - posicao.x, alvo.z - posicao.z), dt, 6);

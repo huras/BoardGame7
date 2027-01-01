@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import test from "node:test";
+import { expressaoDe } from "../../../manequim-lowpoly/expressao/emocoes.js";
 import { criarDiretorLicao, moverRelativo } from "./licao/diretor-licao.js";
 import { FALA_EPILOGO, MARCAS_LICAO, ROTEIRO_LICAO } from "./licao/roteiro-licao.js";
 import { BANDOS, chaoLivre } from "./layout-cacada.js";
@@ -35,6 +36,13 @@ function avancarAteCaca(diretor) {
 test("marcas da lição ficam em chão livre", () => {
   for (const [nome, p] of Object.entries(MARCAS_LICAO)) {
     assert.ok(chaoLivre(p.x, p.z, 1.2), `${nome} bloqueada em ${p.x}, ${p.z}`);
+  }
+});
+
+test("cada fala da lição pede emoção e texto para a boca", () => {
+  for (const fala of [...ROTEIRO_LICAO.flatMap((bloco) => bloco.falas), ...FALA_EPILOGO]) {
+    assert.ok(fala.texto.length > 8, fala.texto);
+    assert.ok(expressaoDe(fala.emocao), fala.emocao);
   }
 });
 

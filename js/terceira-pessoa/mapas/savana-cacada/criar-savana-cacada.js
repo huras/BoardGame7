@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { textoParaVisemas } from "../../../manequim-lowpoly/expressao/texto-para-visemas.js";
 import { plantaDeCaixas } from "../../hud/minimapa/geometria-minimapa.js";
 import { criarSorteio } from "../../menus/comum/ruido.js";
 import { obterQualidade } from "../../menus/render/qualidade.js";
@@ -27,6 +28,15 @@ import { criarVegetacaoCacada } from "./vegetacao-cacada.js";
 const SOMBRA = { distancia: 100, meia: 36, mapa: 2048 };
 /** Altura mínima da câmera sobre o rio, já que ela atravessa o limite invisível da margem. */
 const FOLGA_CAMERA_AGUA = 0.3;
+const REPOUSO_ROSTO = { Brika: "moleca", Brekka: "seria" };
+const LETRAS_FALA = 48;
+
+/** Ajusta o ritmo dos visemas para a boca acompanhar a máquina de escrever. */
+function ritmoDaFala(texto) {
+  const duracao = textoParaVisemas(texto).duracao;
+  const alvo = Math.max(0.7, texto.length / LETRAS_FALA);
+  return Math.min(1.8, Math.max(0.35, duracao / alvo));
+}
 
 function modoLicao(contexto) {
   if (contexto?.opcoes?.cena === "licao") return true;
@@ -235,6 +245,7 @@ function montarLicao({ grupo, pai, contexto, zebras, hud, jogador }) {
   let jaCacou = false;
   let dicaCoach = "";
   let tempoCoach = 0;
+  let olharCena = null;
   const olharNpc = new THREE.Vector3();
   const cabecaBrika = new THREE.Vector3();
   const cabecaBrekka = new THREE.Vector3();
@@ -243,9 +254,58 @@ function montarLicao({ grupo, pai, contexto, zebras, hud, jogador }) {
     return contexto.obterCorpoJogador?.() ?? null;
   }
 
+  function rostoBrika() {
+    return corpoJogador()?.personagem?.rosto ?? null;
+  }
+
+  function prepararRostoBrika() {
+    const personagem = corpoJogador()?.personagem;
+    if (!personagem?.rosto || personagem.rostoLicao) return;
+    personagem.rostoLicao = true;
+    personagem.rosto.definirSeguirCursor(false);
+    const depois = personagem.depoisDaPose;
+    personagem.depoisDaPose = (dt, contextoPose) => {
+      depois(dt, { olharPara: olharCena ?? contextoPose.olharPara });
+    };
+  }
+
+  function pousarRostos() {
+    const rosto = rostoBrika();
+    rosto?.parar();
+    rosto?.definirEmocao(REPOUSO_ROSTO.Brika);
+    brekka.calar();
+  }
+
+  function dizerFala(fala) {
+    const ritmo = ritmoDaFala(fala.texto);
+    if (fala.quem === "Brika") {
+      const rosto = rostoBrika();
+      brekka.calar();
+      rosto?.definirEmocao(fala.emocao ?? REPOUSO_ROSTO.Brika);
+      rosto?.falar(fala.texto, { velocidade: ritmo });
+    } else {
+      const rosto = rostoBrika();
+      rosto?.parar();
+      rosto?.definirEmocao(REPOUSO_ROSTO.Brika);
+      brekka.dizer(fala.texto, fala.emocao ?? REPOUSO_ROSTO.Brekka, ritmo);
+    }
+  }
+
+  function manterBoca() {
+    const fala = dialogo.fala;
+    if (!fala) return;
+    if (fala.quem === "Brika") {
+      const rosto = rostoBrika();
+      if (rosto && !rosto.estado?.fala?.falando) rosto.falar(fala.texto, { velocidade: ritmoDaFala(fala.texto) });
+    } else if (!brekka.falando) {
+      brekka.dizer(fala.texto, fala.emocao ?? REPOUSO_ROSTO.Brekka, ritmoDaFala(fala.texto));
+    }
+  }
+
   function soltarFalas() {
     corpoJogador()?.grafo.soltarEspecial();
     brekka.falar(null);
+    pousarRostos();
   }
 
   function abrirFala() {
@@ -256,6 +316,7 @@ function montarLicao({ grupo, pai, contexto, zebras, hud, jogador }) {
       const proxima = diretor.avancarFala();
       if (!proxima && !diretor.cinematografica) entrarNaCaca({ teleportar: !jaCacou });
     });
+    dizerFala(fala);
     if (fala.quem === "Brika") corpoJogador()?.grafo.tocarEspecial(fala.clipe, { repetir: true });
     else {
       corpoJogador()?.grafo.soltarEspecial();
@@ -267,6 +328,8 @@ function montarLicao({ grupo, pai, contexto, zebras, hud, jogador }) {
     soltarFalas();
     dialogo.fechar();
     cameraLicao.soltar();
+    olharCena = null;
+    rostoBrika()?.definirSeguirCursor(true);
     zebras.rebanho.definirIgnorarCacadora(false);
     hud?.mostrar(true);
     hudLicao.definirCena(false);
@@ -307,6 +370,7 @@ function montarLicao({ grupo, pai, contexto, zebras, hud, jogador }) {
     },
     atualizar(dt, quadro) {
       dtCamera = dt;
+      prepararRostoBrika();
       audio.atualizar(dt);
       diretor.passoSegurar(dt);
       cameraLicao.definir(diretor.camera);
@@ -316,9 +380,15 @@ function montarLicao({ grupo, pai, contexto, zebras, hud, jogador }) {
 
       const brika = jogador.posicao;
       olharNpc.set(brika.x, brika.y + 1.4, brika.z);
+      brekka.pontoCabeca(cabecaBrekka);
+      olharCena = diretor.cinematografica && diretor.brekkaVisivel ? cabecaBrekka : null;
+      if (dialogo.aberto) manterBoca();
       if (tempoCoach > 0) {
         tempoCoach -= dt;
-        if (tempoCoach <= 0) brekka.falar(null);
+        if (tempoCoach <= 0) {
+          brekka.falar(null);
+          brekka.calar();
+        }
       }
       if (diretor.estado === "caca" || diretor.estado === "pratica") {
         const zebra = zebras.rebanho.zebras[0];
@@ -331,6 +401,7 @@ function montarLicao({ grupo, pai, contexto, zebras, hud, jogador }) {
           dicaCoach = diretor.dica;
           const clipe = zebra?.estado === "fugir" ? "gritando" : "falando";
           brekka.falar(clipe);
+          brekka.dizer(diretor.dica, clipe === "gritando" ? "surpresa" : "determinada", ritmoDaFala(diretor.dica));
           tempoCoach = clipe === "gritando" ? 1.6 : 2.4;
         }
       } else if (diretor.estado === "epilogo") {
