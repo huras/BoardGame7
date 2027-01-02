@@ -178,6 +178,20 @@ export function criarDiretorLicao() {
       return fase === "falar" && !!falaAtual();
     },
     avancarFala,
+    reiniciar() {
+      estado = "caminhada";
+      bloco = 0;
+      fala = 0;
+      fase = "andar";
+      destino = MARCAS_LICAO.pausa1;
+      dica = "";
+      epilogoFeito = false;
+      cacadasAntes = 0;
+      cameraAndar = "abre";
+      correAndar = true;
+      esperaRevelar = 0;
+      comecarBloco();
+    },
     pular() {
       estado = "caca";
       fase = "livre";

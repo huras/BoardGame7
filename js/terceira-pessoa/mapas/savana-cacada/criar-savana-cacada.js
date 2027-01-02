@@ -348,7 +348,28 @@ function montarLicao({ grupo, pai, contexto, zebras, hud, jogador }) {
     entrarNaCaca();
   }
 
-  const hudLicao = criarHudLicao(pai, { aoPular: pularCena });
+  function reiniciarCena() {
+    dialogo.fechar();
+    soltarFalas();
+    diretor.reiniciar();
+    cameraLicao.soltar();
+    cameraLicao.definir(diretor.camera);
+    olharCena = null;
+    tempoCoach = 0;
+    dicaCoach = "";
+    jaCacou = false;
+    pulou = false;
+    zebras.rebanho.definirIgnorarCacadora(true);
+    hud?.mostrar(false);
+    hudLicao.definirCena(true);
+    hudLicao.definirDica("");
+    contexto.levarJogador?.(MARCAS_LICAO.inicio, RUMO_INICIAL);
+    brekka.definirPosto(MARCAS_LICAO.vigia, diretor.rumoEncontro + Math.PI);
+    brekka.mostrar(false);
+    rostoBrika()?.definirSeguirCursor(false);
+  }
+
+  const hudLicao = criarHudLicao(pai, { aoPular: pularCena, aoReiniciar: reiniciarCena });
   hudLicao.definirCena(true);
   cameraLicao.definir(diretor.camera);
 

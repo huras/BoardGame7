@@ -43,12 +43,18 @@
   bottom: 0;
 }
 
-.licao-hud__pular {
+.licao-hud__acoes {
   pointer-events: auto;
   position: absolute;
   z-index: 20;
   top: calc(10vh + 0.6rem);
   right: 1rem;
+  display: flex;
+  gap: 0.45rem;
+}
+
+.licao-hud__reiniciar,
+.licao-hud__pular {
   padding: 0.35rem 0.75rem;
   border: 1px solid rgb(224 181 106 / 55%);
   border-radius: 0.3rem;
@@ -61,6 +67,8 @@
   cursor: pointer;
 }
 
+.licao-hud__acoes[hidden],
+.licao-hud__reiniciar[hidden],
 .licao-hud__pular[hidden],
 .licao-hud__dica[hidden],
 .licao-dialogo[hidden] {

@@ -1,15 +1,24 @@
-/** Letterbox, pulo da cena e dica da caçada. */
-export function criarHudLicao(pai, { aoPular } = {}) {
+/** Letterbox, reinício, pulo da cena e dica da caçada. */
+export function criarHudLicao(pai, { aoPular, aoReiniciar } = {}) {
   const raiz = document.createElement("div");
   raiz.className = "licao-hud";
   raiz.innerHTML = `
     <div class="licao-hud__barra licao-hud__barra--topo"></div>
     <div class="licao-hud__barra licao-hud__barra--base"></div>
-    <button type="button" class="licao-hud__pular">Skip scene</button>
+    <div class="licao-hud__acoes">
+      <button type="button" class="licao-hud__reiniciar">Restart scene</button>
+      <button type="button" class="licao-hud__pular">Skip scene</button>
+    </div>
     <div class="licao-hud__dica" hidden></div>`;
   pai.appendChild(raiz);
   const dica = raiz.querySelector(".licao-hud__dica");
+  const acoes = raiz.querySelector(".licao-hud__acoes");
+  const reiniciar = raiz.querySelector(".licao-hud__reiniciar");
   const pular = raiz.querySelector(".licao-hud__pular");
+  reiniciar.addEventListener("click", (ev) => {
+    ev.stopPropagation();
+    aoReiniciar?.();
+  });
   pular.addEventListener("click", (ev) => {
     ev.stopPropagation();
     aoPular?.();
@@ -28,6 +37,8 @@ export function criarHudLicao(pai, { aoPular } = {}) {
     definirCena(ativa) {
       raiz.classList.toggle("licao-hud--cena", !!ativa);
       pai.classList.toggle("licao-cena-ativa", !!ativa);
+      acoes.hidden = !ativa;
+      reiniciar.hidden = !ativa;
       pular.hidden = !ativa;
     },
     definirDica(texto) {

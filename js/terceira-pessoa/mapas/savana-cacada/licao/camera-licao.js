@@ -11,6 +11,9 @@ const olharBrika = new THREE.Vector3();
 const poseHorizonte = new THREE.Vector3();
 const poseDescida = new THREE.Vector3();
 const poseBrika = new THREE.Vector3();
+const olharSuave = new THREE.Vector3();
+const quatAlvo = new THREE.Quaternion();
+const matOlhar = new THREE.Matrix4();
 
 /** Altura da cabeça da goblin, medida do pé da cápsula. */
 const ALTURA_CABECA = 1.32;
@@ -28,18 +31,18 @@ function frenteDe(p, y, rumo, dist, saida) {
   return saida.set(p.x + Math.sin(rumo) * dist, y, p.z + Math.cos(rumo) * dist);
 }
 
-const ABRE_HORIZONTE = 2.15;
-const ABRE_DESCIDA = 2.25;
-const ABRE_OLHAR = 2.05;
-const DURACAO_ABRE = ABRE_HORIZONTE + ABRE_DESCIDA + ABRE_OLHAR;
+const ABRE_DESCIDA_EM = 1.9;
+const ABRE_DESCIDA = 2.85;
+const ABRE_OLHAR_EM = 3.85;
+const ABRE_OLHAR = 2.7;
 
-function suave(t) {
+function maisSuave(t) {
   const x = Math.min(1, Math.max(0, t));
-  return x * x * (3 - 2 * x);
+  return x * x * x * (x * (x * 6 - 15) + 10);
 }
 
 function faixa(tempo, inicio, duracao) {
-  return suave((tempo - inicio) / duracao);
+  return maisSuave((tempo - inicio) / duracao);
 }
 
 /**
@@ -114,8 +117,8 @@ export function criarCameraLicao() {
           ancoraAbre.set(brika.x, brika.y, brika.z);
         }
         tempoAbre += dt;
-        const desce = faixa(tempoAbre, ABRE_HORIZONTE, ABRE_DESCIDA);
-        const acha = faixa(tempoAbre, ABRE_HORIZONTE + ABRE_DESCIDA, ABRE_OLHAR);
+        const desce = faixa(tempoAbre, ABRE_DESCIDA_EM, ABRE_DESCIDA);
+        const acha = faixa(tempoAbre, ABRE_OLHAR_EM, ABRE_OLHAR);
         const rHorizon = rumoAbre + 0.12;
         poseHorizonte.set(
           ancoraAbre.x - Math.sin(rHorizon) * 2.4,
@@ -140,7 +143,11 @@ export function criarCameraLicao() {
         fov = 62 + (54 - 62) * desce + (50 - 54) * acha;
         if (tempoAbre <= dt + 1e-4) {
           poseCena.posicao.copy(desejada);
+          olharSuave.copy(olhar);
           atual.fov = fov;
+        } else {
+          poseCena.posicao.lerp(desejada, 1 - Math.exp(-11 * dt));
+          olharSuave.lerp(olhar, 1 - Math.exp(-2.15 * dt));
         }
       } else if (plano === "seguir") {
         const r = rumoBrika + 0.35;
@@ -202,13 +209,23 @@ export function criarCameraLicao() {
         olhar.set(zebra.x, zebra.y + 0.85, zebra.z);
         fov = 26;
       }
-      const k = 1 - Math.exp(-7 * dt);
-      poseCena.posicao.lerp(desejada, k);
-      camera.position.copy(poseCena.posicao);
       camera.up.set(0, 1, 0);
-      camera.lookAt(olhar);
-      poseCena.quaternion.copy(camera.quaternion);
-      atual.fov += (fov - atual.fov) * k;
+      if (plano === "abre") {
+        camera.position.copy(poseCena.posicao);
+        matOlhar.lookAt(camera.position, olharSuave, camera.up);
+        quatAlvo.setFromRotationMatrix(matOlhar);
+        if (tempoAbre <= dt + 1e-4) poseCena.quaternion.copy(quatAlvo);
+        else poseCena.quaternion.slerp(quatAlvo, 1 - Math.exp(-2.4 * dt));
+        camera.quaternion.copy(poseCena.quaternion);
+        atual.fov += (fov - atual.fov) * (1 - Math.exp(-2.2 * dt));
+      } else {
+        const k = 1 - Math.exp(-7 * dt);
+        poseCena.posicao.lerp(desejada, k);
+        camera.position.copy(poseCena.posicao);
+        camera.lookAt(olhar);
+        poseCena.quaternion.copy(camera.quaternion);
+        atual.fov += (fov - atual.fov) * k;
+      }
       camera.fov = atual.fov;
       poseCena.fov = camera.fov;
       camera.updateProjectionMatrix();

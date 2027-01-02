@@ -75,6 +75,18 @@ test("o diretor caminha, encontra, avista e libera a caça", () => {
   assert.match(diretor.dica, /Crouch/);
 });
 
+test("reiniciar a cena volta a caminhada e o plano de abertura", () => {
+  const diretor = criarDiretorLicao();
+  diretor.passoAndar(0.016, diretor.destino, 0);
+  diretor.avancarFala();
+  diretor.reiniciar();
+  assert.equal(diretor.estado, "caminhada");
+  assert.equal(diretor.fase, "andar");
+  assert.equal(diretor.camera, "abre");
+  assert.equal(diretor.brekkaVisivel, false);
+  assert.equal(diretor.cinematografica, true);
+});
+
 test("pular a cena cai na caçada com as irmãs no posto", () => {
   const diretor = criarDiretorLicao();
   diretor.pular();
@@ -144,21 +156,34 @@ test("a abertura filma o horizonte, desce e só depois olha a Brika", () => {
   cameraLicao.aplicar(0.016, camera, quadro);
   const alto = camera.position.y;
   const olharInicial = miraBrika();
-  for (let i = 0; i < 120; i += 1) cameraLicao.aplicar(0.016, camera, quadro);
+  const anterior = camera.position.clone();
+  const giroAnterior = camera.quaternion.clone();
+  let salto = 0;
+  let giro = 0;
+  const passoSuave = () => {
+    cameraLicao.aplicar(0.016, camera, quadro);
+    salto = Math.max(salto, camera.position.distanceTo(anterior));
+    giro = Math.max(giro, camera.quaternion.angleTo(giroAnterior));
+    anterior.copy(camera.position);
+    giroAnterior.copy(camera.quaternion);
+  };
+  for (let i = 0; i < 100; i += 1) passoSuave();
   const aindaAlta = camera.position.y;
   const olharHorizonte = miraBrika();
-  for (let i = 0; i < 150; i += 1) cameraLicao.aplicar(0.016, camera, quadro);
+  for (let i = 0; i < 180; i += 1) passoSuave();
   const depoisDescida = camera.position.y;
-  for (let i = 0; i < 150; i += 1) cameraLicao.aplicar(0.016, camera, quadro);
+  for (let i = 0; i < 180; i += 1) passoSuave();
   const baixo = camera.position.y;
   const olharFinal = miraBrika();
   assert.ok(alto > quadro.brika.y + 12, `altura inicial ${alto}`);
   assert.ok(olharInicial < 0.35, `abertura ainda mira a Brika: ${olharInicial}`);
   assert.ok(aindaAlta > quadro.brika.y + 12, `horizonte baixou cedo: ${aindaAlta}`);
-  assert.ok(olharHorizonte < 0.4, `horizonte já olha a Brika: ${olharHorizonte}`);
-  assert.ok(depoisDescida < aindaAlta - 6, `descida ${aindaAlta} -> ${depoisDescida}`);
-  assert.ok(baixo < quadro.brika.y + 4.2, `altura final ${baixo}`);
-  assert.ok(olharFinal > 0.82, `final não olha a Brika: ${olharFinal}`);
+  assert.ok(olharHorizonte < 0.45, `horizonte já olha a Brika: ${olharHorizonte}`);
+  assert.ok(depoisDescida < aindaAlta - 5, `descida ${aindaAlta} -> ${depoisDescida}`);
+  assert.ok(baixo < quadro.brika.y + 4.6, `altura final ${baixo}`);
+  assert.ok(olharFinal > 0.78, `final não olha a Brika: ${olharFinal}`);
+  assert.ok(salto < 0.22, `salto de posição ${salto}`);
+  assert.ok(giro < 0.045, `salto de giro ${giro}`);
 });
 
 test("a corrida esconde a Brekka e a revelação mostra o plano baixo", () => {
