@@ -21,7 +21,7 @@ import { criarVegetacao } from "./vegetacao/vegetacao.js";
  * @param {Awaited<ReturnType<typeof import("../../fisica-personagem.js").criarFisicaPersonagem>>} fisica
  * @param {import("../../cenario.js").ContextoCenario} contexto
  */
-export function criarPonteSelva(fisica, { renderer, efeitos: efeitosMundo, jogador, animacao, opcoes = {} }) {
+export function criarPonteSelva(fisica, { renderer, efeitos: efeitosMundo, jogador, animacao, opcoes = {}, obterCorpoJogador }) {
   const grupo = new THREE.Group();
   grupo.name = "ponte-selva";
   const sintetizador = efeitosMundo?.sintetizador ?? null;
@@ -50,6 +50,7 @@ export function criarPonteSelva(fisica, { renderer, efeitos: efeitosMundo, jogad
         audio,
         pai,
         dificuldade: opcoes.dificuldade,
+        obterCorpoJogador,
         aoLutar(ligada) {
           musica.definirLuta(ligada);
           ambiente.definirTensao(ligada);

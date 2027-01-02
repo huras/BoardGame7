@@ -161,7 +161,7 @@ function checkpointFixo(pontoRenascer, textoRenascer) {
  *   animacao: import("./inimigos/corpo/corpo-inimigo.js").AnimacaoCompartilhada,
  *   opcoes: { inimigos: boolean, dificuldade: string, cena?: string },
  *   obterGuinada?: () => number,
- *   obterCorpoJogador?: () => { grafo: { tocarEspecial: Function, soltarEspecial: Function }, personagem: object, controlador: { rumo: number } } | null,
+ *   obterCorpoJogador?: () => { grafo: { tocarEspecial: Function, soltarEspecial: Function }, personagem: object, controlador: { rumo: number, definirRumo?: (rumo: number) => void } } | null,
  *   levarJogador?: (posicao: { x: number, y: number, z: number }, rumo: number | null) => void,
  *   botasColetadas?: () => boolean,
  *   aoGanharFoguete?: () => void,

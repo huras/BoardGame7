@@ -9,9 +9,10 @@ import { criarContadorMoedas, criarMoedas } from "./moedas.js";
 
 /** Distância mínima entre o jogador e a Naya enquanto a ponte está fechada. */
 const SEPARACAO = 0.75;
+const diferencaRumo = (de, para) => Math.atan2(Math.sin(para - de), Math.cos(para - de));
 
 /** Liga o pedágio: moedas, conversa, luta e o HUD do encontro. */
-export function criarEncontroNaya({ grupo, fisica, recursos, efeitos, jogador, animacao, balanco, audio, pai, dificuldade, aoLutar }) {
+export function criarEncontroNaya({ grupo, fisica, recursos, efeitos, jogador, animacao, balanco, audio, pai, dificuldade, aoLutar, obterCorpoJogador }) {
   let perguntou = false;
   let falaPendente = null;
   let esperaFala = 0;
@@ -92,6 +93,16 @@ export function criarEncontroNaya({ grupo, fisica, recursos, efeitos, jogador, a
   luta.guarda.animar(1 / 60, { olharPara: null, distanciaCamera: 0 });
 
   const pontoConversa = { x: posNaya.x, y: posNaya.y + 1.2, z: posNaya.z };
+
+  /** Durante a conversa a jogadora vira o corpo para a Naya. */
+  function encararNaya(dt) {
+    const controlador = obterCorpoJogador?.()?.controlador;
+    if (!controlador?.definirRumo) return;
+    const p = jogador.posicao;
+    const desejado = Math.atan2(posNaya.x - p.x, posNaya.z - p.z);
+    const rumo = controlador.rumo + diferencaRumo(controlador.rumo, desejado) * (1 - Math.exp(-7 * dt));
+    controlador.definirRumo(rumo);
+  }
   const interacao = criarCampoInteracao([
     {
       id: "naya",
@@ -118,6 +129,7 @@ export function criarEncontroNaya({ grupo, fisica, recursos, efeitos, jogador, a
       pontoConversa.x = posNaya.x;
       pontoConversa.y = posNaya.y + 1.2;
       pontoConversa.z = posNaya.z;
+      if (dialogo.aberto) encararNaya(dt);
 
       if (falaPendente && (esperaFala -= dt) <= 0) {
         falar(falaPendente, () => hud.avisar("Passagem liberada"));

@@ -288,6 +288,10 @@ export function criarControladorMovimento(
     get rumo() {
       return rumo;
     },
+    definirRumo(novoRumo) {
+      rumo = Math.atan2(Math.sin(novoRumo), Math.cos(novoRumo));
+      saida.rumo = rumo;
+    },
     definirVelocidades(novas) {
       atuais = novas;
       passoBase = corridaPadrao ? atuais.correr : atuais.andar;

@@ -30,6 +30,7 @@ const SOMBRA = { distancia: 100, meia: 36, mapa: 2048 };
 const FOLGA_CAMERA_AGUA = 0.3;
 const REPOUSO_ROSTO = { Brika: "moleca", Brekka: "seria" };
 const LETRAS_FALA = 48;
+const diferencaRumo = (de, para) => Math.atan2(Math.sin(para - de), Math.cos(para - de));
 
 /** Ajusta o ritmo dos visemas para a boca acompanhar a máquina de escrever. */
 function ritmoDaFala(texto) {
@@ -269,6 +270,16 @@ function montarLicao({ grupo, pai, contexto, zebras, hud, jogador }) {
     };
   }
 
+  /** Vira a Brika no lugar para o ponto, sem teleportar a cápsula. */
+  function virarJogadorPara(alvo, dt, taxa = 7) {
+    const controlador = corpoJogador()?.controlador;
+    if (!controlador?.definirRumo) return;
+    const p = jogador.posicao;
+    const desejado = Math.atan2(alvo.x - p.x, alvo.z - p.z);
+    const rumo = controlador.rumo + diferencaRumo(controlador.rumo, desejado) * (1 - Math.exp(-taxa * dt));
+    controlador.definirRumo(rumo);
+  }
+
   function pousarRostos() {
     const rosto = rostoBrika();
     rosto?.parar();
@@ -403,6 +414,12 @@ function montarLicao({ grupo, pai, contexto, zebras, hud, jogador }) {
       olharNpc.set(brika.x, brika.y + 1.4, brika.z);
       brekka.pontoCabeca(cabecaBrekka);
       olharCena = diretor.cinematografica && diretor.brekkaVisivel ? cabecaBrekka : null;
+      /* Na conversa as duas se encaram: a Brekka já vira o corpo, a Brika também. */
+      if (diretor.cinematografica && diretor.brekkaVisivel && diretor.fase !== "andar") {
+        virarJogadorPara(brekka.posicao, dt);
+      } else if (diretor.estado === "epilogo") {
+        virarJogadorPara(brekka.posicao, dt);
+      }
       if (dialogo.aberto) manterBoca();
       if (tempoCoach > 0) {
         tempoCoach -= dt;
