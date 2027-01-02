@@ -7,6 +7,7 @@ import {
   criarPersonagemAndroideRosa,
   criarPersonagemManequim,
   criarPersonagemManequimHomem,
+  criarPersonagemChaves,
   criarPersonagemPrincesa,
   criarPersonagemBrekka,
   criarPersonagemBrika,
@@ -33,6 +34,7 @@ import { PLANETAS } from "../manequim-lowpoly/malha-planetas.js";
 
 /** Grupos do seletor de corpos, na ordem em que aparecem. */
 export const GRUPOS_CORPOS = {
+  protagonista: "Protagonista",
   manequins: "Manequins",
   princesas: "Princesas",
   savana: "Savana e Selva",
@@ -50,6 +52,7 @@ export const GRUPOS_CORPOS = {
  * `foraDoPatio`: não entra na vitrine do pátio de testes.
  */
 export const CORPOS = {
+  chaves: { rotulo: "Chaves", grupo: "protagonista", criar: criarPersonagemChaves },
   manequim: { rotulo: "Manequim", grupo: "manequins", criar: criarPersonagemManequim },
   "manequim-homem": { rotulo: "Manequim Homem", grupo: "manequins", criar: criarPersonagemManequimHomem },
   princesa: { rotulo: "Princesa", grupo: "princesas", criar: criarPersonagemPrincesa },

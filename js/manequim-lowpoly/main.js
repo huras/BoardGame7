@@ -5,6 +5,7 @@ import { PENTEADOS } from "./cabelo.js";
 import { criarEstudio } from "./estudio.js";
 import { criarManequimLowPoly } from "./malha-manequim.js";
 import { criarManequimMasculino } from "./malha-manequim-homem.js";
+import { criarChaves } from "./malha-chaves.js";
 import { criarPrincesa } from "./malha-princesa.js";
 import { EMOCOES, NOMES_EMOCOES, expressaoDe } from "./expressao/rosto-expressivo.js";
 import { criarOlharCabeca } from "./expressao/olhar-cabeca.js";
@@ -51,10 +52,10 @@ const POLAR = 1.53;
 /** Área que precisa caber no quadro: altura e largura em unidades do modelo. */
 const urlEstudio = new URL(location.href);
 const pedidoCorpo = urlEstudio.searchParams.get("corpo");
-const corpoEstudio = pedidoCorpo === "homem" || pedidoCorpo === "princesa" ? pedidoCorpo : "mulher";
+const corpoEstudio = pedidoCorpo === "homem" || pedidoCorpo === "princesa" || pedidoCorpo === "chaves" ? pedidoCorpo : "mulher";
 const QUADRO_CORPO = {
   altura: 1.95,
-  largura: corpoEstudio === "homem" ? 0.96 : corpoEstudio === "princesa" ? 1.04 : 0.86,
+  largura: corpoEstudio === "homem" || corpoEstudio === "chaves" ? 0.96 : corpoEstudio === "princesa" ? 1.04 : 0.86,
 };
 const QUADRO_ROSTO = { altura: 0.52, largura: 0.42 };
 
@@ -85,9 +86,11 @@ cena.add(estudio.grupo);
 const manequim =
   corpoEstudio === "homem"
     ? criarManequimMasculino()
-    : corpoEstudio === "princesa"
-      ? criarPrincesa()
-      : criarManequimLowPoly();
+    : corpoEstudio === "chaves"
+      ? criarChaves()
+      : corpoEstudio === "princesa"
+        ? criarPrincesa()
+        : criarManequimLowPoly();
 if (elCorpo) elCorpo.value = corpoEstudio;
 cena.add(manequim.grupo);
 const animador = criarAnimadorMixamo(manequim);
@@ -298,11 +301,15 @@ elCorpo?.addEventListener("change", () => {
   urlEstudio.searchParams.set("corpo", elCorpo.value);
   location.assign(urlEstudio);
 });
-if (corpoEstudio === "homem" || corpoEstudio === "princesa") {
+if (corpoEstudio === "homem" || corpoEstudio === "princesa" || corpoEstudio === "chaves") {
   const campoSeios = elSeios?.closest("label");
   if (campoSeios) campoSeios.hidden = true;
 }
-if (corpoEstudio === "princesa") {
+if (corpoEstudio === "homem" || corpoEstudio === "chaves") {
+  const campoGluteos = elGluteos?.closest("label");
+  if (campoGluteos) campoGluteos.hidden = true;
+}
+if (corpoEstudio === "princesa" || corpoEstudio === "chaves") {
   const campoGluteos = elGluteos?.closest("label");
   if (campoGluteos) campoGluteos.hidden = true;
   if (elChacoalhar) elChacoalhar.hidden = true;

@@ -170,4 +170,7 @@ export const ITENS = {
   "bracadeiras-egipcias": item("Braçadeiras egípcias", "bracos", "Adorno", "Faixas largas de ouro gravado usadas nos dois braços.", "💪"),
   "saia-egipcia": item("Saia egípcia", "pernas", "Vestuário", "Cinto listrado de ouro e azul com saia aberta de linho branco e aventais listrados na frente e atrás.", "👗"),
   "sandalias-egipcias": item("Sandálias egípcias", "pes", "Calçado", "Sandálias de sola azul com tiras douradas no peito do pé e no tornozelo.", "👡"),
+  "camiseta-chaves": item("Camiseta branca", "torso", "Vestuário", "Camiseta branca de manga curta, a mesma das artes do Chaves.", "👕"),
+  "calca-chaves": item("Calça jeans", "pernas", "Vestuário", "Calça jeans escura, reta, com bolsos atrás.", "👖"),
+  "tenis-chaves": item("Tênis branco", "pes", "Calçado", "Tênis branco de cadarço, com sola clara.", "👟"),
 };

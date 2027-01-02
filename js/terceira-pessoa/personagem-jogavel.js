@@ -1,5 +1,6 @@
 import { criarManequimLowPoly } from "../manequim-lowpoly/malha-manequim.js";
 import { criarManequimMasculino } from "../manequim-lowpoly/malha-manequim-homem.js";
+import { criarChaves } from "../manequim-lowpoly/malha-chaves.js";
 import { criarPrincesa } from "../manequim-lowpoly/malha-princesa.js";
 import { criarBrekka, criarBrika, criarChefeGoblin } from "../manequim-lowpoly/malha-goblins.js";
 import { criarCacadora } from "../manequim-lowpoly/malha-cacadoras.js";
@@ -116,6 +117,12 @@ export function criarPersonagemManequim() {
 export function criarPersonagemManequimHomem() {
   const manequim = criarManequimMasculino();
   return montarPersonagem("manequim-homem", manequim, []);
+}
+
+/** Chaves, o protagonista, com camiseta, jeans, tênis e o cabelo das artes. */
+export function criarPersonagemChaves() {
+  const chaves = criarChaves();
+  return { ...montarPersonagem("chaves", chaves, []), pecas: chaves.pecas };
 }
 
 /** Princesa com armadura leve e cabelo longo com física, sem braço armado. */
