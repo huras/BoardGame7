@@ -5,8 +5,8 @@ const ponto = (x, z) => ({ x, y: alturaTerreno(x, z), z });
 /** Marcas da lição: corridas longas, vigia distante da Brekka e o encontro. */
 export const MARCAS_LICAO = {
   inicio: { x: PONTO_INICIAL[0], y: PONTO_INICIAL[1], z: PONTO_INICIAL[2] },
-  pausa1: ponto(-60, -72),
-  pausa2: ponto(-56, -82),
+  pausa1: ponto(-60, -84),
+  pausa2: ponto(-54, -92),
   horizonte: ponto(-42, -100),
   vigia: ponto(-72, -112),
   espera: ponto(-42.7, -100.4),

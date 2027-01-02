@@ -122,9 +122,11 @@ test("o roteiro alterna planos de corpo, rosto, ombro e lente longa", () => {
   }
 });
 
-test("a abertura começa alta e desce até a Brika", () => {
+test("a abertura filma o horizonte, desce e só depois olha a Brika", () => {
   const cameraLicao = criarCameraLicao();
   const camera = new THREE.PerspectiveCamera(58, 1.6, 0.1, 240);
+  const frente = new THREE.Vector3();
+  const paraBrika = new THREE.Vector3();
   camera.position.set(-55, 3.2, -44);
   cameraLicao.definir("abre");
   const quadro = {
@@ -134,16 +136,29 @@ test("a abertura começa alta e desce até a Brika", () => {
     rumoBrika: 0.4,
     rumoBrekka: 0,
   };
+  const miraBrika = () => {
+    camera.getWorldDirection(frente);
+    paraBrika.set(quadro.brika.x - camera.position.x, quadro.brika.y + 1.1 - camera.position.y, quadro.brika.z - camera.position.z).normalize();
+    return frente.dot(paraBrika);
+  };
   cameraLicao.aplicar(0.016, camera, quadro);
   const alto = camera.position.y;
-  const longe = Math.hypot(camera.position.x - quadro.brika.x, camera.position.z - quadro.brika.z);
-  for (let i = 0; i < 300; i += 1) cameraLicao.aplicar(0.016, camera, quadro);
+  const olharInicial = miraBrika();
+  for (let i = 0; i < 120; i += 1) cameraLicao.aplicar(0.016, camera, quadro);
+  const aindaAlta = camera.position.y;
+  const olharHorizonte = miraBrika();
+  for (let i = 0; i < 150; i += 1) cameraLicao.aplicar(0.016, camera, quadro);
+  const depoisDescida = camera.position.y;
+  for (let i = 0; i < 150; i += 1) cameraLicao.aplicar(0.016, camera, quadro);
   const baixo = camera.position.y;
-  const perto = Math.hypot(camera.position.x - quadro.brika.x, camera.position.z - quadro.brika.z);
+  const olharFinal = miraBrika();
   assert.ok(alto > quadro.brika.y + 12, `altura inicial ${alto}`);
+  assert.ok(olharInicial < 0.35, `abertura ainda mira a Brika: ${olharInicial}`);
+  assert.ok(aindaAlta > quadro.brika.y + 12, `horizonte baixou cedo: ${aindaAlta}`);
+  assert.ok(olharHorizonte < 0.4, `horizonte já olha a Brika: ${olharHorizonte}`);
+  assert.ok(depoisDescida < aindaAlta - 6, `descida ${aindaAlta} -> ${depoisDescida}`);
   assert.ok(baixo < quadro.brika.y + 4.2, `altura final ${baixo}`);
-  assert.ok(alto - baixo > 9, `descida ${alto - baixo}`);
-  assert.ok(longe > perto + 3, `aproximação ${longe} -> ${perto}`);
+  assert.ok(olharFinal > 0.82, `final não olha a Brika: ${olharFinal}`);
 });
 
 test("a corrida esconde a Brekka e a revelação mostra o plano baixo", () => {

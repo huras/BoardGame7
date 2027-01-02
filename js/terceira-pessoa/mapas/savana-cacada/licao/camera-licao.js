@@ -5,6 +5,12 @@ const desejada = new THREE.Vector3();
 const cabecaFalante = new THREE.Vector3();
 const cabecaBrikaTmp = new THREE.Vector3();
 const cabecaBrekkaTmp = new THREE.Vector3();
+const ancoraAbre = new THREE.Vector3();
+const olharHorizonte = new THREE.Vector3();
+const olharBrika = new THREE.Vector3();
+const poseHorizonte = new THREE.Vector3();
+const poseDescida = new THREE.Vector3();
+const poseBrika = new THREE.Vector3();
 
 /** Altura da cabeça da goblin, medida do pé da cápsula. */
 const ALTURA_CABECA = 1.32;
@@ -22,15 +28,22 @@ function frenteDe(p, y, rumo, dist, saida) {
   return saida.set(p.x + Math.sin(rumo) * dist, y, p.z + Math.cos(rumo) * dist);
 }
 
-const DURACAO_ABRE = 4.6;
+const ABRE_HORIZONTE = 2.15;
+const ABRE_DESCIDA = 2.25;
+const ABRE_OLHAR = 2.05;
+const DURACAO_ABRE = ABRE_HORIZONTE + ABRE_DESCIDA + ABRE_OLHAR;
 
 function suave(t) {
   const x = Math.min(1, Math.max(0, t));
   return x * x * (3 - 2 * x);
 }
 
+function faixa(tempo, inicio, duracao) {
+  return suave((tempo - inicio) / duracao);
+}
+
 /**
- * Planos da lição: abertura alta que desce, vista da corrida, corpo, rosto, dois, ombros, revelação baixa e lente longa.
+ * Planos da lição: horizonte, descida e só então a Brika; depois vista, corpo, rosto, dois, ombros, revelação baixa e lente longa.
  */
 export function criarCameraLicao() {
   let plano = null;
@@ -38,6 +51,7 @@ export function criarCameraLicao() {
   let posePronta = false;
   let tempoAbre = 0;
   let abrePronta = false;
+  let rumoAbre = 0;
   const atual = { fov: 58 };
   const poseCena = { posicao: new THREE.Vector3(), quaternion: new THREE.Quaternion(), fov: 50 };
   const poseOrbital = { posicao: new THREE.Vector3(), quaternion: new THREE.Quaternion() };
@@ -96,20 +110,34 @@ export function criarCameraLicao() {
         if (!abrePronta) {
           tempoAbre = 0;
           abrePronta = true;
+          rumoAbre = rumoBrika;
+          ancoraAbre.set(brika.x, brika.y, brika.z);
         }
         tempoAbre += dt;
-        const t = suave(tempoAbre / DURACAO_ABRE);
-        const r = rumoBrika + 0.85;
-        const dist = 12.4 + (6.2 - 12.4) * t;
-        const alto = 16.2 + (2.15 - 16.2) * t;
-        desejada.set(brika.x - Math.sin(r) * dist, brika.y + alto, brika.z - Math.cos(r) * dist);
-        const frente = 22 * (1 - t);
-        olhar.set(
-          brika.x + Math.sin(rumoBrika) * frente,
-          brika.y + 6.2 + (1.05 - 6.2) * t,
-          brika.z + Math.cos(rumoBrika) * frente,
+        const desce = faixa(tempoAbre, ABRE_HORIZONTE, ABRE_DESCIDA);
+        const acha = faixa(tempoAbre, ABRE_HORIZONTE + ABRE_DESCIDA, ABRE_OLHAR);
+        const rHorizon = rumoAbre + 0.12;
+        poseHorizonte.set(
+          ancoraAbre.x - Math.sin(rHorizon) * 2.4,
+          ancoraAbre.y + 15.6,
+          ancoraAbre.z - Math.cos(rHorizon) * 2.4,
         );
-        fov = 60 + (50 - 60) * t;
+        poseDescida.set(
+          ancoraAbre.x - Math.sin(rHorizon) * 4.6,
+          ancoraAbre.y + 6.4,
+          ancoraAbre.z - Math.cos(rHorizon) * 4.6,
+        );
+        const rBrika = rumoBrika + 0.85;
+        poseBrika.set(brika.x - Math.sin(rBrika) * 6.2, brika.y + 2.15, brika.z - Math.cos(rBrika) * 6.2);
+        desejada.copy(poseHorizonte).lerp(poseDescida, desce).lerp(poseBrika, acha);
+        olharHorizonte.set(
+          ancoraAbre.x + Math.sin(rumoAbre) * 58,
+          ancoraAbre.y + 8.4 - 2.2 * desce,
+          ancoraAbre.z + Math.cos(rumoAbre) * 58,
+        );
+        olharBrika.set(brika.x, brika.y + 1.08, brika.z);
+        olhar.copy(olharHorizonte).lerp(olharBrika, acha);
+        fov = 62 + (54 - 62) * desce + (50 - 54) * acha;
         if (tempoAbre <= dt + 1e-4) {
           poseCena.posicao.copy(desejada);
           atual.fov = fov;
