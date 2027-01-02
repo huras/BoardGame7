@@ -22,19 +22,32 @@ function frenteDe(p, y, rumo, dist, saida) {
   return saida.set(p.x + Math.sin(rumo) * dist, y, p.z + Math.cos(rumo) * dist);
 }
 
+const DURACAO_ABRE = 4.6;
+
+function suave(t) {
+  const x = Math.min(1, Math.max(0, t));
+  return x * x * (3 - 2 * x);
+}
+
 /**
- * Planos da lição: abertura, vista da corrida, corpo, rosto, dois, ombros, revelação baixa e lente longa.
+ * Planos da lição: abertura alta que desce, vista da corrida, corpo, rosto, dois, ombros, revelação baixa e lente longa.
  */
 export function criarCameraLicao() {
   let plano = null;
   let mistura = 0;
   let posePronta = false;
+  let tempoAbre = 0;
+  let abrePronta = false;
   const atual = { fov: 58 };
   const poseCena = { posicao: new THREE.Vector3(), quaternion: new THREE.Quaternion(), fov: 50 };
   const poseOrbital = { posicao: new THREE.Vector3(), quaternion: new THREE.Quaternion() };
 
   return {
     definir(nome) {
+      if (nome !== "abre") {
+        tempoAbre = 0;
+        abrePronta = false;
+      }
       plano = nome;
     },
     get ativa() {
@@ -80,10 +93,27 @@ export function criarCameraLicao() {
       pontoCabeca(falaBrekka ? quadro.cabecaBrekka : quadro.cabecaBrika, falante, cabecaFalante);
       let fov = 50;
       if (plano === "abre") {
+        if (!abrePronta) {
+          tempoAbre = 0;
+          abrePronta = true;
+        }
+        tempoAbre += dt;
+        const t = suave(tempoAbre / DURACAO_ABRE);
         const r = rumoBrika + 0.85;
-        desejada.set(brika.x - Math.sin(r) * 6.2, brika.y + 2.15, brika.z - Math.cos(r) * 6.2);
-        olhar.set(brika.x, brika.y + 1.05, brika.z);
-        fov = 50;
+        const dist = 12.4 + (6.2 - 12.4) * t;
+        const alto = 16.2 + (2.15 - 16.2) * t;
+        desejada.set(brika.x - Math.sin(r) * dist, brika.y + alto, brika.z - Math.cos(r) * dist);
+        const frente = 22 * (1 - t);
+        olhar.set(
+          brika.x + Math.sin(rumoBrika) * frente,
+          brika.y + 6.2 + (1.05 - 6.2) * t,
+          brika.z + Math.cos(rumoBrika) * frente,
+        );
+        fov = 60 + (50 - 60) * t;
+        if (tempoAbre <= dt + 1e-4) {
+          poseCena.posicao.copy(desejada);
+          atual.fov = fov;
+        }
       } else if (plano === "seguir") {
         const r = rumoBrika + 0.35;
         desejada.set(brika.x - Math.sin(r) * 3.3, brika.y + 1.62, brika.z - Math.cos(r) * 3.3);
@@ -158,6 +188,8 @@ export function criarCameraLicao() {
     },
     soltar() {
       plano = null;
+      tempoAbre = 0;
+      abrePronta = false;
     },
   };
 }

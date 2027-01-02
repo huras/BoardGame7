@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import test from "node:test";
+import * as THREE from "three";
 import { expressaoDe } from "../../../manequim-lowpoly/expressao/emocoes.js";
+import { criarCameraLicao } from "./licao/camera-licao.js";
 import { criarDiretorLicao, moverRelativo } from "./licao/diretor-licao.js";
 import { FALA_EPILOGO, MARCAS_LICAO, ROTEIRO_LICAO } from "./licao/roteiro-licao.js";
 import { BANDOS, chaoLivre } from "./layout-cacada.js";
@@ -118,6 +120,30 @@ test("o roteiro alterna planos de corpo, rosto, ombro e lente longa", () => {
   for (const plano of ["abre", "vista", "rosto", "corpo", "dois", "ombro", "ombro-inverso", "revelar", "encontrar", "longe"]) {
     assert.ok(planos.has(plano), plano);
   }
+});
+
+test("a abertura começa alta e desce até a Brika", () => {
+  const cameraLicao = criarCameraLicao();
+  const camera = new THREE.PerspectiveCamera(58, 1.6, 0.1, 240);
+  camera.position.set(-55, 3.2, -44);
+  cameraLicao.definir("abre");
+  const quadro = {
+    brika: { x: -55, y: 1.1, z: -48 },
+    brekka: { x: -72, y: 1.1, z: -112 },
+    zebra: { x: -40, y: 1.1, z: -115 },
+    rumoBrika: 0.4,
+    rumoBrekka: 0,
+  };
+  cameraLicao.aplicar(0.016, camera, quadro);
+  const alto = camera.position.y;
+  const longe = Math.hypot(camera.position.x - quadro.brika.x, camera.position.z - quadro.brika.z);
+  for (let i = 0; i < 300; i += 1) cameraLicao.aplicar(0.016, camera, quadro);
+  const baixo = camera.position.y;
+  const perto = Math.hypot(camera.position.x - quadro.brika.x, camera.position.z - quadro.brika.z);
+  assert.ok(alto > quadro.brika.y + 12, `altura inicial ${alto}`);
+  assert.ok(baixo < quadro.brika.y + 4.2, `altura final ${baixo}`);
+  assert.ok(alto - baixo > 9, `descida ${alto - baixo}`);
+  assert.ok(longe > perto + 3, `aproximação ${longe} -> ${perto}`);
 });
 
 test("a corrida esconde a Brekka e a revelação mostra o plano baixo", () => {
