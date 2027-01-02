@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import * as THREE from "three";
 
 function contextoFalso() {
   const noop = () => {};
@@ -90,6 +91,80 @@ for (const [nome, criar, extras, itens] of [
     assert.equal(grupo.getObjectByName("brincos").visible, true);
     assert.equal(corpo.morphTargetInfluences[corpo.morphTargetDictionary.semTop], 0);
     assert.equal(corpo.morphTargetInfluences[corpo.morphTargetDictionary.semCalca], 0);
+  });
+}
+
+function mundoDaMalha(malha, i, destino) {
+  malha.getVertexPosition(i, destino);
+  return malha.localToWorld(destino);
+}
+
+function contarTecidoDentro(corpo, forro) {
+  const faixa = [];
+  const p = new THREE.Vector3();
+  const n = new THREE.Vector3();
+  const t = new THREE.Vector3();
+  const nor = corpo.geometry.attributes.normal;
+  const bind = corpo.geometry.attributes.position;
+  for (let i = 0; i < bind.count; i += 1) {
+    if (bind.getY(i) < 0.7 || bind.getY(i) > 0.93 || Math.abs(bind.getX(i)) > 0.14) continue;
+    mundoDaMalha(corpo, i, p);
+    t.fromBufferAttribute(bind, i);
+    t.x += nor.getX(i) * 0.01;
+    t.y += nor.getY(i) * 0.01;
+    t.z += nor.getZ(i) * 0.01;
+    corpo.applyBoneTransform(i, t);
+    corpo.localToWorld(t);
+    faixa.push({ p: p.clone(), n: t.sub(p).normalize().clone() });
+  }
+  const pos = forro.geometry.attributes.position;
+  let dentro = 0;
+  for (let i = 0; i < pos.count; i += 1) {
+    if (pos.getY(i) < 0.71 || pos.getY(i) > 0.88 || Math.abs(pos.getX(i)) > 0.07) continue;
+    mundoDaMalha(forro, i, p);
+    let melhor = faixa[0];
+    let dist = Infinity;
+    for (const q of faixa) {
+      const d = q.p.distanceToSquared(p);
+      if (d < dist) {
+        dist = d;
+        melhor = q;
+      }
+    }
+    if (Math.sqrt(dist) > 0.012) continue;
+    if (p.clone().sub(melhor.p).dot(melhor.n) < -0.0015) dentro += 1;
+  }
+  return dentro;
+}
+
+for (const [nome, criar, peca] of [
+  ["brika", criarBrika, "tanga-ossos-diagonal-forro"],
+  ["brekka", criarBrekka, "tanga-ossos-v-forro"],
+]) {
+  test(`${nome} mantém a tanga fora da pele no agachar`, () => {
+    const goblin = criar();
+    const corpo = goblin.grupo.getObjectByName("corpo-princesa");
+    const forro = goblin.grupo.getObjectByName(peca);
+    goblin.grupo.updateMatrixWorld(true);
+    goblin.grupo.traverse((o) => o.userData.assentarNoCorpo?.());
+    const morph = forro.geometry.morphAttributes.position[0];
+    let morphPe = 0;
+    for (let i = 0; i < morph.count; i += 1) morphPe = Math.max(morphPe, Math.hypot(morph.getX(i), morph.getY(i), morph.getZ(i)));
+    assert.equal(morphPe, 0);
+
+    goblin.articulacoes.LeftUpLeg.rotation.x = -1.45;
+    goblin.articulacoes.RightUpLeg.rotation.x = -0.8;
+    goblin.articulacoes.LeftLeg.rotation.x = 1.76;
+    goblin.articulacoes.RightLeg.rotation.x = 1.79;
+    goblin.grupo.updateMatrixWorld(true);
+    corpo.skeleton.update();
+    forro.skeleton.update();
+    const antes = contarTecidoDentro(corpo, forro);
+    if (corpo.userData.peleQuadril) corpo.userData.peleQuadril.selo = "";
+    goblin.grupo.traverse((o) => o.userData.assentarNoCorpo?.());
+    const depois = contarTecidoDentro(corpo, forro);
+    assert.ok(antes > 20, `${nome} afunda no agachar: ${antes}`);
+    assert.ok(depois < antes * 0.45, `${nome} tecido ainda dentro: ${depois} de ${antes}`);
   });
 }
 

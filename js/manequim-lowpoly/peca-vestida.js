@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { assentarRoupaNoCorpo } from "./assentar-roupa.js";
 
 /* Ferramentas para vestir peças com pele sobre o corpo contínuo da princesa. */
 
@@ -287,6 +288,7 @@ export function vestirPeca(base, malhaCorpo, nome, geo, material) {
   base.modelo.Hips.add(malha);
   malha.updateMatrixWorld(true);
   malha.bind(malhaCorpo.skeleton, malhaCorpo.bindMatrix);
+  assentarRoupaNoCorpo(malha, malhaCorpo);
   base.disposaveis.push(geo);
   return malha;
 }

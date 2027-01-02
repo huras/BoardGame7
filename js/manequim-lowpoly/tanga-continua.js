@@ -8,6 +8,54 @@ import { misturarPesos } from "./peca-vestida.js";
 const { lerp, smoothstep, clamp } = THREE.MathUtils;
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 
+/** Passa parte do peso do quadril para as coxas, para o tecido ir junto no agachar. */
+function seguirCoxas(pesos, corpo, baixo) {
+  if (baixo <= 0) return pesos;
+  const hips = corpo.indice.get("Hips");
+  const esq = corpo.indice.get("LeftUpLeg");
+  const dir = corpo.indice.get("RightUpLeg");
+  const mapa = new Map(pesos);
+  const h = mapa.get(hips) ?? 0;
+  const tira = h * 0.84 * baixo;
+  if (tira <= 1e-5) return pesos;
+  mapa.set(hips, h - tira);
+  const e = mapa.get(esq) ?? 0;
+  const d = mapa.get(dir) ?? 0;
+  const soma = e + d;
+  if (soma < 1e-5) {
+    mapa.set(esq, e + tira * 0.5);
+    mapa.set(dir, d + tira * 0.5);
+  } else {
+    mapa.set(esq, e + tira * (e / soma));
+    mapa.set(dir, d + tira * (d / soma));
+  }
+  return [...mapa];
+}
+
+/** Pesos da pele mais perto do ponto, para o tecido acompanhar o corpo. */
+function pesosNaPele(corpo, p, pele) {
+  let melhor = pele[0];
+  let dist = Infinity;
+  for (const i of pele) {
+    const d = corpo.pontos[i].distanceToSquared(p);
+    if (d < dist) {
+      dist = d;
+      melhor = i;
+    }
+  }
+  return corpo.pesos[melhor];
+}
+
+/** Vértices do quadril e das coxas, para a busca de pesos ficar só nessa região. */
+function indicesDoQuadril(corpo) {
+  const pele = [];
+  for (let i = 0; i < corpo.pontos.length; i += 1) {
+    const p = corpo.pontos[i];
+    if (p.y >= 0.66 && p.y <= 1.06 && Math.abs(p.x) <= 0.24) pele.push(i);
+  }
+  return pele;
+}
+
 /** Consulta da pele do quadril com raios em qualquer direção. */
 function criarConsultaQuadril(corpo) {
   const P = corpo.pontos;
@@ -83,8 +131,10 @@ function criarConsultaQuadril(corpo) {
  * @returns {{ p: THREE.Vector3, normal: THREE.Vector3, pesos: [number, number][], t: number }[][]}
  *   linhas da frente para as costas; `t` vai de 0 (alto da frente) a 1 (fundo) e a 2 (alto das costas)
  */
-export function gradeDaTanga(corpo, { topoFrente, topoCostas, frente, costas, gancho, colunas = 16, linhas = 48, folga = 0.003, curvaFrente = 1.4, curvaCostas = 1.5 }) {
+export function gradeDaTanga(corpo, { topoFrente, topoCostas, frente, costas, gancho, colunas = 20, linhas = 56, folga = 0.003, curvaFrente = 1.4, curvaCostas = 1.5 }) {
+  gancho = Math.max(gancho, 0.032);
   const tocar = criarConsultaQuadril(corpo);
+  const pele = indicesDoQuadril(corpo);
   /* Eixo dentro da bacia, em volta do qual a faixa gira da frente para as costas. */
   const eixo = { y: 0.87, z: -0.01 };
   const raioEm = (x, a) => tocar(x, eixo.y, eixo.z, Math.sin(a), Math.cos(a));
@@ -214,12 +264,15 @@ export function gradeDaTanga(corpo, { topoFrente, topoCostas, frente, costas, ga
     normal.lerp(fora, 0.35).normalize();
     /* A borda encosta mais na pele; o meio fica um pouco solto. */
     const borda = Math.min(i, colunas - i, j, linhas - j);
-    const d = folga * lerp(0.55, 1, smoothstep(borda, 0, 2));
-    const preso = 0.15 * (1 - smoothstep(Math.abs(c.x), 0.01, 0.08));
+    const cintura = c.t <= 1 ? 1 - c.t : c.t - 1;
+    const baixo = 1 - cintura;
+    const d = folga * lerp(0.55, 1, smoothstep(borda, 0, 2)) + 0.0065 * baixo;
+    const preso = 0.18 * cintura * cintura;
+    const q = p.clone().addScaledVector(normal, d);
     return {
-      p: p.clone().addScaledVector(normal, d),
+      p: q,
       normal,
-      pesos: misturarPesos(c.toque.pesos, quadril, preso),
+      pesos: seguirCoxas(misturarPesos(pesosNaPele(corpo, q, pele), quadril, preso), corpo, baixo * baixo),
       t: c.t,
     };
   }));
